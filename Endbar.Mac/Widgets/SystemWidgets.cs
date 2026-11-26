@@ -18,6 +18,8 @@ public sealed class WeatherWidget : MacWidget
     public override string Category => "system";
     public override string DisplayName => "Weather";
     public override double Aspect => 1.9;
+    public override double VerticalAspect => 1.6;
+    public override bool HasVerticalLayout => true;
 
     public WeatherWidget()
     {
@@ -206,6 +208,7 @@ public sealed class AiLimitsWidget : MacWidget
         _openValue.Text = Core.AiMeasure.Text(o);
     }
 }
+
 
 
 

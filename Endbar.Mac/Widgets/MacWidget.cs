@@ -28,6 +28,12 @@ public abstract class MacWidget : Decorator
     /// <summary>Popover content shown when the tile is clicked. Null = no popover.</summary>
     public virtual Control? CreateCard() => null;
 
+    /// <summary>Height relative to the tile width when the dock runs up a side edge.</summary>
+    public virtual double VerticalAspect => 1.0 / Aspect;
+
+    /// <summary>True only when this widget supplies a deliberate portrait layout.</summary>
+    public virtual bool HasVerticalLayout => false;
+
     /// <summary>
     /// Narrow layout for a vertical (left/right) dock. Null falls back to scaling the
     /// normal tile, which is legible but small.
@@ -121,4 +127,5 @@ public sealed class Meter : Control
         ctx.DrawRectangle(FillBrush, null, new RoundedRect(new Avalonia.Rect(0, 0, fill, h), r));
     }
 }
+
 

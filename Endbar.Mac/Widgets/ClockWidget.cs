@@ -14,6 +14,8 @@ public sealed class ClockWidget : MacWidget
     public override string Category => "time";
     public override string DisplayName => "Clock";
     public override double Aspect => 2.24;
+    public override double VerticalAspect => 1.75;
+    public override bool HasVerticalLayout => true;
 
     public ClockWidget()
     {
@@ -62,5 +64,6 @@ public sealed class ClockWidget : MacWidget
         _date.Text = now.ToString("ddd d MMM", System.Globalization.CultureInfo.InvariantCulture);
     }
 }
+
 
 

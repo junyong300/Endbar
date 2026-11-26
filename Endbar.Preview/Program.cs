@@ -34,6 +34,19 @@ internal static class Program
         settings.Widgets = MacWidgetRegistry.Defaults.Select(id => new WidgetInstance { Id = id }).ToList();
         settings.Size = DockSize.M;
 
+        // Give the account readers a moment so the rendered tiles show real rows, not placeholders.
+        Endbar.Core.Accounts.ClaudeUsage.I.Poll(true);
+        Endbar.Core.Accounts.OpenCodeGoUsage.I.Poll(true);
+        Endbar.Core.Accounts.ChatGptUsage.I.Poll(true);
+        Endbar.Core.Accounts.AntigravityUsage.I.Poll(true);
+        for (var i = 0; i < 40; i++)
+        {
+            var ready = Endbar.Core.Accounts.ClaudeUsage.I.Snapshot.FetchedAt > DateTime.MinValue
+                        && Endbar.Core.Accounts.AntigravityUsage.I.Snapshot.Rows.Count > 0;
+            if (ready) break;
+            Thread.Sleep(150);
+        }
+
         // Zoom a single tile at 4x for close inspection: --zoom <widget-id>
         var zoomIndex = Array.IndexOf(args, "--zoom");
         if (zoomIndex >= 0 && args.Length > zoomIndex + 1)
@@ -317,5 +330,6 @@ public sealed class PreviewApp : Application
         RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
     }
 }
+
 
 

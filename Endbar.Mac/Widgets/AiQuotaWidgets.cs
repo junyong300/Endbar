@@ -14,10 +14,10 @@ public sealed record QuotaRow(string Label, double Percent, string Value, string
 /// </summary>
 public abstract class AiQuotaWidgetBase : MacWidget
 {
-    private readonly TextBlock _label;
-    private readonly TextBlock _value;
-    private readonly TextBlock _word;
-    private readonly Meter _meter;
+
+
+
+
 
     protected abstract string Brand { get; }
     protected abstract string Glyph { get; }
@@ -30,6 +30,9 @@ public abstract class AiQuotaWidgetBase : MacWidget
     /// <summary>Matched to the Windows tiles so the dock keeps the same proportions.</summary>
     public override double Aspect => 2.74;
 
+    public override double VerticalAspect => 1.9;
+    public override bool HasVerticalLayout => true;
+
     /// <summary>Brand tint for bars; near-white brands borrow the theme text colour so they stay visible.</summary>
     protected IBrush BrandFill
     {
@@ -40,83 +43,100 @@ public abstract class AiQuotaWidgetBase : MacWidget
         }
     }
 
+    private readonly StackPanel _rows = new() { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+
     protected AiQuotaWidgetBase()
     {
         var brandColor = Col(Brand);
         var lightBrand = brandColor.R > 200 && brandColor.G > 200 && brandColor.B > 200;
         var badge = new Border
         {
-            Width = 22,
-            Height = 22,
+            Width = 20,
+            Height = 20,
             CornerRadius = new CornerRadius(6),
             Background = lightBrand ? MacUi.A(Colors.White, 0.92) : MacUi.A(brandColor, 0.20),
             Child = new TextBlock
             {
                 Text = Glyph,
-                FontSize = 12.5,
+                FontSize = 11.5,
                 FontWeight = FontWeight.SemiBold,
                 Foreground = lightBrand ? MacUi.A(Color.Parse("#101014"), 1) : MacUi.A(brandColor, 1),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             },
-            VerticalAlignment = VerticalAlignment.Center
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 6, 0)
         };
-
-        _label = MacUi.Text("", 8.4, Res("Lb.Text3"));
-        _value = MacUi.Number("-", 11.5, Res("Lb.Text"));
-        _word = MacUi.Text(Core.AiMeasure.Caption, 7.4, Res("Lb.Text3"), align: TextAlignment.Right);
-        _meter = new Meter { Height = 3, FillBrush = BrandFill, Radius = 1.5, Margin = new Thickness(0, 3, 0, 0) };
-
-        var text = new StackPanel
-        {
-            Orientation = Orientation.Vertical,
-            Spacing = 0,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        text.Children.Add(_label);
-        text.Children.Add(_meter);
 
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
-        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         Grid.SetColumn(badge, 0);
-        Grid.SetColumn(text, 1);
-        var right = new StackPanel
-        {
-            Orientation = Orientation.Vertical,
-            Spacing = 0,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        right.Children.Add(_value);
-        right.Children.Add(_word);
-        Grid.SetColumn(right, 2);
-        text.Margin = new Thickness(6, 0, 6, 0);
+        Grid.SetColumn(_rows, 1);
         grid.Children.Add(badge);
-        grid.Children.Add(text);
-        grid.Children.Add(right);
+        grid.Children.Add(_rows);
 
-        Content = new Border { Child = grid, Padding = new Thickness(6, 0, 6, 0) };
+        Content = new Border { Child = grid, Padding = new Thickness(6, 0, 7, 0) };
         Update();
     }
-
     public override void OnTick(MacRuntime rt) => Update();
 
+    /// <summary>One bar per window: 5-hour, weekly, and monthly for OpenCode Go.</summary>
     private void Update()
     {
         var rows = Rows();
-        var known = rows.Where(r => r.Percent >= 0).ToList();
-        var pick = known.Count > 0 ? known.OrderBy(r => r.Percent).First() : null;
+        _rows.Children.Clear();
+        if (rows.Count == 0)
+        {
+            _rows.Children.Add(new TextBlock
+            {
+                Text = "-",
+                FontSize = 10,
+                Foreground = Res("Lb.Text3"),
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            });
+            return;
+        }
 
-        _label.Text = pick?.Label ?? Title;
-        _value.Text = pick is null ? "-" : pick.Value;
-        _word.Text = Core.AiMeasure.Caption;
-        _value.Foreground = pick is null ? Res("Lb.Text3") : Res("Lb.Text");
-        _meter.Value = pick?.Percent ?? 0;
-        _meter.FillBrush = BrandFill;
-        _meter.Opacity = pick is null ? 0.25 : 1;
+        foreach (var row in rows)
+        {
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(27)));
+            grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
+            grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(29)));
+
+            var label = MacUi.Text(row.Label, 7.2, Res("Lb.Text3"));
+            Grid.SetColumn(label, 0);
+
+            var meter = new Meter
+            {
+                Height = 3,
+                Radius = 1.5,
+                Value = Math.Max(0, row.Percent),
+                FillBrush = BrandFill,
+                Opacity = row.Percent < 0 ? 0.25 : 1,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                Margin = new Thickness(2, 0, 4, 0)
+            };
+            Grid.SetColumn(meter, 1);
+
+            var value = new TextBlock
+            {
+                Text = row.Percent < 0 ? "-" : row.Value,
+                FontSize = 7.6,
+                FontFamily = MacUi.NumFont,
+                Foreground = row.Percent < 0 ? Res("Lb.Text3") : Res("Lb.Text"),
+                TextAlignment = TextAlignment.Right,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            };
+            Grid.SetColumn(value, 2);
+
+            grid.Children.Add(label);
+            grid.Children.Add(meter);
+            grid.Children.Add(value);
+            _rows.Children.Add(grid);
+        }
     }
-
     public override Control CreateCard()
     {        var root = new StackPanel { Spacing = 12, Width = 330 };
 
@@ -235,50 +255,59 @@ public abstract class AiQuotaWidgetBase : MacWidget
     /// <summary>Shown instead of an empty meter when the provider has no data.</summary>
     protected virtual string EmptyHint => "No usage reported for this account yet.";
 
-    /// <summary>Narrow column layout: brand mark above the percentage.</summary>
+    /// <summary>Portrait layout: brand mark above one bar per quota window.</summary>
     public override Control? CreateCompact()
     {
+        var color = Col(Brand);
+        var light = color.R > 200 && color.G > 200 && color.B > 200;
         var badge = new Border
         {
             Width = 18,
             Height = 18,
             CornerRadius = new CornerRadius(5),
             HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 3),
             Child = new TextBlock
             {
                 Text = Glyph,
-                FontSize = 10.5,
+                FontSize = 10,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                Foreground = Res("Lb.Text")
+                VerticalAlignment = VerticalAlignment.Center
             }
         };
-        var color = Col(Brand);
-        var light = color.R > 200 && color.G > 200 && color.B > 200;
         badge.Background = light ? MacUi.A(Colors.White, 0.92) : MacUi.A(color, 0.20);
-        if (badge.Child is TextBlock glyph) glyph.Foreground = light ? MacUi.A(Color.Parse("#101014"), 1) : MacUi.A(color, 1);
+        if (badge.Child is TextBlock glyph)
+            glyph.Foreground = light ? MacUi.A(Color.Parse("#101014"), 1) : MacUi.A(color, 1);
 
-        var rows = Rows().Where(r => r.Percent >= 0).ToList();
-        var pick = rows.Count > 0 && rows.Count < Rows().Count ? rows[0] : null;
-        var value = new TextBlock
+        var bars = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
+        var column = new StackPanel
         {
-            Text = pick?.Value ?? "-",
-            FontSize = 9.4,
-            FontFamily = MacUi.NumFont,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Foreground = pick is null ? Res("Lb.Text3") : Res("Lb.Text")
-        };
-
-        var stack = new StackPanel
-        {
-            Spacing = 2,
+            Spacing = 0,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Children = { badge, value }
+            Children = { badge, bars }
         };
-        return new Border { Child = stack, Padding = new Thickness(0, 3, 0, 3) };
-    }
 
+        void Fill()
+        {
+            bars.Children.Clear();
+            foreach (var row in Rows())
+            {
+                bars.Children.Add(new Meter
+                {
+                    Width = 26,
+                    Height = 2.5,
+                    Radius = 1.2,
+                    Value = Math.Max(0, row.Percent),
+                    FillBrush = BrandFill,
+                    Opacity = row.Percent < 0 ? 0.25 : 1
+                });
+            }
+        }
+
+        Fill();
+        return Live(new Border { Child = column, Padding = new Thickness(0, 3, 0, 3) }, Fill);
+    }
     private Control RowView(QuotaRow row)
     {
         var label = MacUi.Text(row.Label, 10.5, Res("Lb.Text2"));
@@ -330,7 +359,7 @@ public sealed class ClaudeQuotaWidget : AiQuotaWidgetBase
         if (!s.Ok) return Array.Empty<QuotaRow>();
         return new[]
         {
-            Used("Session", s.SessionPercent, s.SessionReset),
+            Used("5h", s.SessionPercent, s.SessionReset),
             Used("Weekly", s.WeeklyPercent, s.WeeklyReset)
         };
     }
@@ -411,7 +440,7 @@ public sealed class OpenCodeQuotaWidget : AiQuotaWidgetBase
         if (!s.Ok) return Array.Empty<QuotaRow>();
         return new[]
         {
-            Used("Rolling", s.RollingPercent, s.RollingReset),
+            Used("5h", s.RollingPercent, s.RollingReset),
             Used("Weekly", s.WeeklyPercent, s.WeeklyReset),
             Used("Monthly", s.MonthlyPercent, s.MonthlyReset)
         };
@@ -450,6 +479,12 @@ public sealed class GeminiQuotaWidget : AiQuotaWidgetBase
             .ToArray();
     }
 }
+
+
+
+
+
+
 
 
 

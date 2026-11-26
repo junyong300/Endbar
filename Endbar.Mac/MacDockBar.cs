@@ -302,7 +302,8 @@ public sealed class MacDockBar : Border
     {
         var tile = SlotHeight;
         if (!Settings.IsVertical) return (Math.Max(28, Math.Round(tile * widget.Aspect)), tile);
-        // A dedicated narrow layout fits a square; scaled tiles need room to stay legible.
+        // A deliberate portrait layout defines its own height; otherwise the tile is scaled.
+        if (widget.HasVerticalLayout) return (tile, Math.Max(28, Math.Round(tile * widget.VerticalAspect)));
         if (widget.CompactContent is not null) return (tile, tile);
         var height = Math.Round(tile * Math.Clamp(widget.Aspect, 1.0, 1.6));
         return (tile, Math.Max(28, height));
@@ -436,6 +437,7 @@ public sealed class MacDockBar : Border
         return tiles.Sum() + Math.Max(0, tiles.Count - 1) * spacing + padding * 2 + 2;
     }
 }
+
 
 
 

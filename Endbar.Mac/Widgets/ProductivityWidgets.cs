@@ -17,6 +17,8 @@ public sealed class CalendarWidget : MacWidget
     public override string Category => "productivity";
     public override string DisplayName => "Calendar";
     public override double Aspect => 2.65;
+    public override double VerticalAspect => 1.9;
+    public override bool HasVerticalLayout => true;
 
     public CalendarWidget()
     {
@@ -226,5 +228,6 @@ public sealed class TodosWidget : MacWidget
         };
     }
 }
+
 
 

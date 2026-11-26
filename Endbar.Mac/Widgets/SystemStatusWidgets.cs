@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace Endbar.Mac.Widgets;
 
-/// <summary>CPU load from host_statistics, with the 1-minute load average for context.</summary>
+/// <summary>CPU load as a ring gauge, matching the Windows tile.</summary>
 public sealed class CpuWidget : MacWidget
 {
     private readonly Ring _ring = new();
@@ -14,6 +14,8 @@ public sealed class CpuWidget : MacWidget
     public override string Category => "system";
     public override string DisplayName => "CPU";
     public override double Aspect => 1.0;
+    public override double VerticalAspect => 1.35;
+    public override bool HasVerticalLayout => true;
 
     public CpuWidget()
     {
@@ -29,22 +31,25 @@ public sealed class CpuWidget : MacWidget
         var sys = MacSystemService.I;
         _ring.Value = sys.CpuPercent;
         _ring.CenterText = Math.Round(sys.CpuPercent) + "%";
-        _ring.Caption = "";
     }
 
-    public override Control? CreateCompact() => new Border
+    public override Control? CreateCompact()
     {
-        Child = new TextBlock
+        var ring = new Ring { ArcBrush = MacUi.FromHex("#0A84FF") };
+        var caption = MacUi.Text("CPU", 7.4, MacTheme.Brush("Lb.Text3"), align: TextAlignment.Center);
+        var column = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
+        column.Children.Add(new Border { Child = ring, Width = 34, Height = 34 });
+        column.Children.Add(caption);
+        return Live(Compact.Wrap(column), () =>
         {
-            Text = "%",
-            FontSize = 12,
-            FontFamily = MacUi.NumFont,
-            Foreground = MacTheme.Brush("Lb.Text"),
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        }
-    };
+            var sys = MacSystemService.I;
+            ring.Value = sys.CpuPercent;
+            ring.CenterText = Math.Round(sys.CpuPercent) + "%";
+        });
+    }
 }
+
+/// <summary>Memory used as a ring gauge.</summary>
 public sealed class RamWidget : MacWidget
 {
     private readonly Ring _ring = new();
@@ -53,6 +58,8 @@ public sealed class RamWidget : MacWidget
     public override string Category => "system";
     public override string DisplayName => "Memory";
     public override double Aspect => 1.0;
+    public override double VerticalAspect => 1.35;
+    public override bool HasVerticalLayout => true;
 
     public RamWidget()
     {
@@ -68,22 +75,25 @@ public sealed class RamWidget : MacWidget
         var sys = MacSystemService.I;
         _ring.Value = sys.RamTotalGb <= 0 ? 0 : sys.RamPercent;
         _ring.CenterText = sys.RamTotalGb <= 0 ? "--" : Math.Round(sys.RamUsedGb) + "G";
-        _ring.Caption = "";
     }
 
-    public override Control? CreateCompact() => new Border
+    public override Control? CreateCompact()
     {
-        Child = new TextBlock
+        var ring = new Ring { ArcBrush = MacUi.FromHex("#BF5AF2") };
+        var caption = MacUi.Text("RAM", 7.4, MacTheme.Brush("Lb.Text3"), align: TextAlignment.Center);
+        var column = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
+        column.Children.Add(new Border { Child = ring, Width = 34, Height = 34 });
+        column.Children.Add(caption);
+        return Live(Compact.Wrap(column), () =>
         {
-            Text = "G",
-            FontSize = 12,
-            FontFamily = MacUi.NumFont,
-            Foreground = MacTheme.Brush("Lb.Text"),
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        }
-    };
+            var sys = MacSystemService.I;
+            ring.Value = sys.RamTotalGb <= 0 ? 0 : sys.RamPercent;
+            ring.CenterText = sys.RamTotalGb <= 0 ? "--" : Math.Round(sys.RamUsedGb) + "G";
+        });
+    }
 }
+
+/// <summary>Battery percentage, charging state and the time estimate.</summary>
 public sealed class BatteryWidget : MacWidget
 {
     private readonly TextBlock _glyph;
@@ -113,21 +123,6 @@ public sealed class BatteryWidget : MacWidget
     }
 
     public override void OnTick(MacRuntime rt) => Update();
-    public override Control? CreateCompact()
-    {
-        var value = Compact.Value("--%", 11);
-        var bar = Compact.Bar(0, MacUi.FromHex("#30D158"));
-        var column = Compact.Column();
-        column.Children.Add(value);
-        column.Children.Add(bar);
-        column.Children.Add(Compact.Caption("battery"));
-        return Live(Compact.Wrap(column), () =>
-        {
-            var sys = MacSystemService.I;
-            value.Text = sys.BatteryPercent < 0 ? "--" : sys.BatteryPercent + "%";
-            bar.Value = Math.Max(0, sys.BatteryPercent);
-        });
-    }
 
     private void Update()
     {
@@ -153,6 +148,22 @@ public sealed class BatteryWidget : MacWidget
         _glyph.Text = sys.BatteryCharging ? "⚡" : percent <= 10 ? "○" : "●";
         _glyph.Foreground = sys.BatteryCharging ? MacUi.FromHex("#30D158") : Res("Lb.Text3");
         _sub.Text = sys.BatteryTime.Length > 0 ? sys.BatteryTime : sys.BatteryOnAc ? "on power" : "";
+    }
+
+    public override Control? CreateCompact()
+    {
+        var value = Compact.Value("--%", 11);
+        var bar = Compact.Bar(0, MacUi.FromHex("#30D158"));
+        var column = Compact.Column();
+        column.Children.Add(value);
+        column.Children.Add(bar);
+        column.Children.Add(Compact.Caption("battery"));
+        return Live(Compact.Wrap(column), () =>
+        {
+            var sys = MacSystemService.I;
+            value.Text = sys.BatteryPercent < 0 ? "--" : sys.BatteryPercent + "%";
+            bar.Value = Math.Max(0, sys.BatteryPercent);
+        });
     }
 }
 
@@ -204,6 +215,8 @@ public sealed class NowPlayingWidget : MacWidget
     public override string Category => "media";
     public override string DisplayName => "Now Playing";
     public override double Aspect => 3.0;
+    public override double VerticalAspect => 1.9;
+    public override bool HasVerticalLayout => true;
 
     public NowPlayingWidget()
     {
@@ -222,20 +235,6 @@ public sealed class NowPlayingWidget : MacWidget
     }
 
     public override void OnTick(MacRuntime rt) => Update();
-    public override Control? CreateCompact()
-    {
-        var glyph = Compact.Value("♪", 12);
-        var title = Compact.Caption("nothing", 7.4);
-        var column = Compact.Column(0);
-        column.Children.Add(glyph);
-        column.Children.Add(title);
-        return Live(Compact.Wrap(column), () =>
-        {
-            var now = MacMediaService.I.Current;
-            glyph.Text = now is null ? "♪" : now.Playing ? "♫" : "❚❚";
-            title.Text = now?.Title ?? "nothing";
-        });
-    }
 
     private void Update()
     {
@@ -254,6 +253,21 @@ public sealed class NowPlayingWidget : MacWidget
         _glyph.Foreground = now.App == "Spotify" ? MacUi.FromHex("#1DB954") : MacUi.FromHex("#FA2D48");
         _title.Text = now.Title;
         _sub.Text = string.IsNullOrWhiteSpace(now.Artist) ? now.Album : now.Artist;
+    }
+
+    public override Control? CreateCompact()
+    {
+        var glyph = Compact.Value("♪", 12);
+        var title = Compact.Caption("nothing", 7.4);
+        var column = Compact.Column(0);
+        column.Children.Add(glyph);
+        column.Children.Add(title);
+        return Live(Compact.Wrap(column), () =>
+        {
+            var now = MacMediaService.I.Current;
+            glyph.Text = now is null ? "♪" : now.Playing ? "♫" : "❚❚";
+            title.Text = now?.Title ?? "nothing";
+        });
     }
 
     public override Control CreateCard()
@@ -283,5 +297,3 @@ public sealed class NowPlayingWidget : MacWidget
         };
     }
 }
-
-

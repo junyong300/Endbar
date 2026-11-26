@@ -3,6 +3,14 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.4.0 — 2026-11-26
+
+- AI tiles now show one bar per window: 5-hour and weekly for Claude, ChatGPT and Gemini, plus
+  monthly for OpenCode Go — each row labelled, metered and valued.
+- Vertical dock follows the Windows widget contract (VerticalAspect / HasVerticalLayout): every
+  daily widget has a deliberate portrait layout instead of being scaled down.
+- Preview harness waits for the account readers, so rendered tiles show real values.
+
 ## 1.3.0 — 2026-11-26
 
 - macOS tiles rebuilt to match the Windows dock for the widgets in daily use: CPU and Memory are
@@ -54,6 +62,7 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
 ## 0.1.0 — 2026-11-20
 
 - First packaged build of the Windows dock.
+
 
 
 
