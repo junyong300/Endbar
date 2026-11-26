@@ -3,6 +3,15 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.1.0 — 2026-11-26
+
+- macOS: 16 new widgets — app launcher with real bundle icons, Storage, Top CPU, Top Memory,
+  Thermal, Trash (with empty action), Downloads, Screenshot, Day/Month/Year progress, Date,
+  Day Number, Sunrise and 7-day forecast.
+- macOS: app list scanned from /Applications and ~/Applications; icons converted from .icns with
+  sips and cached in ~/Library/Caches/Endbar/icons.
+- macOS: disk, process, thermal and folder readings polled on a schedule instead of every tick.
+
 ## 1.0.1 — 2026-11-26
 
 - macOS archive now ships both architectures (`Endbar.app` for Apple Silicon, `Endbar-x64.app` for
@@ -30,4 +39,5 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
 ## 0.1.0 — 2026-11-20
 
 - First packaged build of the Windows dock.
+
 

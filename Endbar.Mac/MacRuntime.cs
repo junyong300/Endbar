@@ -63,6 +63,11 @@ public sealed class MacRuntime
             if ((_tickCount % 20) == 0) MacVolumeService.I.Poll();
             if ((_tickCount % 30) == 0) MacAppearanceService.I.Poll();
             if ((_tickCount % 20) == 0) MacWifiService.I.Poll();
+            if ((_tickCount % 10) == 0) MacSystemDeepService.I.PollDisk();
+            if ((_tickCount % 5) == 0) MacSystemDeepService.I.PollProcesses();
+            if ((_tickCount % 30) == 0) MacSystemDeepService.I.PollThermal();
+            if ((_tickCount % 60) == 0) MacSystemDeepService.I.PollFolders();
+            if ((_tickCount % 300) == 0) MacAppsService.I.Refresh();
             if ((_tickCount % 2) == 0) MacMediaService.I.Poll();
             _tickCount++;
 
@@ -77,3 +82,4 @@ public sealed class MacRuntime
         SettingsChanged?.Invoke();
     }
 }
+

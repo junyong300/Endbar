@@ -35,7 +35,22 @@ public static class MacWidgetRegistry
         ["recent-files"] = () => new FilesWidget(),
         ["appearance"] = () => new AppearanceWidget(),
         ["wifi"] = () => new WifiWidget(),
-        ["agenda"] = () => new AgendaWidget()
+        ["agenda"] = () => new AgendaWidget(),
+        ["apps"] = () => new AppsWidget(),
+        ["storage"] = () => new StorageWidget(),
+        ["top-cpu"] = () => new TopCpuWidget(),
+        ["top-ram"] = () => new TopRamWidget(),
+        ["thermal"] = () => new ThermalWidget(),
+        ["trash"] = () => new TrashWidget(),
+        ["downloads"] = () => new DownloadsWidget(),
+        ["screenshot"] = () => new ScreenshotWidget(),
+        ["day-progress"] = () => new DayProgressWidget(),
+        ["month-progress"] = () => new MonthProgressWidget(),
+        ["year-progress"] = () => new YearProgressWidget(),
+        ["dock-date"] = () => new DateTileWidget(),
+        ["day-number"] = () => new DayNumberWidget(),
+        ["sunrise"] = () => new SunriseWidget(),
+        ["seven-days"] = () => new SevenDayWidget()
     };
 
     public static IReadOnlyList<string> Defaults { get; } = new[]
@@ -62,4 +77,5 @@ public static class MacWidgetRegistry
         return widget;
     }
 }
+
 

@@ -394,7 +394,7 @@ public sealed class OpenCodeQuotaWidget : AiQuotaWidgetBase
     public override string DisplayName => "OpenCode Plan Usage";
     protected override string Brand => "opencode";
     protected override string Glyph => "❯";
-    protected override string Title => "OpenCode Go";
+    protected override string Title => "OpenCode";
     protected override string Status => MacRuntime.I.OpenCodeUsage.Snapshot.Ok ? "Live" : "Not connected · add an OpenCode key";
     protected override string Hint => "Live from opencode.ai";
     protected override string EmptyHint => "Add your OpenCode key in Settings to read live usage.";
@@ -445,6 +445,7 @@ public sealed class GeminiQuotaWidget : AiQuotaWidgetBase
             .ToArray();
     }
 }
+
 
 
 
