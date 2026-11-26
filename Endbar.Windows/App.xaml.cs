@@ -1,0 +1,242 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Endbar.Core;
+using Endbar.Core.Native;
+using Endbar.UI;
+using Endbar.UI.Widgets;
+using WF = System.Windows.Forms;
+
+namespace Endbar;
+
+public partial class App : Application
+{
+    private static readonly string CrashLog = Path.Combine(
+        Endbar.Core.AppPaths.DataDir, "crash.log");
+
+    static App()
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log("AppDomain: " + e.ExceptionObject);
+        AppDomain.CurrentDomain.FirstChanceException += (_, e) => { };
+    }
+
+    public static void Log(string message)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(CrashLog)!);
+            File.AppendAllText(CrashLog, DateTime.Now.ToString("O") + "  " + message + Environment.NewLine);
+        }
+        catch { }
+    }
+    private DockWindow? _dock;
+    private WF.NotifyIcon? _tray;
+
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        Log("OnStartup begin");
+        // GPU (DirectX) rendering for the whole process; tier 2 = full hardware acceleration
+        System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.Default;
+        Log("render tier=" + (System.Windows.Media.RenderCapability.Tier >> 16));
+        DispatcherUnhandledException += (_, ex) =>
+        {
+            Log("Dispatcher: " + ex.Exception);
+            ex.Handled = true;
+        };
+
+        try
+        {
+        if (e.Args.Contains("--usage-dump"))
+        {
+            try
+            {
+                Core.Accounts.ClaudeUsage.I.Poll(true);
+                Core.Accounts.OpenCodeGoUsage.I.Poll(true);
+                Core.Accounts.ChatGptUsage.I.Poll(true);
+                var frame = new System.Windows.Threading.DispatcherFrame();
+                var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(12) };
+                timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+                timer.Start();
+                System.Windows.Threading.Dispatcher.PushFrame(frame);
+                var c1 = Core.Accounts.ClaudeUsage.I.Snapshot;
+                var o1 = Core.Accounts.OpenCodeGoUsage.I.Snapshot;
+                var text = "CLAUDE ok=" + c1.Ok + " src=" + c1.Source + " plan=" + c1.Plan + " account=" + c1.Account +
+                           " keyFound=" + (Core.Accounts.OpenCodeGoUsage.I.ResolveKey() != null) + " sessIn=" + c1.SessionInput + " sessOut=" + c1.SessionOutput + " sessRead=" + c1.SessionCacheRead + " sessionTok=" + c1.SessionTokens + " weekTok=" + c1.WeekTokens + " sess%=" + c1.SessionPercent.ToString("0") +
+                           " week%=" + c1.WeeklyPercent.ToString("0") + " top=" + c1.TopModel + " sessReset=" + c1.SessionReset +
+                           " weekReset=" + c1.WeeklyReset + "\nOPENCODE ok=" + o1.Ok + " rolling%=" + o1.RollingPercent +
+                           " reset=" + o1.RollingReset + " weekly%=" + o1.WeeklyPercent + " reset=" + o1.WeeklyReset +
+                           " monthly%=" + o1.MonthlyPercent + " err=" + o1.Error;
+                var g1 = Core.Accounts.ChatGptUsage.I.Snapshot;
+                text += "\nCHATGPT ok=" + g1.Ok + " plan=" + g1.Plan + " signIn=" + (Core.Accounts.ChatGptUsage.I.ResolveAuth() != null) +
+                        " primary%=" + g1.PrimaryPercent + " window=" + g1.PrimaryWindowSeconds + "s reset=" + g1.PrimaryReset +
+                        " secondary%=" + g1.SecondaryPercent + " window=" + g1.SecondaryWindowSeconds + "s reset=" + g1.SecondaryReset +
+                        " err=" + g1.Error;
+                Console.WriteLine(text); Console.Out.Flush();
+
+            }
+            catch (Exception ex) { Console.WriteLine("dump failed: " + ex); }
+            Shutdown();
+            return;
+        }
+        if (e.Args.Contains("--selftest-edit"))
+        {
+            RenderHarness.SelfTestEdit();
+            return;
+        }
+        if (e.Args.Contains("--render"))
+        {
+            RenderHarness.Run(e.Args);
+            return;
+        }
+
+        SettingsStore.Load();
+        Log("settings loaded: style=" + SettingsStore.Current.Style);
+        Theme.Apply(SettingsStore.Current);
+        Log("theme applied");
+        AppsService.I.Scan(force: true);
+
+
+        _dock = new DockWindow();
+        Log("dock window created");
+        MainWindow = _dock;
+        _dock.Show();
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            try { AppsService.I.ReloadIcons(); } catch { }
+        }), System.Windows.Threading.DispatcherPriority.Background);
+        Log("dock shown: " + _dock.Left + "," + _dock.Top + " " + _dock.Width + "x" + _dock.Height);
+
+        AppCommands.PickerAction = () => PickerWindow.ShowSingleton();
+        AppCommands.SettingsAction = () => SettingsWindow.ShowSingleton();
+        AppCommands.QuitAction = QuitApp;
+        AppCommands.RefreshAction = () =>
+        {
+            SettingsStore.Save();
+            _dock?.ApplyGeometry();
+            _dock?.Bar.ApplyStyle();
+            _dock?.RefreshAutoHide();
+        };
+        AppCommands.RebuildDockAction = () =>
+        {
+            SettingsStore.Save();
+            _dock?.Bar.Build();
+            _dock?.ApplyGeometry();
+            _dock?.Bar.ApplyStyle();
+        };
+
+        // watchers are started by DockWindow on load
+        CreateTray();
+        Log("tray created - startup complete");
+
+        // first run: walk through the account logins + calendar choice
+        if ((!SettingsStore.Current.SetupDone || e.Args.Contains("--setup")) && !e.Args.Contains("--no-setup"))
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try { SetupWindow.ShowSingleton(); } catch (Exception ex) { Log("setup: " + ex); }
+            }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+
+        if (Environment.GetEnvironmentVariable("LB_OPEN_PICKER") == "1")
+            Dispatcher.BeginInvoke(new Action(() => { try { PickerWindow.ShowSingleton(); } catch (Exception ex) { Log("picker: " + ex); } }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        if (Environment.GetEnvironmentVariable("LB_OPEN_SETTINGS") == "1")
+            Dispatcher.BeginInvoke(new Action(() => { try { SettingsWindow.ShowSingleton(); } catch (Exception ex) { Log("settings: " + ex); } }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        if (Environment.GetEnvironmentVariable("LB_OPEN_CARD") is { Length: > 0 } cardId)
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    var slot = _dock?.Bar.Slots.FirstOrDefault(s => s.Widget.Id == cardId);
+                    if (slot != null) UI.PanelHost.OpenFor(slot);
+                    else Log("no slot for card " + cardId);
+                }
+                catch (Exception ex) { Log("card: " + ex); }
+            }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
+        catch (Exception ex)
+        {
+            Log("Startup: " + ex);
+            throw;
+        }
+    }
+
+    private void StartWatchers()
+    {
+        // fullscreen / power watching lives in DockWindow
+    }
+    private void CreateTray()
+    {
+        try
+        {
+            _tray = new WF.NotifyIcon
+            {
+                Text = "Endbar",
+                Visible = true,
+                Icon = LoadTrayIcon()
+            };
+            var menu = new WF.ContextMenuStrip();
+            menu.Items.Add("Widgets…", null, (_, _) => PickerWindow.ShowSingleton());
+            menu.Items.Add("Settings…", null, (_, _) => SettingsWindow.ShowSingleton());
+            menu.Items.Add("Set up accounts…", null, (_, _) => SetupWindow.ShowSingleton());
+            menu.Items.Add("Unlock widgets (move && resize)", null, (_, _) =>
+            {
+                if (_dock != null) _dock.Bar.SetEditing(!_dock.Bar.Editing);
+            });
+            menu.Items.Add(new WF.ToolStripSeparator());
+            menu.Items.Add("Quit Endbar", null, (_, _) => QuitApp());
+            _tray.ContextMenuStrip = menu;
+            _tray.DoubleClick += (_, _) => _dock?.Activate();
+        }
+        catch { }
+    }
+
+    private static System.Drawing.Icon LoadTrayIcon()
+    {
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "resources", "logo-32.png");
+            if (File.Exists(path))
+            {
+                using var bmp = new System.Drawing.Bitmap(path);
+                return System.Drawing.Icon.FromHandle(bmp.GetHicon());
+            }
+        }
+        catch { }
+        return System.Drawing.SystemIcons.Application;
+    }
+
+    public void QuitApp()
+    {
+        try
+        {
+            if (SettingsStore.Current.Taskbar != TaskbarMode.Off) Win32.ShowTaskbar();
+            _tray?.Dispose();
+        }
+        catch { }
+        Shutdown();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        try
+        {
+            if (SettingsStore.Current.Taskbar != TaskbarMode.Off) Win32.ShowTaskbar();
+            _tray?.Dispose();
+        }
+        catch { }
+        base.OnExit(e);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,41 @@
+# Build output
+bin/
+obj/
+_build/
+_publish/
+
+# Packaged artifacts
+dist/
+setup/
+*.zip
+*.app
+
+# Local backups and experiments
+_backup/
+_preview/
+capture/
+assets_raw/
+video/
+reference/
+media_test2.ps1
+scratch_pretty.js
+scratch_strip.js
+
+# Node tooling (docs site assets, not part of the app)
+node_modules/
+package-lock.json
+
+# Unrelated Electron experiment kept in the folder; not part of Endbar
+app/
+package.json
+scratch_*.js
+media_test2.ps1
+
+# Local editor/OS noise
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store

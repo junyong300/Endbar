@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>endbar</AssemblyName>
+    <RootNamespace>Endbar</RootNamespace>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <Version>0.1.0</Version>
+    <Product>Endbar</Product>
+    <AssemblyTitle>Endbar</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+
+  <!-- Portable Endbar core, shared with the Windows build. -->
+  <ItemGroup>
+    <Compile Include="..\Endbar.Windows\Core\AppPaths.cs" Link="Shared\AppPaths.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Settings.cs" Link="Shared\Settings.cs" />
+    <Compile Include="..\Endbar.Windows\Core\AiMeasure.cs" Link="Shared\AiMeasure.cs" />
+    <Compile Include="..\Endbar.Windows\Core\TodoService.cs" Link="Shared\TodoService.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Accounts\ClaudeUsage.cs" Link="Shared\Accounts\ClaudeUsage.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Accounts\ChatGptUsage.cs" Link="Shared\Accounts\ChatGptUsage.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Accounts\OpenCodeGoUsage.cs" Link="Shared\Accounts\OpenCodeGoUsage.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Accounts\AntigravityUsage.cs" Link="Shared\Accounts\AntigravityUsage.cs" />
+    <Compile Include="..\Endbar.Windows\UI\Widgets\WeatherData\WeatherService.cs" Link="Shared\WeatherService.cs" />
+    <Compile Include="..\Endbar.Windows\UI\Widgets\Productivity\NotesStore.cs" Link="Shared\NotesStore.cs" />
+    <Compile Include="..\Endbar.Windows\UI\Widgets\Productivity\CurrencyStore.cs" Link="Shared\CurrencyStore.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\Endbar.Windows\resources\logo-32.png" Link="Assets\logo-32.png" />
+  </ItemGroup>
+</Project>
+

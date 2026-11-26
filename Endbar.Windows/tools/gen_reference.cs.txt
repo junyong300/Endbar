@@ -1,0 +1,6 @@
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+// Generates docs/REFERENCE.md - the widget table (id, name, category, aspect) taken from
+// the reference renders in assets_raw. Run: node?  (kept as a build-time helper)

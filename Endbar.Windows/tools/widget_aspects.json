@@ -1,0 +1,835 @@
+[
+  {
+    "file": "7-days-dark-t9PZsWZ4.webp",
+    "name": "7-days",
+    "w": 698,
+    "h": 154,
+    "ar": 4.532
+  },
+  {
+    "file": "ai-limits-dark-CJ2jLnbV.webp",
+    "name": "ai-limits",
+    "w": 720,
+    "h": 154,
+    "ar": 4.675
+  },
+  {
+    "file": "analog-classic-dark-BhYzrmDn.webp",
+    "name": "analog-classic",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "analog-minimal-dark-CWS2hlu8.webp",
+    "name": "analog-minimal",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "apps-dark-Bqfokglp.webp",
+    "name": "apps",
+    "w": 836,
+    "h": 154,
+    "ar": 5.429
+  },
+  {
+    "file": "audio-output-dark-DHzFm481.webp",
+    "name": "audio-output",
+    "w": 566,
+    "h": 154,
+    "ar": 3.675
+  },
+  {
+    "file": "battery-dark-09rBvfw7.webp",
+    "name": "battery",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "battery-core-dark-DE3FXix6.webp",
+    "name": "battery-core",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "battery-dots-dark-DW2hMvw5.webp",
+    "name": "battery-dots",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "battery-gauge-dark-BLycn8ia.webp",
+    "name": "battery-gauge",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "battery-ring-dark-Xn1YhBDR.webp",
+    "name": "battery-ring",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "brightness-dark-0tpaRV6Y.webp",
+    "name": "brightness",
+    "w": 566,
+    "h": 154,
+    "ar": 3.675
+  },
+  {
+    "file": "calendar-dark-1560-CgGgLJWD.webp",
+    "name": "calendar",
+    "w": 1560,
+    "h": 1060,
+    "ar": 1.472
+  },
+  {
+    "file": "chatgpt-usage-dark-CTrDIHOZ.webp",
+    "name": "chatgpt-usage",
+    "w": 706,
+    "h": 154,
+    "ar": 4.584
+  },
+  {
+    "file": "claude-plan-usage-dark-vQ2IlQsX.webp",
+    "name": "claude-plan-usage",
+    "w": 780,
+    "h": 154,
+    "ar": 5.065
+  },
+  {
+    "file": "claude-usage-dark-CYjg1sFn.webp",
+    "name": "claude-usage",
+    "w": 422,
+    "h": 154,
+    "ar": 2.74
+  },
+  {
+    "file": "clock-dark-CD_mSa7E.webp",
+    "name": "clock",
+    "w": 345,
+    "h": 154,
+    "ar": 2.24
+  },
+  {
+    "file": "clock-and-weather-dark-DhKG0pgI.webp",
+    "name": "clock-and-weather",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "commands-dark-BjurGawO.webp",
+    "name": "commands",
+    "w": 582,
+    "h": 154,
+    "ar": 3.779
+  },
+  {
+    "file": "cpu-dark-BRtP9be8.webp",
+    "name": "cpu",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "crypto-dark-DXFrdXwX.webp",
+    "name": "crypto",
+    "w": 552,
+    "h": 154,
+    "ar": 3.584
+  },
+  {
+    "file": "currency-dark-DlHdK2hs.webp",
+    "name": "currency",
+    "w": 550,
+    "h": 154,
+    "ar": 3.571
+  },
+  {
+    "file": "cursor-usage-dark-D5Op5avD.webp",
+    "name": "cursor-usage",
+    "w": 706,
+    "h": 154,
+    "ar": 4.584
+  },
+  {
+    "file": "datafast-chart-dark-C1GVh5Hl.webp",
+    "name": "datafast-chart",
+    "w": 481,
+    "h": 154,
+    "ar": 3.123
+  },
+  {
+    "file": "date-dark-YMilr7Wz.webp",
+    "name": "date",
+    "w": 468,
+    "h": 154,
+    "ar": 3.039
+  },
+  {
+    "file": "day-number-dark-ChjerXI4.webp",
+    "name": "day-number",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "day-progress-dark-DkiXb4Zp.webp",
+    "name": "day-progress",
+    "w": 368,
+    "h": 154,
+    "ar": 2.39
+  },
+  {
+    "file": "day-timeline-dark-B-IfwlIV.webp",
+    "name": "day-timeline",
+    "w": 803,
+    "h": 154,
+    "ar": 5.214
+  },
+  {
+    "file": "deepseek-balance-dark-BUvrVXcK.webp",
+    "name": "deepseek-balance",
+    "w": 706,
+    "h": 154,
+    "ar": 4.584
+  },
+  {
+    "file": "do-not-disturb-dark-BQ5D0AMx.webp",
+    "name": "do-not-disturb",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "dodo-chart-dark-CjRq1j-q.webp",
+    "name": "dodo-chart",
+    "w": 481,
+    "h": 154,
+    "ar": 3.123
+  },
+  {
+    "file": "dodo-payments-dark-DPEB8iof.webp",
+    "name": "dodo-payments",
+    "w": 362,
+    "h": 154,
+    "ar": 2.351
+  },
+  {
+    "file": "downloads-dark-DuGJafbC.webp",
+    "name": "downloads",
+    "w": 532,
+    "h": 154,
+    "ar": 3.455
+  },
+  {
+    "file": "dub-dark-CM17egE_.webp",
+    "name": "dub",
+    "w": 568,
+    "h": 154,
+    "ar": 3.688
+  },
+  {
+    "file": "flip-clock-dark-4lNeod14.webp",
+    "name": "flip-clock",
+    "w": 386,
+    "h": 154,
+    "ar": 2.506
+  },
+  {
+    "file": "gemini-usage-dark-DxOug5y_.webp",
+    "name": "gemini-usage",
+    "w": 706,
+    "h": 154,
+    "ar": 4.584
+  },
+  {
+    "file": "github-dark-n8wZcNuS.webp",
+    "name": "github",
+    "w": 459,
+    "h": 154,
+    "ar": 2.981
+  },
+  {
+    "file": "github-activity-dark-DwOXvAQb.webp",
+    "name": "github-activity",
+    "w": 411,
+    "h": 154,
+    "ar": 2.669
+  },
+  {
+    "file": "github-overview-dark-BOqjQNlk.webp",
+    "name": "github-overview",
+    "w": 436,
+    "h": 154,
+    "ar": 2.831
+  },
+  {
+    "file": "glm-usage-dark-Bh3mlsQy.webp",
+    "name": "glm-usage",
+    "w": 706,
+    "h": 154,
+    "ar": 4.584
+  },
+  {
+    "file": "gmail-dark-DqvbsdQH.webp",
+    "name": "gmail",
+    "w": 436,
+    "h": 154,
+    "ar": 2.831
+  },
+  {
+    "file": "grok-usage-dark-C-b1PNvn.webp",
+    "name": "grok-usage",
+    "w": 706,
+    "h": 154,
+    "ar": 4.584
+  },
+  {
+    "file": "gumroad-dark-v0wOgmeH.webp",
+    "name": "gumroad",
+    "w": 361,
+    "h": 154,
+    "ar": 2.344
+  },
+  {
+    "file": "gumroad-chart-dark-DFfjBg2E.webp",
+    "name": "gumroad-chart",
+    "w": 481,
+    "h": 154,
+    "ar": 3.123
+  },
+  {
+    "file": "hero-dark-1080-CEpfb8op.webp",
+    "name": "hero",
+    "w": 1080,
+    "h": 608,
+    "ar": 1.776
+  },
+  {
+    "file": "hourly-dark-CbEn4lQT.webp",
+    "name": "hourly",
+    "w": 642,
+    "h": 154,
+    "ar": 4.169
+  },
+  {
+    "file": "instagram-dark-D3Zhz2-E.webp",
+    "name": "instagram",
+    "w": 433,
+    "h": 154,
+    "ar": 2.812
+  },
+  {
+    "file": "keyboard-dark-B9u4OrlK.webp",
+    "name": "keyboard",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "language-dark-aFiJF-sI.webp",
+    "name": "language",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "leetcode-stats-dark-D4OPohxO.webp",
+    "name": "leetcode-stats",
+    "w": 436,
+    "h": 154,
+    "ar": 2.831
+  },
+  {
+    "file": "lemon-squeezy-dark-CVeK-Y9A.webp",
+    "name": "lemon-squeezy",
+    "w": 361,
+    "h": 154,
+    "ar": 2.344
+  },
+  {
+    "file": "lemon-squeezy-chart-dark-DnDWIHya.webp",
+    "name": "lemon-squeezy-chart",
+    "w": 481,
+    "h": 154,
+    "ar": 3.123
+  },
+  {
+    "file": "linear-dark-BGevqrwW.webp",
+    "name": "linear",
+    "w": 592,
+    "h": 154,
+    "ar": 3.844
+  },
+  {
+    "file": "metric-dark-Dj_hl7b9.webp",
+    "name": "metric",
+    "w": 494,
+    "h": 154,
+    "ar": 3.208
+  },
+  {
+    "file": "microphone-dark-gD3gL4zB.webp",
+    "name": "microphone",
+    "w": 269,
+    "h": 154,
+    "ar": 1.747
+  },
+  {
+    "file": "month-progress-dark-BOw5t01y.webp",
+    "name": "month-progress",
+    "w": 318,
+    "h": 154,
+    "ar": 2.065
+  },
+  {
+    "file": "network-dark-DUkjwfvY.webp",
+    "name": "network",
+    "w": 456,
+    "h": 154,
+    "ar": 2.961
+  },
+  {
+    "file": "notes-dark-qfoJAjhW.webp",
+    "name": "notes",
+    "w": 550,
+    "h": 154,
+    "ar": 3.571
+  },
+  {
+    "file": "notifications-dark-CONLmcKV.webp",
+    "name": "notifications",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "now-playing-dark-OakWzbHa.webp",
+    "name": "now-playing",
+    "w": 720,
+    "h": 154,
+    "ar": 4.675
+  },
+  {
+    "file": "now-playing-2-dark-pSGr1PmM.webp",
+    "name": "now-playing-2",
+    "w": 698,
+    "h": 154,
+    "ar": 4.532
+  },
+  {
+    "file": "now-playing-bar-dark-B4Miv7yR.webp",
+    "name": "now-playing-bar",
+    "w": 744,
+    "h": 154,
+    "ar": 4.831
+  },
+  {
+    "file": "now-playing-mini-dark-vdrAl0At.webp",
+    "name": "now-playing-mini",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "opencode-plan-usage-dark-B8NghNVC.webp",
+    "name": "opencode-plan-usage",
+    "w": 698,
+    "h": 154,
+    "ar": 4.532
+  },
+  {
+    "file": "opencode-usage-dark-BNokwSN4.webp",
+    "name": "opencode-usage",
+    "w": 436,
+    "h": 154,
+    "ar": 2.831
+  },
+  {
+    "file": "paddle-dark-B8juZXML.webp",
+    "name": "paddle",
+    "w": 361,
+    "h": 154,
+    "ar": 2.344
+  },
+  {
+    "file": "paddle-chart-dark-C9NG0ZoG.webp",
+    "name": "paddle-chart",
+    "w": 481,
+    "h": 154,
+    "ar": 3.123
+  },
+  {
+    "file": "plausible-dark-BrL9zWhH.webp",
+    "name": "plausible",
+    "w": 568,
+    "h": 154,
+    "ar": 3.688
+  },
+  {
+    "file": "polar-dark-DT4DgFDi.webp",
+    "name": "polar",
+    "w": 362,
+    "h": 154,
+    "ar": 2.351
+  },
+  {
+    "file": "polar-chart-dark-Zsr_rQLH.webp",
+    "name": "polar-chart",
+    "w": 481,
+    "h": 154,
+    "ar": 3.123
+  },
+  {
+    "file": "pomodoro-dark-IHccaQMG.webp",
+    "name": "pomodoro",
+    "w": 486,
+    "h": 154,
+    "ar": 3.156
+  },
+  {
+    "file": "quick-toggles-dark-gkh1l3Km.webp",
+    "name": "quick-toggles",
+    "w": 668,
+    "h": 154,
+    "ar": 4.338
+  },
+  {
+    "file": "ram-dark-jTUjpVEV.webp",
+    "name": "ram",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "recent-screenshots-dark-BCgNxEos.webp",
+    "name": "recent-screenshots",
+    "w": 474,
+    "h": 154,
+    "ar": 3.078
+  },
+  {
+    "file": "recently-opened-dark-CyiIuwNO.webp",
+    "name": "recently-opened",
+    "w": 270,
+    "h": 154,
+    "ar": 1.753
+  },
+  {
+    "file": "recycle-bin-dark-CHcAt_JV.webp",
+    "name": "recycle-bin",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "resend-dark-EHeayuA6.webp",
+    "name": "resend",
+    "w": 568,
+    "h": 154,
+    "ar": 3.688
+  },
+  {
+    "file": "screen-time-dark-DfiLLmJZ.webp",
+    "name": "screen-time",
+    "w": 571,
+    "h": 154,
+    "ar": 3.708
+  },
+  {
+    "file": "screenshot-capture-dark-DTtBwaq7.webp",
+    "name": "screenshot-capture",
+    "w": 352,
+    "h": 154,
+    "ar": 2.286
+  },
+  {
+    "file": "screentime-dark-1000-Cx0DJQec.webp",
+    "name": "screentime",
+    "w": 1000,
+    "h": 526,
+    "ar": 1.901
+  },
+  {
+    "file": "search-dark-BLbin3Yl.webp",
+    "name": "search",
+    "w": 561,
+    "h": 154,
+    "ar": 3.643
+  },
+  {
+    "file": "search-console-dark-Dsi7KXXb.webp",
+    "name": "search-console",
+    "w": 403,
+    "h": 154,
+    "ar": 2.617
+  },
+  {
+    "file": "segment-clock-dark-ByyeC8Kn.webp",
+    "name": "segment-clock",
+    "w": 413,
+    "h": 154,
+    "ar": 2.682
+  },
+  {
+    "file": "shopify-dark-BDgCGgva.webp",
+    "name": "shopify",
+    "w": 361,
+    "h": 154,
+    "ar": 2.344
+  },
+  {
+    "file": "shopify-chart-dark-jjMsh5Us.webp",
+    "name": "shopify-chart",
+    "w": 481,
+    "h": 154,
+    "ar": 3.123
+  },
+  {
+    "file": "show-desktop-dark-BXX3rQO-.webp",
+    "name": "show-desktop",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "stock-dark-DwRrIcAr.webp",
+    "name": "stock",
+    "w": 398,
+    "h": 154,
+    "ar": 2.584
+  },
+  {
+    "file": "stock-chart-dark-DyVhyF6Q.webp",
+    "name": "stock-chart",
+    "w": 468,
+    "h": 154,
+    "ar": 3.039
+  },
+  {
+    "file": "stock-watchlist-dark-BCcmZoRP.webp",
+    "name": "stock-watchlist",
+    "w": 652,
+    "h": 154,
+    "ar": 4.234
+  },
+  {
+    "file": "stopwatch-dark-6bQnN8xU.webp",
+    "name": "stopwatch",
+    "w": 484,
+    "h": 154,
+    "ar": 3.143
+  },
+  {
+    "file": "storage-dark-CQlALpPF.webp",
+    "name": "storage",
+    "w": 360,
+    "h": 154,
+    "ar": 2.338
+  },
+  {
+    "file": "stripe-dark-ClB4G2cr.webp",
+    "name": "stripe",
+    "w": 362,
+    "h": 154,
+    "ar": 2.351
+  },
+  {
+    "file": "stripe-chart-dark-C_4g6Gfb.webp",
+    "name": "stripe-chart",
+    "w": 481,
+    "h": 154,
+    "ar": 3.123
+  },
+  {
+    "file": "sunrise-and-sunset-dark-9TnvfGbP.webp",
+    "name": "sunrise-and-sunset",
+    "w": 468,
+    "h": 154,
+    "ar": 3.039
+  },
+  {
+    "file": "supabase-dark-BGl47DG2.webp",
+    "name": "supabase",
+    "w": 587,
+    "h": 154,
+    "ar": 3.812
+  },
+  {
+    "file": "system-stats-dark-DYA5U6vu.webp",
+    "name": "system-stats",
+    "w": 330,
+    "h": 154,
+    "ar": 2.143
+  },
+  {
+    "file": "temperature-dark-CvIZUVHE.webp",
+    "name": "temperature",
+    "w": 451,
+    "h": 154,
+    "ar": 2.929
+  },
+  {
+    "file": "theme-toggle-dark-D_Opiur7.webp",
+    "name": "theme-toggle",
+    "w": 172,
+    "h": 154,
+    "ar": 1.117
+  },
+  {
+    "file": "tiktok-dark-B3tu6N_h.webp",
+    "name": "tiktok",
+    "w": 436,
+    "h": 154,
+    "ar": 2.831
+  },
+  {
+    "file": "timer-dark-JcKlRnTf.webp",
+    "name": "timer",
+    "w": 458,
+    "h": 154,
+    "ar": 2.974
+  },
+  {
+    "file": "today-dark-C3ylDaxU.webp",
+    "name": "today",
+    "w": 476,
+    "h": 154,
+    "ar": 3.091
+  },
+  {
+    "file": "today-and-forecast-dark-B9xBAUxr.webp",
+    "name": "today-and-forecast",
+    "w": 614,
+    "h": 154,
+    "ar": 3.987
+  },
+  {
+    "file": "todos-dark-_75p39xT.webp",
+    "name": "todos",
+    "w": 550,
+    "h": 154,
+    "ar": 3.571
+  },
+  {
+    "file": "top-cpu-dark-DSVXSe30.webp",
+    "name": "top-cpu",
+    "w": 470,
+    "h": 154,
+    "ar": 3.052
+  },
+  {
+    "file": "top-ram-dark-D2PXHQV2.webp",
+    "name": "top-ram",
+    "w": 470,
+    "h": 154,
+    "ar": 3.052
+  },
+  {
+    "file": "total-revenue-dark-BXnJ1APb.webp",
+    "name": "total-revenue",
+    "w": 408,
+    "h": 154,
+    "ar": 2.649
+  },
+  {
+    "file": "tray-dark-DcWR2uxI.webp",
+    "name": "tray",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "wallpaper-gallery-dark-CrOWQuK3.webp",
+    "name": "wallpaper-gallery",
+    "w": 154,
+    "h": 154,
+    "ar": 1.0
+  },
+  {
+    "file": "weather-dark-t6W67ILN.webp",
+    "name": "weather",
+    "w": 292,
+    "h": 154,
+    "ar": 1.896
+  },
+  {
+    "file": "weather-details-dark-B2Ln8XR5.webp",
+    "name": "weather-details",
+    "w": 514,
+    "h": 154,
+    "ar": 3.338
+  },
+  {
+    "file": "weather-forecast-dark-Bz2_xIOP.webp",
+    "name": "weather-forecast",
+    "w": 550,
+    "h": 154,
+    "ar": 3.571
+  },
+  {
+    "file": "weather-status-dark-ByIYATCe.webp",
+    "name": "weather-status",
+    "w": 538,
+    "h": 154,
+    "ar": 3.494
+  },
+  {
+    "file": "whatsapp-dark-ClUKcc0I.webp",
+    "name": "whatsapp",
+    "w": 432,
+    "h": 154,
+    "ar": 2.805
+  },
+  {
+    "file": "world-clock-dark-CjeN9NdW.webp",
+    "name": "world-clock",
+    "w": 522,
+    "h": 154,
+    "ar": 3.39
+  },
+  {
+    "file": "world-clocks-dark-BUYicIPz.webp",
+    "name": "world-clocks",
+    "w": 394,
+    "h": 154,
+    "ar": 2.558
+  },
+  {
+    "file": "world-time-dark-BFg6268g.webp",
+    "name": "world-time",
+    "w": 550,
+    "h": 154,
+    "ar": 3.571
+  },
+  {
+    "file": "x-profile-dark-5Oyd5Dbi.webp",
+    "name": "x-profile",
+    "w": 436,
+    "h": 154,
+    "ar": 2.831
+  },
+  {
+    "file": "year-progress-dark-BcPFPBKd.webp",
+    "name": "year-progress",
+    "w": 364,
+    "h": 154,
+    "ar": 2.364
+  },
+  {
+    "file": "youtube-dark-1ZF1ek7R.webp",
+    "name": "youtube",
+    "w": 436,
+    "h": 154,
+    "ar": 2.831
+  }
+]

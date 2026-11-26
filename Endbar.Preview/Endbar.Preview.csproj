@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>endbar-preview</AssemblyName>
+    <RootNamespace>Endbar</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Skia" Version="11.3.23" />
+  </ItemGroup>
+
+  <!-- The macOS sources, minus the app entry point, so the dock can be rendered offscreen. -->
+  <ItemGroup>
+    <Compile Include="..\Endbar.Mac\Mac*.cs" Exclude="..\Endbar.Mac\Program.cs" Link="Mac\%(Filename)%(Extension)" />
+    <Compile Include="..\Endbar.Mac\DockWindows.cs" Link="Mac\DockWindows.cs" />
+    <Compile Include="..\Endbar.Mac\DockGeometry.cs" Link="Mac\DockGeometry.cs" />
+    <Compile Include="..\Endbar.Mac\Widgets\**\*.cs" Link="Mac\Widgets\%(Filename)%(Extension)" />
+    <Compile Include="..\Endbar.Windows\Core\AppPaths.cs" Link="Shared\AppPaths.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Settings.cs" Link="Shared\Settings.cs" />
+    <Compile Include="..\Endbar.Windows\Core\AiMeasure.cs" Link="Shared\AiMeasure.cs" />
+    <Compile Include="..\Endbar.Windows\Core\TodoService.cs" Link="Shared\TodoService.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Accounts\*.cs" Link="Shared\Accounts\%(Filename)%(Extension)" />
+    <Compile Include="..\Endbar.Windows\UI\Widgets\WeatherData\WeatherService.cs" Link="Shared\WeatherService.cs" />
+    <Compile Include="..\Endbar.Windows\UI\Widgets\Productivity\NotesStore.cs" Link="Shared\NotesStore.cs" />
+    <Compile Include="..\Endbar.Windows\UI\Widgets\Productivity\CurrencyStore.cs" Link="Shared\CurrencyStore.cs" />
+    <AvaloniaResource Include="..\Endbar.Windows\resources\logo-32.png" Link="Assets\logo-32.png" />
+  </ItemGroup>
+</Project>
+
+
