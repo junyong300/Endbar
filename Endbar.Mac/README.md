@@ -6,21 +6,37 @@ dock styles and `settings.json` behave the same way on both platforms.
 
 ## Run it
 
-1. Copy `Endbar-macOS-arm64.zip` to the Mac and unzip it.
-2. Either install it properly:
+1. Copy `Endbar-macOS-arm64.zip` to the Mac and unzip it (Finder: double-click).
+2. Then either install it:
 
    ```sh
    bash install.command     # copies Endbar.app into /Applications and opens it
    ```
 
-   or just try it in place:
+   or try it in place:
 
    ```sh
    bash run.command
    ```
 
-Both scripts clear the download quarantine flag and mark the binary executable; do this once.
-The bundle is unsigned, so macOS Gatekeeper refuses a plain double-click before that.
+   Both scripts do the three things macOS needs and do **not** need `sudo`:
+   clear the download quarantine flag, set the executable bit (zips lose Unix modes),
+   and **ad-hoc sign the bundle** (`codesign --force --deep --sign -`). An unsigned arm64
+   binary is refused by the kernel even after the quarantine flag is gone — that is the
+   "Endbar can't be opened" error.
+
+If it still refuses, run:
+
+```sh
+bash troubleshoot.command
+```
+
+and paste the output. It prints the macOS version, whether the archive extracted as a real
+`.app` bundle (the old build used `\` separators, which macOS reads as one long file name),
+the binary type, the signature state and the quarantine attributes.
+
+The bundle is not notarized: there is no Apple Developer certificate behind it, so every new
+build is signed ad hoc on your machine by these scripts.
 
 **Start at login** is a checkbox in Settings — it writes a user LaunchAgent
 (`~/Library/LaunchAgents/app.endbar.dock.plist`), so no administrator rights are needed.

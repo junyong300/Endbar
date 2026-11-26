@@ -252,6 +252,7 @@ public sealed class UpdateService
                 /bin/rm -rf "{bundle}"
                 /bin/cp -R "$NEWAPP" "{bundle}"
                 /usr/bin/xattr -dr com.apple.quarantine "{bundle}" 2>/dev/null
+                /usr/bin/codesign --force --deep --sign - "{bundle}" 2>/dev/null || true
                 /usr/bin/open "{bundle}"
             fi
             rm -f "$0"
@@ -306,3 +307,4 @@ public sealed class UpdateService
         Changed?.Invoke();
     }
 }
+
