@@ -95,12 +95,12 @@ public sealed class AppSettings
     public bool AutoHide { get; set; }
     /// <summary>Reserve the dock's strip like the taskbar does, so maximized windows stop clear of it.</summary>
     public bool ReserveSpace { get; set; } = true;
-    public bool AutoHideShowOnDesktop { get; set; }
+
     public bool Locked { get; set; }
     public bool Magnification { get; set; } = true;
     public double MagnifyScale { get; set; } = 1.35;
-    public string IconSize { get; set; } = "m";
-    public bool AppCards { get; set; } = true;
+
+
     public bool ShowAppNames { get; set; } = true;
     public bool ShowWindowPreviews { get; set; } = true;
     /// <summary>Start button + app icons on the left. Off: Endbar is widgets only and leaves apps to the Windows taskbar.</summary>
@@ -109,13 +109,17 @@ public sealed class AppSettings
     public bool SetupDone { get; set; }
     public bool ShowSeconds { get; set; } = true;
     /// <summary>AI tiles show consumed quota ("used") or what is left ("remaining").</summary>
-    public AiUsageMeasure AiUsage { get; set; } = AiUsageMeasure.Used;    public bool Hour12 { get; set; } = true;
+    public AiUsageMeasure AiUsage { get; set; } = AiUsageMeasure.Used;
+    /// <summary>URL (or local path) of latest.json; empty means "look next to the executable".</summary>
+    public string UpdateManifestUrl { get; set; } = "";
+    /// <summary>Version whose notes have already been shown after an update.</summary>
+    public string SeenVersion { get; set; } = "";    public bool Hour12 { get; set; } = true;
     public bool LaunchAtStartup { get; set; }
     public TaskbarMode Taskbar { get; set; } = TaskbarMode.Off;
     public string DisplayMode { get; set; } = "main";
     public bool FloatOverWindows { get; set; } = true;
     public bool ReduceMotion { get; set; }
-    public bool AccentFromAlbumArt { get; set; }
+
     public List<WidgetInstance> Widgets { get; set; } = new();
     public List<PinnedApp> Pinned { get; set; } = new();
     public List<AppGroup> Groups { get; set; } = new();
@@ -211,3 +215,5 @@ public static class SettingsStore
         Save();
     }
 }
+
+

@@ -41,6 +41,33 @@ public sealed class MacApp : Application
             desktop.MainWindow = dock;
             dock.Show();
             MacTray.Install();
+
+            // Check for a newer build shortly after launch; prompt when one exists,
+            // otherwise show this version's notes once.
+            var timer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var updates = Endbar.Core.Updates.UpdateService.I;
+                updates.Check();
+                var wait = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+                var attempts = 0;
+                wait.Tick += (_, _) =>
+                {
+                    attempts++;
+                    if (updates.State == Endbar.Core.Updates.UpdateState.Checking && attempts < 40) return;
+                    wait.Stop();
+                    if (updates.State == Endbar.Core.Updates.UpdateState.Available)
+                        MacUpdateWindow.ShowSingleton();
+                    else if (updates.NotesForCurrentVersion() is { Notes.Count: > 0 })
+                    {
+                        MacUpdateWindow.ShowSingleton();
+                        updates.MarkCurrentVersionSeen();
+                    }
+                };
+                wait.Start();
+            };
+            timer.Start();
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -65,6 +92,7 @@ public static class MacTray
 
         var menu = new NativeMenu();
         menu.Add(Item("Settings…", () => MacSettingsWindow.ShowSingleton()));
+        menu.Add(Item("Check for updates…", () => MacUpdateWindow.ShowSingleton()));
         menu.Add(Item("Toggle auto-hide", () =>
         {
             var s = SettingsStore.Current;
@@ -128,4 +156,5 @@ public static class MacTray
         }
     }
 }
+
 

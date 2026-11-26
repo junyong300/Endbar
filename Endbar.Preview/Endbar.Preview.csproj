@@ -26,6 +26,7 @@
     <Compile Include="..\Endbar.Windows\Core\AppPaths.cs" Link="Shared\AppPaths.cs" />
     <Compile Include="..\Endbar.Windows\Core\Settings.cs" Link="Shared\Settings.cs" />
     <Compile Include="..\Endbar.Windows\Core\AiMeasure.cs" Link="Shared\AiMeasure.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Updates\*.cs" Link="Shared\Updates\%(Filename)%(Extension)" />
     <Compile Include="..\Endbar.Windows\Core\TodoService.cs" Link="Shared\TodoService.cs" />
     <Compile Include="..\Endbar.Windows\Core\Accounts\*.cs" Link="Shared\Accounts\%(Filename)%(Extension)" />
     <Compile Include="..\Endbar.Windows\UI\Widgets\WeatherData\WeatherService.cs" Link="Shared\WeatherService.cs" />

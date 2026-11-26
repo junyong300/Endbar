@@ -3,14 +3,23 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Endbar.Core;
+using Endbar.Core.Updates;
 
 namespace Endbar.Mac;
 
-/// <summary>Settings for the macOS dock: style, size, edge, behaviour, widget order.</summary>
+/// <summary>
+/// Settings as four short pages (Dock, Behaviour, AI, Widgets) instead of one long scroll:
+/// the window used to be a single column of every option we ever added.
+/// </summary>
 public sealed class MacSettingsWindow : Window
 {
-    private readonly StackPanel _widgetList = new();
     private static MacSettingsWindow? _open;
+    private readonly StackPanel _body = new() { Spacing = 14, Margin = new Thickness(22) };
+    private readonly StackPanel _pageHost = new();
+    private readonly List<(string Key, Func<Control> Build)> _pages = new();
+    private string _page = "dock";
+
+    public static MacSettingsWindow CreateForPreview() => new();
 
     public static void ShowSingleton()
     {
@@ -25,58 +34,116 @@ public sealed class MacSettingsWindow : Window
         _open.Activate();
     }
 
-    public static MacSettingsWindow CreateForPreview() => new();
-
     private MacSettingsWindow()
     {
         Title = "Endbar Settings";
-        Width = 580;
-        Height = 700;
+        Width = 600;
+        Height = 660;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = MacTheme.Brush("Lb.Panel");
 
-        var root = new StackPanel { Spacing = 16, Margin = new Thickness(22) };
+        _pages.Add(("dock", DockPage));
+        _pages.Add(("behaviour", BehaviourPage));
+        _pages.Add(("ai", AiPage));
+        _pages.Add(("widgets", WidgetsPage));
+
+        var nav = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(22, 18, 22, 0) };
+        foreach (var (key, _) in _pages)
+        {
+            var button = NavButton(key);
+            button.Tag = key;
+            nav.Children.Add(button);
+        }
+
+        var root = new StackPanel { Spacing = 12 };
+        root.Children.Add(nav);
+        root.Children.Add(_pageHost);
+
+        var footer = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(22, 0, 22, 18) };
+        footer.Children.Add(MacUi.Flat("Reset dock", () =>
+        {
+            SettingsStore.Reset();
+            Apply();
+            Show(_page);
+        }));
+        footer.Children.Add(MacUi.Flat("Open settings folder", () =>
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("open", AppPaths.DataDir) { UseShellExecute = false });
+            }
+            catch { }
+        }));
+        footer.Children.Add(MacUi.Flat("Quit Endbar", MacTray.Quit));
+        root.Children.Add(footer);
+
         Content = new ScrollViewer { Content = root };
+        Show(_page);
+    }
 
-        var s = SettingsStore.Current;
-
-        root.Children.Add(Header("Dock"));
-
-        root.Children.Add(Field("Style", Combo(Enum.GetNames<DockStyle>(), s.Style.ToString(), 180, name =>
+    private Button NavButton(string key)
+    {
+        var button = new Button
         {
-            if (!Enum.TryParse<DockStyle>(name, out var value)) return;
-            s.Style = value;
-            Apply();
-        })));
-
-        root.Children.Add(Field("Size", Combo(Enum.GetNames<DockSize>(), s.Size.ToString(), 180, name =>
-        {
-            if (!Enum.TryParse<DockSize>(name, out var value)) return;
-            s.Size = value;
-            Apply();
-        })));
-
-        root.Children.Add(Field("Edge", Combo(Enum.GetNames<DockEdge>(), s.Edge.ToString(), 180, name =>
-        {
-            if (!Enum.TryParse<DockEdge>(name, out var value)) return;
-            s.Edge = value;
-            Apply();
-        })));
-
-        var accent = new TextBox
-        {
-            Text = s.Accent,
-            Width = 110,
-            FontFamily = FontFamily.Parse("SF Mono, Menlo"),
-            FontSize = 12
+            Content = MacUi.Text(char.ToUpperInvariant(key[0]) + key[1..], 12, MacTheme.Brush("Lb.Text2"), FontWeight.Medium),
+            Padding = new Thickness(12, 6, 12, 6),
+            BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(7),
+            Background = MacTheme.Brush("Lb.Hover")
         };
+        button.Click += (_, _) => Show(key);
+        return button;
+    }
+
+    private void Show(string key)
+    {
+        _page = key;
+        var page = _pages.First(p => p.Key == key);
+        _body.Children.Clear();
+        _body.Children.Add(page.Build());
+        _pageHost.Children.Clear();
+        _pageHost.Children.Add(_body);
+
+        // Highlight the active tab.
+        if (Content is ScrollViewer { Content: StackPanel root } && root.Children[0] is StackPanel nav)
+        {
+            foreach (var child in nav.Children.OfType<Button>())
+            {
+                var active = child.Tag as string == key;
+                child.Background = active ? MacUi.Accent(0.9) : MacTheme.Brush("Lb.Hover");
+                if (child.Content is TextBlock label)
+                    label.Foreground = active ? Brushes.White : MacTheme.Brush("Lb.Text2");
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ pages
+
+    private Control DockPage()
+    {
+        var s = SettingsStore.Current;
+        var panel = new StackPanel { Spacing = 12 };
+
+        panel.Children.Add(Field("Style", Combo(Enum.GetNames<DockStyle>(), s.Style.ToString(), name =>
+        {
+            if (Enum.TryParse<DockStyle>(name, out var value)) { s.Style = value; Apply(); }
+        })));
+        panel.Children.Add(Field("Size", Combo(Enum.GetNames<DockSize>(), s.Size.ToString(), name =>
+        {
+            if (Enum.TryParse<DockSize>(name, out var value)) { s.Size = value; Apply(); }
+        })));
+        panel.Children.Add(Field("Edge", Combo(Enum.GetNames<DockEdge>(), s.Edge.ToString(), name =>
+        {
+            if (Enum.TryParse<DockEdge>(name, out var value)) { s.Edge = value; Apply(); }
+        })));
+
+        var accent = new TextBox { Text = s.Accent, Width = 110, FontFamily = FontFamily.Parse("SF Mono, Menlo"), FontSize = 12 };
         accent.LostFocus += (_, _) =>
         {
             s.Accent = string.IsNullOrWhiteSpace(accent.Text) ? "#0A84FF" : accent.Text.Trim();
             Apply();
         };
-
         var swatches = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
         foreach (var (_, color) in MacTheme.Accents)
         {
@@ -89,70 +156,106 @@ public sealed class MacSettingsWindow : Window
                 Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
             };
             var hex = "#" + color.R.ToString("X2") + color.G.ToString("X2") + color.B.ToString("X2");
-            swatch.PointerPressed += (_, _) =>
-            {
-                s.Accent = hex;
-                accent.Text = hex;
-                Apply();
-            };
+            swatch.PointerPressed += (_, _) => { s.Accent = hex; accent.Text = hex; Apply(); };
             swatches.Children.Add(swatch);
         }
-        root.Children.Add(Field("Accent", MacUi.Row(10, accent, swatches)));
+        panel.Children.Add(Field("Accent", MacUi.Row(10, accent, swatches)));
 
-        root.Children.Add(SliderRow("Spacing", 0, 14, s.Spacing, value => { s.Spacing = value; Apply(); }));
-        root.Children.Add(SliderRow("Padding", 0, 14, s.Padding, value => { s.Padding = value; Apply(); }));
-        root.Children.Add(SliderRow("Distance from edge", 0, 40, s.DistanceFromEdge, value => { s.DistanceFromEdge = value; Apply(); }));
+        // One gap control drives both spacing and inner padding: two sliders did the same job.
+        panel.Children.Add(SliderRow("Gap", 0, 14, s.Spacing, value =>
+        {
+            s.Spacing = value;
+            s.Padding = Math.Clamp(value, 0, 10);
+            Apply();
+        }));
+        panel.Children.Add(SliderRow("Distance from edge", 0, 40, s.DistanceFromEdge, value =>
+        {
+            s.DistanceFromEdge = value;
+            Apply();
+        }));
 
-        root.Children.Add(Toggle("Auto-hide the dock", s.AutoHide, value => { s.AutoHide = value; Apply(); }));
-        root.Children.Add(Toggle("Magnify tiles on hover", s.Magnification, value => { s.Magnification = value; Apply(); }));
-        root.Children.Add(SliderRow("Magnification", 1.0, 1.6, s.MagnifyScale, value => { s.MagnifyScale = value; Apply(); }));
-        root.Children.Add(Toggle("Show seconds in the clock", s.ShowSeconds, value => { s.ShowSeconds = value; Apply(); }));
-        root.Children.Add(Toggle("12-hour clock", s.Hour12, value => { s.Hour12 = value; Apply(); }));
-        root.Children.Add(Toggle("Open at login", MacLoginItem.IsEnabled, value =>
+        return panel;
+    }
+
+    private Control BehaviourPage()
+    {
+        var s = SettingsStore.Current;
+        var panel = new StackPanel { Spacing = 12 };
+
+        panel.Children.Add(Toggle("Auto-hide the dock", s.AutoHide, value => { s.AutoHide = value; Apply(); }));
+
+        // Magnification strength only matters while magnification is on.
+        panel.Children.Add(Toggle("Magnify tiles on hover", s.Magnification, value =>
+        {
+            s.Magnification = value;
+            Apply();
+            Show("behaviour");
+        }));
+        if (s.Magnification)
+            panel.Children.Add(SliderRow("Magnification", 1.0, 1.6, s.MagnifyScale, value => { s.MagnifyScale = value; Apply(); }));
+
+        panel.Children.Add(Toggle("Show seconds in the clock", s.ShowSeconds, value => { s.ShowSeconds = value; Apply(); }));
+        panel.Children.Add(Toggle("12-hour clock", s.Hour12, value => { s.Hour12 = value; Apply(); }));
+        panel.Children.Add(Toggle("Open at login", MacLoginItem.IsEnabled, value =>
         {
             if (MacLoginItem.Set(value)) MacLoginItem.NotifyLaunchd();
         }));
 
-        root.Children.Add(Header("Widgets"));
-
-        // AI tiles: report consumed quota or what is left.
-        var measureRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        var usedButton = MeasureOption("Used", AiUsageMeasure.Used, s);
-        var leftButton = MeasureOption("Left", AiUsageMeasure.Remaining, s);
-        measureRow.Children.Add(usedButton);
-        measureRow.Children.Add(leftButton);
-        root.Children.Add(Field("AI usage", measureRow));
-        root.Children.Add(MacUi.Text("Applies to Claude, ChatGPT, OpenCode and Gemini tiles.", 10, MacTheme.Brush("Lb.Text3")));
-        root.Children.Add(_widgetList);
-        FillWidgets();
-
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        buttons.Children.Add(MacUi.Flat("Reset dock", () =>
-        {
-            SettingsStore.Reset();
-            Apply();
-            FillWidgets();
-        }));
-        buttons.Children.Add(MacUi.Flat("Open settings folder", () =>
-        {
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("open", AppPaths.DataDir) { UseShellExecute = false });
-            }
-            catch { }
-        }));
-        buttons.Children.Add(MacUi.Flat("Quit Endbar", () =>
-            (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown()));
-        root.Children.Add(buttons);
+        return panel;
     }
 
-    private void FillWidgets()
+    private Control AiPage()
     {
-        _widgetList.Children.Clear();
         var s = SettingsStore.Current;
+        var panel = new StackPanel { Spacing = 12 };
 
-        // Enabled widgets in their dock order, then everything else alphabetically.
+        panel.Children.Add(MacUi.Text("Show AI quota as consumed or as still available:", 11, MacTheme.Brush("Lb.Text3")));
+        panel.Children.Add(MacUi.Row(6,
+            MeasureOption("Used", AiUsageMeasure.Used, s),
+            MeasureOption("Left", AiUsageMeasure.Remaining, s)));
+
+        var updates = UpdateService.I;
+        panel.Children.Add(new Border { Height = 6 });
+        panel.Children.Add(MacUi.Text("Updates", 13, MacTheme.Brush("Lb.Text"), FontWeight.SemiBold));
+        panel.Children.Add(MacUi.Text("Endbar " + updates.Current + " · " + updates.Current.ToString() switch
+        {
+            _ => updates.State switch
+            {
+                UpdateState.UpToDate => "up to date",
+                UpdateState.Available => "version " + updates.Available!.Version + " available",
+                UpdateState.Failed => "check failed",
+                _ => "not checked yet"
+            }
+        }, 11, MacTheme.Brush("Lb.Text3")));
+
+        var source = new TextBox
+        {
+            Text = s.UpdateManifestUrl,
+            Width = 300,
+            FontFamily = FontFamily.Parse("SF Mono, Menlo"),
+            FontSize = 11,
+            Watermark = "latest.json URL (empty = file next to the app)"
+        };
+        source.LostFocus += (_, _) => { s.UpdateManifestUrl = (source.Text ?? "").Trim(); SettingsStore.Save(); };
+        panel.Children.Add(Field("Source", source));
+        panel.Children.Add(MacUi.Flat("Check for updates…", () => MacUpdateWindow.ShowSingleton()));
+
+        return panel;
+    }
+
+    private Control WidgetsPage()
+    {
+        var host = new StackPanel { Spacing = 4 };
+        FillWidgets(host);
+        return host;
+    }
+
+    private void FillWidgets(StackPanel host)
+    {
+        host.Children.Clear();
+        var s = SettingsStore.Current;
         var catalog = MacWidgetRegistry.Catalog.ToDictionary(c => c.Id, c => c);
+
         var ordered = new List<string>();
         foreach (var instance in s.Widgets)
         {
@@ -164,12 +267,18 @@ public sealed class MacSettingsWindow : Window
         {
             var id = ordered[i];
             var index = i;
-            var name = MacUi.Text($"{catalog[id].Name}", 12, MacTheme.Brush("Lb.Text"));
-            var category = MacUi.Text(catalog[id].Category, 10, MacTheme.Brush("Lb.Text3"));
             var row = new Grid { Margin = new Thickness(0, 2) };
             row.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
             row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-            var labels = new StackPanel { Spacing = 0, Children = { name, category } };
+            var labels = new StackPanel
+            {
+                Spacing = 0,
+                Children =
+                {
+                    MacUi.Text(catalog[id].Name, 12, MacTheme.Brush("Lb.Text")),
+                    MacUi.Text(catalog[id].Category, 10, MacTheme.Brush("Lb.Text3"))
+                }
+            };
             Grid.SetColumn(labels, 0);
             row.Children.Add(labels);
 
@@ -180,26 +289,27 @@ public sealed class MacSettingsWindow : Window
             {
                 s.Widgets.RemoveAll(w => w.Id == id);
                 Apply();
-                FillWidgets();
+                Show("widgets");
             }));
             Grid.SetColumn(actions, 1);
             row.Children.Add(actions);
-            _widgetList.Children.Add(row);
+            host.Children.Add(row);
         }
 
         if (available.Count > 0)
         {
-            _widgetList.Children.Add(MacUi.Text("Add a widget", 11, MacTheme.Brush("Lb.Text3")));
+            host.Children.Add(new Border { Height = 8 });
+            host.Children.Add(MacUi.Text("Add a widget", 11, MacTheme.Brush("Lb.Text3")));
             foreach (var id in available)
             {
-                var add = MacUi.Flat($"+  {catalog[id].Name}", () =>
+                var add = MacUi.Flat("+  " + catalog[id].Name, () =>
                 {
                     s.Widgets.Add(new WidgetInstance { Id = id });
                     Apply();
-                    FillWidgets();
+                    Show("widgets");
                 }, 11);
                 add.HorizontalAlignment = HorizontalAlignment.Left;
-                _widgetList.Children.Add(add);
+                host.Children.Add(add);
             }
         }
 
@@ -209,9 +319,11 @@ public sealed class MacSettingsWindow : Window
             if (target < 0 || target >= s.Widgets.Count) return;
             (s.Widgets[from], s.Widgets[target]) = (s.Widgets[target], s.Widgets[from]);
             Apply();
-            FillWidgets();
+            Show("widgets");
         }
     }
+
+    // ------------------------------------------------------------------ controls
 
     private Button MeasureOption(string text, AiUsageMeasure mode, AppSettings settings)
     {
@@ -222,19 +334,19 @@ public sealed class MacSettingsWindow : Window
             Padding = new Thickness(12, 5, 12, 5),
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(7),
-            Background = active ? MacUi.Accent(0.85) : MacTheme.Brush("Lb.Hover")
+            Background = active ? MacUi.Accent(0.9) : MacTheme.Brush("Lb.Hover")
         };
         button.Click += (_, _) =>
         {
-            Core.AiMeasure.Set(mode);
+            AiMeasure.Set(mode);
             Apply();
-            Close();
-            ShowSingleton();
+            Show("ai");
         };
         return button;
     }
 
-    private static Button Small(string glyph, Action click)    {
+    private static Button Small(string glyph, Action click)
+    {
         var button = new Button
         {
             Content = MacUi.Text(glyph, 10.5, MacTheme.Brush("Lb.Text2")),
@@ -255,9 +367,6 @@ public sealed class MacSettingsWindow : Window
         MacTheme.Apply(s.Style, s.Accent);
         MacRuntime.I.NotifySettingsChanged();
     }
-
-    private static TextBlock Header(string text) =>
-        MacUi.Text(text, 13, MacTheme.Brush("Lb.Text"), FontWeight.SemiBold);
 
     private static Control Field(string label, Control control)
     {
@@ -293,13 +402,13 @@ public sealed class MacSettingsWindow : Window
         return box;
     }
 
-    private static ComboBox Combo(IEnumerable<string> items, string selected, double width, Action<string> changed)
+    private static ComboBox Combo(IEnumerable<string> items, string selected, Action<string> changed)
     {
         var box = new ComboBox
         {
             ItemsSource = items.ToList(),
             SelectedItem = selected,
-            Width = width,
+            Width = 180,
             HorizontalAlignment = HorizontalAlignment.Left
         };
         box.SelectionChanged += (_, _) =>
@@ -309,4 +418,3 @@ public sealed class MacSettingsWindow : Window
         return box;
     }
 }
-

@@ -44,7 +44,6 @@ public sealed partial class SettingsWindow : LbWindow
         {
             new NavItem("style", "Style", "palette", "#5E5CE6"),
             new NavItem("accent", "Accent", "droplet", "#FF375F"),
-            new NavItem("icons", "Icons", "grid", "#0A84FF"),
             new NavItem("names", "Names", "text", "#FF9F0A"),
             new NavItem("appicons", "App icons", "grid", "#30D158"),
             new NavItem("previews", "Window previews", "window", "#64D2FF")
@@ -356,7 +355,6 @@ public sealed partial class SettingsWindow : LbWindow
         "updates" => ("Updates", "Check for new versions of Endbar."),
         "style" => ("Style", "Choose how the dock and panels look."),
         "accent" => ("Accent", "The accent colour used for highlights and controls."),
-        "icons" => ("Icons", "Icon size used on the dock."),
         "names" => ("Names", "Show the name of each app under its icon."),
         "appicons" => ("App icons", "Show the Start button and app icons on the left."),
         "previews" => ("Window previews", "Preview open windows when hovering an app."),
@@ -443,3 +441,4 @@ public sealed partial class SettingsWindow : LbWindow
         }
     }
 }
+

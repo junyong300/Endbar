@@ -11,7 +11,8 @@
     <SelfContained>true</SelfContained>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
+    <InformationalVersion>1.0.0</InformationalVersion>
     <Product>Endbar</Product>
     <AssemblyTitle>Endbar</AssemblyTitle>
   </PropertyGroup>
@@ -27,6 +28,7 @@
     <Compile Include="..\Endbar.Windows\Core\AppPaths.cs" Link="Shared\AppPaths.cs" />
     <Compile Include="..\Endbar.Windows\Core\Settings.cs" Link="Shared\Settings.cs" />
     <Compile Include="..\Endbar.Windows\Core\AiMeasure.cs" Link="Shared\AiMeasure.cs" />
+    <Compile Include="..\Endbar.Windows\Core\Updates\*.cs" Link="Shared\Updates\%(Filename)%(Extension)" />
     <Compile Include="..\Endbar.Windows\Core\TodoService.cs" Link="Shared\TodoService.cs" />
     <Compile Include="..\Endbar.Windows\Core\Accounts\ClaudeUsage.cs" Link="Shared\Accounts\ClaudeUsage.cs" />
     <Compile Include="..\Endbar.Windows\Core\Accounts\ChatGptUsage.cs" Link="Shared\Accounts\ChatGptUsage.cs" />

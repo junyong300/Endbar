@@ -132,6 +132,33 @@ public partial class App : Application
         CreateTray();
         Log("tray created - startup complete");
 
+        // Update check runs after the dock settles: prompt when a newer build exists, otherwise
+        // show the notes for this version once.
+        Dispatcher.BeginInvoke(new Action(async () =>
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(4));
+                var updates = Core.Updates.UpdateService.I;
+                updates.Check();
+                for (var i = 0; i < 40 && updates.State is Core.Updates.UpdateState.Checking; i++)
+                    await Task.Delay(250);
+
+                if (updates.State is Core.Updates.UpdateState.Available)
+                {
+                    UI.UpdateWindow.ShowSingleton();
+                }
+                else if (updates.NotesForCurrentVersion() is { Notes.Count: > 0 } release)
+                {
+                    UI.UpdateWindow.ShowSingleton();
+                    updates.MarkCurrentVersionSeen();
+                    Log("what's new shown for " + release.Version);
+                }
+            }
+            catch (Exception ex) { Log("update check failed: " + ex.Message); }
+        }), System.Windows.Threading.DispatcherPriority.Background);
+
+
         // first run: walk through the account logins + calendar choice
         if ((!SettingsStore.Current.SetupDone || e.Args.Contains("--setup")) && !e.Args.Contains("--no-setup"))
             Dispatcher.BeginInvoke(new Action(() =>

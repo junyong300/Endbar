@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Endbar.Core;
+using Endbar.Core.Updates;
 using Endbar.UI.Widgets;
 using Endbar.UI.Windows;
 
@@ -79,14 +80,11 @@ public sealed partial class SettingsWindow
         {
             case "about": return AboutPage();
             case "launch":
-                return TogglePage("General", "Launch at startup",
-                    "Endbar starts with Windows. Task Manager › Startup apps also lists it.",
-                    s.LaunchAtStartup, v => s.LaunchAtStartup = v);
+                return LaunchPage();
             case "language": return LanguagePage();
             case "updates": return UpdatesPage();
             case "style": return StylePage();
             case "accent": return AccentPage();
-            case "icons": return IconsPage();
             case "names":
                 return TogglePage("Appearance", "Show app names",
                     "Shows the app name under each icon on the dock.",
@@ -245,20 +243,6 @@ public sealed partial class SettingsWindow
                 : "Drag either end of the dock to set a custom width; double-click an end to reset. Full width stretches across the screen.")));
     }
 
-    private UIElement IconsPage()
-    {
-        var s = SettingsStore.Current;
-        int index = (s.IconSize ?? "m").ToLowerInvariant() switch { "s" => 0, "l" => 2, _ => 1 };
-        var seg = new LbSegmented(new[] { "Small", "Medium", "Large" }, index);
-        seg.Changed += i =>
-        {
-            s.IconSize = i switch { 0 => "s", 2 => "l", _ => "m" };
-            Commit();
-        };
-        return Lb.V(14,
-            Lb.Section("Icon size", Lb.Group(Lb.Row("Size", seg))),
-            Lb.Caption("Affects app icons on the dock and in the start menu."));
-    }
 
     private UIElement MagnificationPage()
     {
@@ -1007,30 +991,134 @@ public sealed partial class SettingsWindow
         return Lb.Row(label, open);
     }
 
-    private UIElement UpdatesPage()
+    /// <summary>Launch at startup, backed by the per-user Run key rather than a stored flag.</summary>
+    private UIElement LaunchPage()
     {
-        var status = Lb.Text("Endbar 0.1.0 is the latest version.", 12, Lb.Txt2);
-        status.Margin = new Thickness(0, 8, 0, 0);
+        var s = SettingsStore.Current;
+        bool actual = StartupRegistration.IsEnabled();
+        if (s.LaunchAtStartup != actual) s.LaunchAtStartup = actual;
 
-        var check = Lb.Button("Check now", () =>
+        var toggle = new LbToggle();
+        toggle.Set(actual, false);
+        var status = Lb.Text(actual ? "Endbar starts when you sign in." : "Endbar starts only when you open it.",
+            11, Lb.Txt3);
+        var command = StartupRegistration.RegisteredCommand();
+
+        toggle.Changed += v =>
         {
-            status.Text = "Endbar 0.1.0 is the latest version.";
-        });
+            if (!StartupRegistration.Set(v))
+            {
+                status.Text = "Windows blocked the change. Try running Endbar once from its installed folder.";
+                toggle.Set(StartupRegistration.IsEnabled(), false);
+                return;
+            }
+            s.LaunchAtStartup = v;
+            SettingsStore.Save();
+            status.Text = v ? "Endbar starts when you sign in." : "Endbar starts only when you open it.";
+        };
 
         var content = new StackPanel();
-        content.Children.Add(Lb.Row("Current version", Lb.Text("1.2.19", 12.5, Lb.Txt2)));
+        content.Children.Add(Lb.Row("Start with Windows", toggle));
+        var inner = new StackPanel();
+        inner.Margin = new Thickness(12, 6, 12, 6);
+        inner.Children.Add(status);
+        if (command is { Length: > 0 })
+        {
+            var hint = Lb.Caption("Runs: " + command, 10, Lb.Txt3);
+            hint.TextTrimming = TextTrimming.CharacterEllipsis;
+            inner.Children.Add(hint);
+        }
+        content.Children.Add(inner);
+
+        return Lb.V(14,
+            Lb.Section("General", Lb.Card(content)),
+            Lb.Caption("The entry lives in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run and " +
+                       "needs no administrator rights."));
+    }
+
+    /// <summary>Real update page: current version, source, state and the notes for the latest release.</summary>
+    private UIElement UpdatesPage()
+    {
+        var updates = UpdateService.I;
+        var s = SettingsStore.Current;
+
+        var current = Lb.Row("Current version", Lb.Text("Endbar " + updates.Current, 12.5, Lb.Txt2));
+        var source = new TextBox
+        {
+            Text = s.UpdateManifestUrl,
+            Margin = new Thickness(0, 4, 0, 0),
+            Padding = new Thickness(8, 5, 8, 5),
+            FontFamily = new FontFamily("Cascadia Mono, Consolas")
+        };
+        source.LostFocus += (_, _) =>
+        {
+            s.UpdateManifestUrl = (source.Text ?? "").Trim();
+            SettingsStore.Save();
+        };
+
+        var status = Lb.Text(UpdateText(), 12, Lb.Txt2);
+        status.TextWrapping = TextWrapping.Wrap;
+        status.Margin = new Thickness(0, 8, 0, 0);
+
+        var notes = new StackPanel();
+        void FillNotes()
+        {
+            notes.Children.Clear();
+            var release = updates.Available ?? updates.Latest;
+            if (release is null || release.Notes.Count == 0) return;
+            notes.Children.Add(Lb.Text($"What's new in {release.Version}", 12.5, Lb.Txt, FontWeights.SemiBold));
+            foreach (var note in release.Notes)
+            {
+                var line = Lb.Text("•  " + note, 11, Lb.Txt2);
+                line.TextWrapping = TextWrapping.Wrap;
+                line.Margin = new Thickness(0, 3, 0, 0);
+                notes.Children.Add(line);
+            }
+        }
+
+        var openWindow = Lb.AccentButton("Open updater", () => UpdateWindow.ShowSingleton());
+        var check = Lb.Button("Check now", () => { updates.Check(force: true); });
+        var buttons = Lb.H(8, openWindow, check);
+
+        void Refresh()
+        {
+            status.Text = UpdateText();
+            FillNotes();
+        }
+
+        UpdateService.I.Changed += Refresh;
+        notes.Unloaded += (_, _) => UpdateService.I.Changed -= Refresh;
+
+        var content = new StackPanel();
+        content.Margin = new Thickness(12, 10, 12, 12);
+        content.Children.Add(current);
         content.Children.Add(Lb.Separator());
-        var checkRow = new StackPanel();
-        checkRow.Margin = new Thickness(12, 10, 12, 12);
-        checkRow.Children.Add(check);
-        checkRow.Children.Add(status);
-        content.Children.Add(checkRow);
+        content.Children.Add(Lb.Text("Update source (latest.json URL, or leave empty to use the file next to endbar.exe)", 11, Lb.Txt3));
+        content.Children.Add(source);
+        content.Children.Add(status);
+        content.Children.Add(buttons);
+        content.Children.Add(new Border { Height = 10 });
+        content.Children.Add(notes);
+
+        FillNotes();
+        if (updates.State is UpdateState.Unknown) updates.Check();
 
         return Lb.V(14,
             Lb.Section("Updates", Lb.Card(content)),
-            Lb.Caption("Endbar checks for updates automatically once a day."));
+            Lb.Caption("The app checks this file, downloads the build for your platform and swaps it in " +
+                       "after a restart."));
     }
 
+    private static string UpdateText() => UpdateService.I.State switch
+    {
+        UpdateState.Checking => "Checking for updates…",
+        UpdateState.UpToDate => $"Endbar {UpdateService.I.Current} is the newest version.",
+        UpdateState.Available => $"Version {UpdateService.I.Available!.Version} is available.",
+        UpdateState.Downloading => $"Downloading… {UpdateService.I.DownloadProgress:0}%",
+        UpdateState.ReadyToInstall => "Downloaded. Use Update and restart.",
+        UpdateState.Failed => "Update check failed: " + (UpdateService.I.Error ?? "unknown error"),
+        _ => UpdateService.I.Error ?? "No update source configured yet."
+    };
     private static FrameworkElement LoadLogo(double size)
     {
         var host = new Border
@@ -1097,4 +1185,8 @@ public sealed partial class SettingsWindow
         catch { }
     }
 }
+
+
+
+
 
