@@ -247,7 +247,15 @@ public sealed class UpdateService
             rm -rf "{stage}"
             mkdir -p "{stage}"
             /usr/bin/ditto -x -k "{archive}" "{stage}"
-            NEWAPP=$(/usr/bin/find "{stage}" -maxdepth 2 -name "*.app" -type d | head -n 1)
+            ARCH=$(/usr/bin/uname -m)
+            if [ "$ARCH" = "arm64" ]; then
+                NEWAPP=$(/usr/bin/find "{stage}" -maxdepth 2 -name "Endbar.app" -type d | head -n 1)
+            else
+                NEWAPP=$(/usr/bin/find "{stage}" -maxdepth 2 -name "Endbar-x64.app" -type d | head -n 1)
+            fi
+            if [ -z "$NEWAPP" ]; then
+                NEWAPP=$(/usr/bin/find "{stage}" -maxdepth 2 -name "*.app" -type d | head -n 1)
+            fi
             if [ -n "$NEWAPP" ] && [ -n "{bundle}" ]; then
                 /bin/rm -rf "{bundle}"
                 /bin/cp -R "$NEWAPP" "{bundle}"
@@ -307,4 +315,5 @@ public sealed class UpdateService
         Changed?.Invoke();
     }
 }
+
 

@@ -1,6 +1,7 @@
-# Builds Endbar.app for Apple Silicon from this Windows machine.
+# Builds Endbar for macOS from this Windows machine: one archive with both Apple Silicon and
+# Intel bundles, so a single download runs on either Mac.
 #   pwsh -File Endbar.Mac\tools\pack-mac.ps1
-# Output: dist\Endbar.app and dist\Endbar-macOS-arm64.zip
+# Output: dist\Endbar.app (arm64), dist\Endbar-x64.app, dist\Endbar-macOS.zip
 #
 # Two things this script must get right, or macOS refuses to open the app:
 #   * zip entries use "/" separators — Compress-Archive writes "\", which macOS extracts as one
@@ -16,78 +17,103 @@ $ErrorActionPreference = 'Stop'
 $macRoot = Split-Path $PSScriptRoot -Parent
 $repo = Split-Path $macRoot -Parent
 $project = Join-Path $macRoot 'Endbar.Mac.csproj'
-$publish = Join-Path $repo '_build\mac-arm64'
 $dist = Join-Path $repo 'dist'
-$app = Join-Path $dist 'Endbar.app'
-$zip = Join-Path $dist 'Endbar-macOS-arm64.zip'
+$zip = Join-Path $dist 'Endbar-macOS.zip'
 
-if (-not $NoBuild) {
-    Write-Host "Publishing Endbar for osx-arm64 ..."
-    dotnet publish $project -c Release -r osx-arm64 --self-contained true `
+$targets = @(
+    @{ Rid = 'osx-arm64'; Publish = Join-Path $repo '_build\mac-arm64'; App = Join-Path $dist 'Endbar.app' },
+    @{ Rid = 'osx-x64';   Publish = Join-Path $repo '_build\mac-x64';   App = Join-Path $dist 'Endbar-x64.app' }
+)
+
+foreach ($target in $targets) {
+    if ($NoBuild -and (Test-Path (Join-Path $target.Publish 'endbar'))) { continue }
+    Write-Host "Publishing Endbar for $($target.Rid) ..."
+    dotnet publish $project -c Release -r $target.Rid --self-contained true `
         -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-        -o $publish --nologo
-    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
+        -o $target.Publish --nologo
+    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $($target.Rid) ($LASTEXITCODE)" }
 }
 
-if (-not (Test-Path (Join-Path $publish 'endbar'))) {
-    throw "Published executable not found: $(Join-Path $publish 'endbar')"
+foreach ($target in $targets) {
+    if (-not (Test-Path (Join-Path $target.Publish 'endbar'))) {
+        throw "Published executable not found: $(Join-Path $target.Publish 'endbar')"
+    }
+    if (Test-Path $target.App) { Remove-Item $target.App -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path (Join-Path $target.App 'Contents\MacOS') | Out-Null
+    New-Item -ItemType Directory -Force -Path (Join-Path $target.App 'Contents\Resources') | Out-Null
+    Copy-Item (Join-Path $target.Publish '*') (Join-Path $target.App 'Contents\MacOS') -Recurse -Force
+    Copy-Item (Join-Path $macRoot 'packaging\Info.plist') (Join-Path $target.App 'Contents\Info.plist') -Force
 }
-
-if (Test-Path $app) { Remove-Item $app -Recurse -Force }
-New-Item -ItemType Directory -Force -Path (Join-Path $app 'Contents\MacOS') | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $app 'Contents\Resources') | Out-Null
-Copy-Item (Join-Path $publish '*') (Join-Path $app 'Contents\MacOS') -Recurse -Force
-Copy-Item (Join-Path $macRoot 'packaging\Info.plist') (Join-Path $app 'Contents\Info.plist') -Force
 
 # ------------------------------------------------------------------ launcher scripts (LF only)
 
 $common = @'
 #!/bin/bash
-# Shared setup: clear quarantine, set the executable bit, ad-hoc sign the bundle.
-APP="Endbar.app"
-BIN="$APP/Contents/MacOS/endbar"
+# Shared setup: pick the right architecture, clear quarantine, set the exec bit, ad-hoc sign.
+set -u
+cd "$(dirname "$0")" || exit 1
 
-if [ ! -d "$APP" ]; then
-    echo "Endbar.app is not next to this script. Run the script from the unzipped folder:" >&2
-    echo "    cd \"/path/to/Endbar-macOS-arm64\"" >&2
+ARCH=$(/usr/bin/uname -m)
+if [ "$ARCH" = "arm64" ]; then
+    SOURCE="Endbar.app"
+else
+    SOURCE="Endbar-x64.app"
+fi
+
+if [ ! -d "$SOURCE" ]; then
+    echo "Expected $SOURCE next to this script." >&2
+    echo "Unzip Endbar-macOS.zip and run the script from inside that folder." >&2
     exit 1
 fi
 
-# 1. Clear the download quarantine flag.
-/usr/bin/xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
+APP="Endbar.app"
+if [ "$SOURCE" != "$APP" ]; then
+    # Keep the bundle name the installer and LaunchAgent expect.
+    /bin/rm -rf "$APP"
+    /bin/mv "$SOURCE" "$APP"
+fi
 
-# 2. The zip carries no Unix modes, so make the binary executable.
+BIN="$APP/Contents/MacOS/endbar"
+echo "Mac architecture: $ARCH  →  using $SOURCE"
+
+/usr/bin/xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
 /bin/chmod +x "$BIN" 2>/dev/null || true
 
-# 3. Apple Silicon refuses unsigned code: ad-hoc sign the bundle. Needs no developer account.
 if [ -x /usr/bin/codesign ]; then
     if ! /usr/bin/codesign --force --deep --sign - "$APP" 2>/tmp/endbar-codesign.log; then
-        echo "Ad-hoc signing failed; see /tmp/endbar-codesign.log" >&2
-        head -n 5 /tmp/endbar-codesign.log >&2
+        echo "Ad-hoc signing failed (see /tmp/endbar-codesign.log):" >&2
+        /usr/bin/head -n 5 /tmp/endbar-codesign.log >&2
     fi
-else
-    echo "codesign not found (unexpected on macOS); trying to open anyway." >&2
 fi
+
+# Fail with the real reason instead of launchd's generic message.
+FILE_INFO=$(/usr/bin/file "$BIN" 2>/dev/null)
+case "$FILE_INFO" in
+    *arm64*) ;;
+    *x86_64*) ;;
+    *) echo "Unexpected binary: $FILE_INFO" >&2 ;;
+esac
 '@
 
 $launcher = $common + @'
 
-# 4. Launch.
-/usr/bin/open "$APP"
+/usr/bin/open "$APP" || {
+    echo "Launch failed. Run 'bash troubleshoot.command' and paste the output." >&2
+    exit 1
+}
 echo "Endbar should now be running in the menu bar."
 '@
 
 $installer = $common + @'
 
-# 4. Install into /Applications and launch from there.
-TARGET="/Applications/$APP"
+TARGET="/Applications/Endbar.app"
 if [ -w /Applications ] || [ -w "$TARGET" ]; then
     /bin/rm -rf "$TARGET"
-    /bin/cp -R "$APP" "$TARGET"
-    /usr/bin/open "$TARGET"
+    /bin/cp -R "$APP" "$TARGET" || { echo "Copy to /Applications failed." >&2; exit 1; }
+    /usr/bin/open "$TARGET" || { echo "Installed, but launching failed." >&2; exit 1; }
     echo "Installed to $TARGET"
 else
-    echo "No write access to /Applications: copy Endbar.app there yourself, or run:" >&2
+    echo "No write access to /Applications. Run:" >&2
     echo "    sudo cp -R \"$APP\" /Applications/" >&2
     exit 1
 fi
@@ -97,39 +123,65 @@ $troubleshooter = @'
 #!/bin/bash
 # Prints what macOS thinks of this build. Paste the output when reporting a problem.
 echo "== Endbar diagnostics =="
-echo "macOS:   $(/usr/bin/sw_vers -productVersion) ($(/usr/bin/uname -m))"
+echo "macOS:   $(/usr/bin/sw_vers -productVersion)"
+echo "chip:    $(/usr/bin/uname -m)   (arm64 = Apple Silicon, x86_64 = Intel)"
 echo "folder:  $(/bin/pwd)"
 echo
 echo "== Archive contents =="
 /bin/ls -la
 echo
-if [ ! -d "Endbar.app" ]; then
-    echo "PROBLEM: Endbar.app is missing. If you see a single item whose name contains"
-    echo "         backslashes, the zip was built with the wrong separators."
+for CANDIDATE in Endbar.app Endbar-x64.app; do
+    [ -d "$CANDIDATE" ] || continue
+    echo "== $CANDIDATE =="
+    BIN="$CANDIDATE/Contents/MacOS/endbar"
+    /usr/bin/file "$BIN" 2>&1
+    /bin/ls -l "$BIN" 2>&1
+    /usr/bin/codesign -dv "$CANDIDATE" 2>&1 | /usr/bin/head -n 6
+    /usr/bin/xattr -l "$CANDIDATE" 2>&1 | /usr/bin/head -n 4
+    echo
+done
+if [ ! -d "Endbar.app" ] && [ ! -d "Endbar-x64.app" ]; then
+    echo "PROBLEM: no .app bundle found. If the folder contains one item whose name has"
+    echo "         backslashes in it, the zip was built with the wrong separators."
     exit 1
 fi
-echo "== Bundle =="
-/usr/bin/find "Endbar.app" -maxdepth 2 -print | /usr/bin/head -n 20
-echo
-BIN="Endbar.app/Contents/MacOS/endbar"
-echo "== Binary =="
-/usr/bin/file "$BIN"
-echo "permissions: $(/bin/ls -l "$BIN")"
-echo
-echo "== Signature =="
-/usr/bin/codesign -dv "Endbar.app" 2>&1 | /usr/bin/head -n 8
-echo
-echo "== Quarantine =="
-/usr/bin/xattr -l "Endbar.app" 2>&1 | /usr/bin/head -n 5
-echo
 echo "== Launch attempt =="
-/usr/bin/open "Endbar.app" 2>&1 || true
+/usr/bin/open Endbar.app 2>&1 || true
+echo
+echo "If you see 'Bad CPU type', the bundle does not match this Mac:"
+echo "  Apple Silicon needs Endbar.app (arm64); Intel needs Endbar-x64.app."
+'@
+
+$readme = @'
+Endbar for macOS
+================
+
+1. Unzip this folder.
+2. In Terminal, inside this folder, run:
+
+       bash install.command      # copies to /Applications and opens it
+
+   or, to try it without installing:
+
+       bash run.command
+
+Use "bash <script>", not "./<script>": Finder's unzip does not keep the executable bit.
+
+The script picks the right bundle for your Mac (Apple Silicon or Intel), clears the download
+quarantine flag and ad-hoc signs it. No Apple developer account, no sudo needed.
+
+If Endbar refuses to start, run:
+
+       bash troubleshoot.command
+
+and send the output.
 '@
 
 foreach ($pair in @(
         @{ Name = 'run.command'; Body = $launcher },
         @{ Name = 'install.command'; Body = $installer },
-        @{ Name = 'troubleshoot.command'; Body = $troubleshooter })) {
+        @{ Name = 'troubleshoot.command'; Body = $troubleshooter },
+        @{ Name = 'README.txt'; Body = ($readme + "`n") })) {
     $path = Join-Path $dist $pair.Name
     [IO.File]::WriteAllText($path, $pair.Body.Replace("`r`n", "`n"))
 }
@@ -142,20 +194,21 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
 try {
-    $appFull = [IO.Path]::GetFullPath($app).TrimEnd('\', '/')
-    $appParent = Split-Path $appFull -Parent
-    Get-ChildItem -LiteralPath $appFull -Recurse -File | ForEach-Object {
-        $relative = $_.FullName.Substring($appParent.Length + 1).Replace('\', '/')
-        $entry = $archive.CreateEntry($relative, [IO.Compression.CompressionLevel]::Optimal)
-        # Preserve an executable bit for Mach-O binaries, plain files otherwise.
-        $mode = if ($_.Extension -eq '' -or $_.FullName -like '*MacOS*') { 0x81ED } else { 0x81A4 }  # 0755 / 0644
-        $entry.ExternalAttributes = $mode -shl 16
-        $source = [IO.File]::OpenRead($_.FullName)
-        try {
-            $target = $entry.Open()
-            try { $source.CopyTo($target) } finally { $target.Dispose() }
+    foreach ($target in $targets) {
+        $appFull = [IO.Path]::GetFullPath($target.App).TrimEnd('\', '/')
+        $appParent = Split-Path $appFull -Parent
+        Get-ChildItem -LiteralPath $appFull -Recurse -File | ForEach-Object {
+            $relative = $_.FullName.Substring($appParent.Length + 1).Replace('\', '/')
+            $entry = $archive.CreateEntry($relative, [IO.Compression.CompressionLevel]::Optimal)
+            $mode = if ($_.Extension -eq '' -or $_.FullName -like '*MacOS*') { 0x81ED } else { 0x81A4 }  # 0755 / 0644
+            $entry.ExternalAttributes = $mode -shl 16
+            $source = [IO.File]::OpenRead($_.FullName)
+            try {
+                $outStream = $entry.Open()
+                try { $source.CopyTo($outStream) } finally { $outStream.Dispose() }
+            }
+            finally { $source.Dispose() }
         }
-        finally { $source.Dispose() }
     }
 
     foreach ($name in 'run.command', 'install.command', 'troubleshoot.command') {
@@ -163,9 +216,15 @@ try {
         $entry = $archive.CreateEntry($name, [IO.Compression.CompressionLevel]::Optimal)
         $entry.ExternalAttributes = 0x81ED -shl 16   # 0755
         $bytes = [IO.File]::ReadAllBytes($path)
-        $target = $entry.Open()
-        try { $target.Write($bytes, 0, $bytes.Length) } finally { $target.Dispose() }
+        $outStream = $entry.Open()
+        try { $outStream.Write($bytes, 0, $bytes.Length) } finally { $outStream.Dispose() }
     }
+
+    $readmeEntry = $archive.CreateEntry('README.txt', [IO.Compression.CompressionLevel]::Optimal)
+    $readmeEntry.ExternalAttributes = 0x81A4 -shl 16
+    $readmeBytes = [IO.File]::ReadAllBytes((Join-Path $dist 'README.txt'))
+    $outStream = $readmeEntry.Open()
+    try { $outStream.Write($readmeBytes, 0, $readmeBytes.Length) } finally { $outStream.Dispose() }
 }
 finally { $archive.Dispose() }
 
@@ -174,13 +233,15 @@ $check = [IO.Compression.ZipFile]::OpenRead($zip)
 try {
     $bad = $check.Entries | Where-Object { $_.FullName.Contains('\') }
     if ($bad) { throw ("Zip entries use backslashes: " + ($bad | Select-Object -First 1).FullName) }
-    $exe = $check.Entries | Where-Object { $_.FullName -eq 'Endbar.app/Contents/MacOS/endbar' }
-    if (-not $exe) { throw "Executable entry missing from the archive" }
+    foreach ($required in 'Endbar.app/Contents/MacOS/endbar', 'Endbar-x64.app/Contents/MacOS/endbar') {
+        if (-not ($check.Entries | Where-Object { $_.FullName -eq $required })) {
+            throw "Missing from archive: $required"
+        }
+    }
     Write-Host ("Entries: " + $check.Entries.Count + " (forward slashes verified)")
 }
 finally { $check.Dispose() }
 
 $sizeMb = [math]::Round((Get-Item $zip).Length / 1MB, 1)
-Write-Host "App bundle: $app"
+Write-Host "Bundles:    $($targets.App -join ', ')"
 Write-Host "Archive:    $zip ($sizeMb MB)"
-

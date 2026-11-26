@@ -3,6 +3,16 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.0.1 — 2026-11-26
+
+- macOS archive now ships both architectures (`Endbar.app` for Apple Silicon, `Endbar-x64.app` for
+  Intel) and the installer picks the right one.
+- macOS launcher ad-hoc signs the bundle, which is required for the kernel to run it at all, and
+  reports the real reason when a launch fails.
+- Fixed the zip layout: entries use `/` separators, so macOS extracts a real `.app` instead of one
+  flat file.
+- Added `troubleshoot.command` for diagnosing a launch failure.
+
 ## 1.0.0 — 2026-11-26
 
 - Renamed the project from LumaBar to Endbar: folders, projects, namespaces and documentation.
@@ -20,3 +30,4 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
 ## 0.1.0 — 2026-11-20
 
 - First packaged build of the Windows dock.
+

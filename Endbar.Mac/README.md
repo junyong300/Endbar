@@ -6,41 +6,42 @@ dock styles and `settings.json` behave the same way on both platforms.
 
 ## Run it
 
-1. Copy `Endbar-macOS-arm64.zip` to the Mac and unzip it (Finder: double-click).
-2. Then either install it:
+1. Copy `Endbar-macOS.zip` to the Mac and unzip it (Finder: double-click).
+2. In Terminal, inside the unzipped folder:
 
    ```sh
-   bash install.command     # copies Endbar.app into /Applications and opens it
+   bash install.command      # copies to /Applications and opens it
    ```
 
-   or try it in place:
+   or, to try it without installing:
 
    ```sh
    bash run.command
    ```
 
-   Both scripts do the three things macOS needs and do **not** need `sudo`:
-   clear the download quarantine flag, set the executable bit (zips lose Unix modes),
-   and **ad-hoc sign the bundle** (`codesign --force --deep --sign -`). An unsigned arm64
-   binary is refused by the kernel even after the quarantine flag is gone — that is the
-   "Endbar can't be opened" error.
+Use `bash <script>`, **not** `./<script>`: Finder's unzip drops the executable bit, so a direct run
+reports "permission denied" and `chmod` is not needed with `bash`.
 
-If it still refuses, run:
+The archive holds both bundles — `Endbar.app` (Apple Silicon) and `Endbar-x64.app` (Intel) — and the
+script picks the one matching your Mac, clears the quarantine flag and **ad-hoc signs** it. An
+unsigned arm64 binary is refused by the kernel even after quarantine is removed, which is the
+"Endbar can't be opened" / "Launchd job spawn failed" error. No Apple developer account or `sudo`
+is needed.
+
+If it still refuses:
 
 ```sh
 bash troubleshoot.command
 ```
 
-and paste the output. It prints the macOS version, whether the archive extracted as a real
-`.app` bundle (the old build used `\` separators, which macOS reads as one long file name),
-the binary type, the signature state and the quarantine attributes.
+It prints the chip, the binary type of each bundle, the signature state and the quarantine
+attributes — enough to tell an architecture mismatch from a signing problem.
 
-The bundle is not notarized: there is no Apple Developer certificate behind it, so every new
-build is signed ad hoc on your machine by these scripts.
+The bundles are not notarized: there is no Apple Developer certificate behind them, so every build
+is signed ad hoc on your machine by these scripts.
 
 **Start at login** is a checkbox in Settings — it writes a user LaunchAgent
 (`~/Library/LaunchAgents/app.endbar.dock.plist`), so no administrator rights are needed.
-
 ## What works today
 
 | Area | State |
