@@ -20,6 +20,9 @@ public sealed class MacAppsService
     public IReadOnlyList<MacAppsEntry> Apps => _apps;
     public bool Ready => _apps.Count > 0;
 
+    /// <summary>Names of apps that currently have a process, for the running dot.</summary>
+    public HashSet<string> Running { get; private set; } = new(StringComparer.OrdinalIgnoreCase);
+
     private static string CacheDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         "Library", "Caches", "Endbar", "icons");
@@ -118,6 +121,8 @@ public sealed class MacAppsService
         catch { }
     }
 
+    public void PollRunning() => Running = RunningApps();
+
     public static void Launch(MacAppsEntry app)
     {
         try
@@ -186,6 +191,7 @@ public sealed class MacAppsService
     private static string Safe(string name) =>
         string.Concat(name.Select(c => char.IsLetterOrDigit(c) ? c : '_'));
 }
+
 
 
 

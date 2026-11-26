@@ -3,6 +3,14 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.2.0 — 2026-11-26
+
+- macOS dock can show pinned app icons in front of the widgets, like the Windows dock: real bundle
+  icons, running dots, click to launch, right-click to open, reveal in Finder, or keep/remove.
+- Pinning uses the shared `pinned` list in settings.json, so the same entries work on both platforms
+  when the app exists on each.
+- Behaviour settings gained a "Show app icons in the dock" switch.
+
 ## 1.1.0 — 2026-11-26
 
 - macOS: 16 new widgets — app launcher with real bundle icons, Storage, Top CPU, Top Memory,
@@ -39,5 +47,6 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
 ## 0.1.0 — 2026-11-20
 
 - First packaged build of the Windows dock.
+
 
 

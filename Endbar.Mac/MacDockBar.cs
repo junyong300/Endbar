@@ -48,6 +48,10 @@ public sealed class MacDockBar : Border
         _stack.Orientation = Settings.IsVertical ? Orientation.Vertical : Orientation.Horizontal;
         foreach (var (_, slot) in _slots) _stack.Children.Remove(slot);
         _slots.Clear();
+        _stack.Children.Clear();
+        _appSlots.Clear();
+
+        AddAppIcons();
 
         var instances = Settings.Widgets.Where(w => MacWidgetRegistry.Create(w.Id) is not null).ToList();
         if (instances.Count == 0)
@@ -64,6 +68,155 @@ public sealed class MacDockBar : Border
 
         Restyle();
         _owner?.Fit();
+    }
+
+    // ------------------------------------------------------------------ pinned apps
+
+    private readonly List<Border> _appSlots = new();
+
+    /// <summary>
+    /// App icons in front of the widgets, like the Windows dock. Uses the shared pinned list when
+    /// it has entries that resolve on this Mac, otherwise the first few applications.
+    /// </summary>
+    private void AddAppIcons()
+    {
+        if (!Settings.ShowAppIcons) return;
+        var apps = MacAppsService.I.Apps;
+        if (apps.Count == 0)
+        {
+            MacAppsService.I.Refresh(force: true);
+            return;
+        }
+
+        var chosen = new List<MacAppsEntry>();
+        foreach (var pinned in Settings.Pinned)
+        {
+            var match = apps.FirstOrDefault(a =>
+                string.Equals(a.Name, pinned.Name, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(a.Path, pinned.Path, StringComparison.OrdinalIgnoreCase));
+            if (match is not null && chosen.All(c => c.Path != match.Path)) chosen.Add(match);
+        }
+        if (chosen.Count == 0) chosen = apps.Take(6).ToList();
+
+        foreach (var app in chosen)
+        {
+            var slot = MakeAppSlot(app);
+            _appSlots.Add(slot);
+            _stack.Children.Add(slot);
+        }
+
+        if (_appSlots.Count > 0) _stack.Children.Add(Separator());
+    }
+
+    private Border MakeAppSlot(MacAppsEntry app)
+    {
+        var tile = SlotHeight;
+        var icon = new Image
+        {
+            Width = tile * 0.66,
+            Height = tile * 0.66,
+            Stretch = Stretch.Uniform,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center
+        };
+        try
+        {
+            if (app.IconPath.Length > 0) icon.Source = new Avalonia.Media.Imaging.Bitmap(app.IconPath);
+        }
+        catch { }
+
+        var dot = new Border
+        {
+            Width = 4,
+            Height = 4,
+            CornerRadius = new CornerRadius(2),
+            Background = Brushes.Transparent,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 1)
+        };
+        var content = new StackPanel
+        {
+            Spacing = 1,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            Children = { icon, dot }
+        };
+
+        var slot = new Border
+        {
+            Width = tile,
+            Height = tile,
+            CornerRadius = new CornerRadius(MacTheme.Glass ? tile / 2 : Math.Min(10, tile * 0.28)),
+            Background = Brushes.Transparent,
+            Child = content,
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+
+        void SyncRunning()
+        {
+            var running = MacAppsService.I.Running.Contains(app.Name);
+            dot.Background = running ? MacTheme.Brush("Lb.Text") : Brushes.Transparent;
+        }
+        slot.AttachedToVisualTree += (_, _) => SyncRunning();
+        MacRuntime.I.Tick += SyncRunning;
+
+        slot.PointerEntered += (_, _) => slot.Background = MacTheme.Brush("Lb.Hover");
+        slot.PointerExited += (_, _) => slot.Background = Brushes.Transparent;
+        ToolTip.SetTip(slot, app.Name);
+        ToolTip.SetShowDelay(slot, 400);
+
+        slot.PointerPressed += (_, e) =>
+        {
+            var point = e.GetCurrentPoint(slot);
+            if (point.Properties.IsLeftButtonPressed) MacAppsService.Launch(app);
+        };
+        slot.ContextMenu = AppMenu(app);
+        return slot;
+    }
+
+    private ContextMenu AppMenu(MacAppsEntry app)
+    {
+        var menu = new ContextMenu();
+        var open = new MenuItem { Header = "Open " + app.Name };
+        open.Click += (_, _) => MacAppsService.Launch(app);
+        menu.Items.Add(open);
+
+        var reveal = new MenuItem { Header = "Show in Finder" };
+        reveal.Click += (_, _) =>
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("open", "-R " + app.Path) { UseShellExecute = false });
+            }
+            catch { }
+        };
+        menu.Items.Add(reveal);
+
+        var pinned = Settings.Pinned.Any(p => string.Equals(p.Name, app.Name, StringComparison.OrdinalIgnoreCase));
+        var toggle = new MenuItem { Header = pinned ? "Remove from dock" : "Keep in dock" };
+        toggle.Click += (_, _) =>
+        {
+            if (pinned)
+                Settings.Pinned.RemoveAll(p => string.Equals(p.Name, app.Name, StringComparison.OrdinalIgnoreCase));
+            else
+                Settings.Pinned.Add(new Endbar.Core.PinnedApp { Name = app.Name, Path = app.Path, Kind = "app" });
+            Endbar.Core.SettingsStore.Save();
+            MacRuntime.I.NotifySettingsChanged();
+        };
+        menu.Items.Add(toggle);
+        return menu;
+    }
+
+    private static Border Separator()
+    {
+        var line = new Border
+        {
+            Width = 1,
+            Height = 22,
+            Background = MacTheme.Brush("Lb.Line"),
+            Margin = new Thickness(2, 0, 2, 0),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+        };
+        return line;
     }
 
     private Border MakeSlot(MacWidget widget)
@@ -155,13 +308,30 @@ public sealed class MacDockBar : Border
         return (tile, Math.Max(28, height));
     }
 
-    public double DesiredWidth => Settings.IsVertical
-        ? TotalLength(new[] { SlotHeight }, Settings.Spacing, Settings.DockPadding)
-        : TotalLength(_slots.Select(s => s.Slot.Width).ToArray(), Settings.Spacing, Settings.DockPadding);
+    /// <summary>Measured from the stack, so pinned app icons and the separator are included.</summary>
+    public double DesiredWidth
+    {
+        get
+        {
+            if (Settings.IsVertical) return TotalLength(new[] { SlotHeight }, Settings.Spacing, Settings.DockPadding);
+            var lengths = _stack.Children.OfType<Control>()
+                .Select(c => double.IsNaN(c.Width) ? SlotHeight : c.Width)
+                .ToArray();
+            return TotalLength(lengths, Settings.Spacing, Settings.DockPadding);
+        }
+    }
 
-    public double DesiredHeight => Settings.IsVertical
-        ? TotalLength(_slots.Select(s => s.Slot.Height).ToArray(), Settings.Spacing, Settings.DockPadding)
-        : TotalLength(new[] { SlotHeight }, Settings.Spacing, Settings.DockPadding);
+    public double DesiredHeight
+    {
+        get
+        {
+            if (!Settings.IsVertical) return TotalLength(new[] { SlotHeight }, Settings.Spacing, Settings.DockPadding);
+            var lengths = _stack.Children.OfType<Control>()
+                .Select(c => double.IsNaN(c.Height) ? SlotHeight : c.Height)
+                .ToArray();
+            return TotalLength(lengths, Settings.Spacing, Settings.DockPadding);
+        }
+    }
 
     private void Tick()
     {
@@ -266,5 +436,7 @@ public sealed class MacDockBar : Border
         return tiles.Sum() + Math.Max(0, tiles.Count - 1) * spacing + padding * 2 + 2;
     }
 }
+
+
 
 

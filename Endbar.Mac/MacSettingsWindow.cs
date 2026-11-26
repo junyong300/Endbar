@@ -183,6 +183,12 @@ public sealed class MacSettingsWindow : Window
         var panel = new StackPanel { Spacing = 12 };
 
         panel.Children.Add(Toggle("Auto-hide the dock", s.AutoHide, value => { s.AutoHide = value; Apply(); }));
+        panel.Children.Add(Toggle("Show app icons in the dock", s.ShowAppIcons, value =>
+        {
+            s.ShowAppIcons = value;
+            Apply();
+            Show("behaviour");
+        }));
 
         // Magnification strength only matters while magnification is on.
         panel.Children.Add(Toggle("Magnify tiles on hover", s.Magnification, value =>
@@ -418,3 +424,4 @@ public sealed class MacSettingsWindow : Window
         return box;
     }
 }
+
