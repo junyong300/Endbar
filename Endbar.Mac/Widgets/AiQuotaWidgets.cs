@@ -27,7 +27,8 @@ public abstract class AiQuotaWidgetBase : MacWidget
     protected abstract void Refresh();
 
     public override string Category => "ai";
-    public override double Aspect => 2.42;
+    /// <summary>Matched to the Windows tiles so the dock keeps the same proportions.</summary>
+    public override double Aspect => 2.74;
 
     /// <summary>Brand tint for bars; near-white brands borrow the theme text colour so they stay visible.</summary>
     protected IBrush BrandFill
@@ -306,6 +307,7 @@ public abstract class AiQuotaWidgetBase : MacWidget
 
 public sealed class ClaudeQuotaWidget : AiQuotaWidgetBase
 {
+    public override double Aspect => 2.74;
     public override string Id => "claude-usage";
     public override string DisplayName => "Claude Usage";
     protected override string Brand => "claude";
@@ -348,6 +350,7 @@ public sealed class ClaudeQuotaWidget : AiQuotaWidgetBase
 
 public sealed class ChatGptQuotaWidget : AiQuotaWidgetBase
 {
+    public override double Aspect => 4.584;
     public override string Id => "chatgpt-usage";
     public override string DisplayName => "ChatGPT Usage";
     protected override string Brand => "chatgpt";
@@ -390,6 +393,7 @@ public sealed class ChatGptQuotaWidget : AiQuotaWidgetBase
 
 public sealed class OpenCodeQuotaWidget : AiQuotaWidgetBase
 {
+    public override double Aspect => 4.532;
     public override string Id => "opencode-plan-usage";
     public override string DisplayName => "OpenCode Plan Usage";
     protected override string Brand => "opencode";
@@ -416,6 +420,7 @@ public sealed class OpenCodeQuotaWidget : AiQuotaWidgetBase
 
 public sealed class GeminiQuotaWidget : AiQuotaWidgetBase
 {
+    public override double Aspect => 4.584;
     public override string Id => "gemini-usage";
     public override string DisplayName => "Gemini Usage";
     protected override string Brand => "gemini";
@@ -445,6 +450,7 @@ public sealed class GeminiQuotaWidget : AiQuotaWidgetBase
             .ToArray();
     }
 }
+
 
 
 

@@ -10,27 +10,26 @@ namespace Endbar.Mac.Widgets;
 /// <summary>Current conditions from Open-Meteo, using the shared weather reader.</summary>
 public sealed class WeatherWidget : MacWidget
 {
-    private readonly TextBlock _glyph;
     private readonly TextBlock _temp;
-    private readonly TextBlock _detail;
+    private readonly TextBlock _range;
+    private readonly TextBlock _glyph;
 
     public override string Id => "weather";
     public override string Category => "system";
     public override string DisplayName => "Weather";
-    public override double Aspect => 1.95;
+    public override double Aspect => 1.9;
 
     public WeatherWidget()
     {
-        _glyph = MacUi.Text("☀", 17, Res("Lb.Text"));
-        _temp = MacUi.Number("--°", 14.5, Res("Lb.Text"));
-        _detail = MacUi.Text("", 8.6, Res("Lb.Text3"));
+        _glyph = MacUi.Text("☀", 15, Res("Lb.Text"));
+        _temp = MacUi.Number("--°", 17, Res("Lb.Text"));
+        _range = MacUi.Text("", 8.8, Res("Lb.Text3"));
 
         var text = new StackPanel { Orientation = Orientation.Vertical, Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(_temp);
-        text.Children.Add(_detail);
+        text.Children.Add(_range);
 
-        var row = MacUi.Row(5, _glyph, text);
-        Content = new Border { Child = row, Padding = new Thickness(7, 0, 7, 0) };
+        Content = new Border { Child = MacUi.Row(6, _glyph, text), Padding = new Thickness(7, 0, 7, 0) };
         Update();
     }
 
@@ -62,12 +61,12 @@ public sealed class WeatherWidget : MacWidget
         {
             _glyph.Text = "☁";
             _temp.Text = "—";
-            _detail.Text = "no data";
+            _range.Text = "no data";
             return;
         }
         _glyph.Text = Glyph(w.Code, w.IsDay);
         _temp.Text = Math.Round(w.TempC) + "°";
-        _detail.Text = $"{Math.Round(w.HighC)}° / {Math.Round(w.LowC)}°";
+        _range.Text = $"H {Math.Round(w.HighC)}°  L {Math.Round(w.LowC)}°";
     }
 
     internal static string Glyph(int code, bool day) => code switch
@@ -144,7 +143,6 @@ public sealed class WeatherWidget : MacWidget
         Child = content
     };
 }
-
 /// <summary>Claude and OpenCode side by side, matching the Windows "AI limits" tile.</summary>
 public sealed class AiLimitsWidget : MacWidget
 {
@@ -156,7 +154,7 @@ public sealed class AiLimitsWidget : MacWidget
     public override string Id => "ai-limits";
     public override string Category => "ai";
     public override string DisplayName => "AI Limits";
-    public override double Aspect => 2.5;
+    public override double Aspect => 4.675;
 
     public AiLimitsWidget()
     {
@@ -208,5 +206,7 @@ public sealed class AiLimitsWidget : MacWidget
         _openValue.Text = Core.AiMeasure.Text(o);
     }
 }
+
+
 
 

@@ -13,13 +13,13 @@ public sealed class ClockWidget : MacWidget
     public override string Id => "clock";
     public override string Category => "time";
     public override string DisplayName => "Clock";
-    public override double Aspect => 2.2;
+    public override double Aspect => 2.24;
 
     public ClockWidget()
     {
-        _time = MacUi.Number("--:--", 13.5, Res("Lb.Text"));
+        _time = MacUi.Number("--:--", 16.5, Res("Lb.Text"));
         _time.FontWeight = FontWeight.SemiBold;
-        _date = MacUi.Text("", 9.2, Res("Lb.Text3"));
+        _date = MacUi.Text("", 9.4, Res("Lb.Text3"));
 
         var stack = new StackPanel
         {
@@ -62,4 +62,5 @@ public sealed class ClockWidget : MacWidget
         _date.Text = now.ToString("ddd d MMM", System.Globalization.CultureInfo.InvariantCulture);
     }
 }
+
 

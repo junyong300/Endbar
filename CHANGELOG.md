@@ -3,6 +3,13 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.3.0 — 2026-11-26
+
+- macOS tiles rebuilt to match the Windows dock for the widgets in daily use: CPU and Memory are
+  circular ring gauges, Weather shows the large temperature with H/L range, the Clock is sized to
+  the Windows tile, and the AI tiles use the Windows aspect ratios.
+- Weather no longer shows numbers before a successful fetch.
+
 ## 1.2.0 — 2026-11-26
 
 - macOS dock can show pinned app icons in front of the widgets, like the Windows dock: real bundle
@@ -47,6 +54,7 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
 ## 0.1.0 — 2026-11-20
 
 - First packaged build of the Windows dock.
+
 
 
 

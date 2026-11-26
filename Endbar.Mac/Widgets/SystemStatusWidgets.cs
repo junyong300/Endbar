@@ -8,117 +8,82 @@ namespace Endbar.Mac.Widgets;
 /// <summary>CPU load from host_statistics, with the 1-minute load average for context.</summary>
 public sealed class CpuWidget : MacWidget
 {
-    private readonly TextBlock _value;
-    private readonly TextBlock _sub;
-    private readonly Meter _meter;
+    private readonly Ring _ring = new();
 
     public override string Id => "cpu";
     public override string Category => "system";
     public override string DisplayName => "CPU";
-    public override double Aspect => 1.9;
+    public override double Aspect => 1.0;
 
     public CpuWidget()
     {
-        _value = MacUi.Number("--%", 13, Res("Lb.Text"));
-        _sub = MacUi.Text("CPU", 8.2, Res("Lb.Text3"));
-        _meter = new Meter { Height = 3, Radius = 1.5, FillBrush = MacUi.FromHex("#30D158") };
-
-        var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
-        stack.Children.Add(_sub);
-        stack.Children.Add(_value);
-        stack.Children.Add(_meter);
-        Content = new Border { Child = stack, Padding = new Thickness(7, 0, 7, 0) };
+        _ring.ArcBrush = MacUi.FromHex("#0A84FF");
+        Content = new Border { Child = _ring, Padding = new Thickness(2) };
         Update();
     }
 
     public override void OnTick(MacRuntime rt) => Update();
 
-    public override Control? CreateCompact()
-    {
-        var value = Compact.Value("--%", 11);
-        var bar = Compact.Bar(0, MacUi.FromHex("#30D158"));
-        var column = Compact.Column();
-        column.Children.Add(value);
-        column.Children.Add(bar);
-        column.Children.Add(Compact.Caption("CPU"));
-        return Live(Compact.Wrap(column), () =>
-        {
-            var sys = MacSystemService.I;
-            value.Text = Math.Round(sys.CpuPercent) + "%";
-            bar.Value = sys.CpuPercent;
-        });
-    }
-
     private void Update()
     {
         var sys = MacSystemService.I;
-        var value = sys.CpuPercent;
-        _value.Text = Math.Round(value) + "%";
-        _meter.Value = value;
-        _sub.Text = "CPU · load " + sys.Load1.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+        _ring.Value = sys.CpuPercent;
+        _ring.CenterText = Math.Round(sys.CpuPercent) + "%";
+        _ring.Caption = "";
     }
-}
 
-/// <summary>Memory pressure as used/total GB.</summary>
+    public override Control? CreateCompact() => new Border
+    {
+        Child = new TextBlock
+        {
+            Text = "%",
+            FontSize = 12,
+            FontFamily = MacUi.NumFont,
+            Foreground = MacTheme.Brush("Lb.Text"),
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+        }
+    };
+}
 public sealed class RamWidget : MacWidget
 {
-    private readonly TextBlock _value;
-    private readonly TextBlock _sub;
-    private readonly Meter _meter;
+    private readonly Ring _ring = new();
 
     public override string Id => "ram";
     public override string Category => "system";
     public override string DisplayName => "Memory";
-    public override double Aspect => 1.9;
+    public override double Aspect => 1.0;
 
     public RamWidget()
     {
-        _value = MacUi.Number("--", 13, Res("Lb.Text"));
-        _sub = MacUi.Text("RAM", 8.2, Res("Lb.Text3"));
-        _meter = new Meter { Height = 3, Radius = 1.5, FillBrush = MacUi.FromHex("#BF5AF2") };
-
-        var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
-        stack.Children.Add(_sub);
-        stack.Children.Add(_value);
-        stack.Children.Add(_meter);
-        Content = new Border { Child = stack, Padding = new Thickness(7, 0, 7, 0) };
+        _ring.ArcBrush = MacUi.FromHex("#BF5AF2");
+        Content = new Border { Child = _ring, Padding = new Thickness(2) };
         Update();
     }
 
     public override void OnTick(MacRuntime rt) => Update();
-    public override Control? CreateCompact()
-    {
-        var value = Compact.Value("--", 10.5);
-        var bar = Compact.Bar(0, MacUi.FromHex("#BF5AF2"));
-        var column = Compact.Column();
-        column.Children.Add(value);
-        column.Children.Add(bar);
-        column.Children.Add(Compact.Caption("RAM"));
-        return Live(Compact.Wrap(column), () =>
-        {
-            var sys = MacSystemService.I;
-            value.Text = sys.RamTotalGb <= 0 ? "--" : sys.RamUsedGb.ToString("0.0") + "G";
-            bar.Value = sys.RamPercent;
-        });
-    }
 
     private void Update()
     {
         var sys = MacSystemService.I;
-        if (sys.RamTotalGb <= 0)
-        {
-            _value.Text = "--";
-            _sub.Text = "RAM";
-            _meter.Value = 0;
-            return;
-        }
-        _value.Text = sys.RamUsedGb.ToString("0.0") + " GB";
-        _meter.Value = sys.RamPercent;
-        _sub.Text = "RAM · of " + sys.RamTotalGb.ToString("0") + " GB";
+        _ring.Value = sys.RamTotalGb <= 0 ? 0 : sys.RamPercent;
+        _ring.CenterText = sys.RamTotalGb <= 0 ? "--" : Math.Round(sys.RamUsedGb) + "G";
+        _ring.Caption = "";
     }
-}
 
-/// <summary>Battery percentage, charging state and the time estimate.</summary>
+    public override Control? CreateCompact() => new Border
+    {
+        Child = new TextBlock
+        {
+            Text = "G",
+            FontSize = 12,
+            FontFamily = MacUi.NumFont,
+            Foreground = MacTheme.Brush("Lb.Text"),
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+        }
+    };
+}
 public sealed class BatteryWidget : MacWidget
 {
     private readonly TextBlock _glyph;
@@ -318,4 +283,5 @@ public sealed class NowPlayingWidget : MacWidget
         };
     }
 }
+
 
