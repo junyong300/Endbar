@@ -39,6 +39,20 @@ public partial class App : Application
     {
         base.OnStartup(e);
         Log("OnStartup begin");
+
+        // One dock per user: a second launch wakes the running instance instead of adding
+        // another dock (and another tray icon) on top of it.
+        if (!e.Args.Any(a => a.StartsWith("--", StringComparison.Ordinal)))
+        {
+            if (!SingleInstance.TryClaim())
+            {
+                Log("another instance is running - asking it to show the dock");
+                SingleInstance.ActivateRunning();
+                Shutdown();
+                return;
+            }
+        }
+
         // GPU (DirectX) rendering for the whole process; tier 2 = full hardware acceleration
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.Default;
         Log("render tier=" + (System.Windows.Media.RenderCapability.Tier >> 16));
@@ -109,6 +123,19 @@ public partial class App : Application
             try { AppsService.I.ReloadIcons(); } catch { }
         }), System.Windows.Threading.DispatcherPriority.Background);
         Log("dock shown: " + _dock.Left + "," + _dock.Top + " " + _dock.Width + "x" + _dock.Height);
+
+        // A second launch asks this instance to come forward instead of starting a second dock.
+        SingleInstance.ActivationRequested += () => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            try
+            {
+                if (_dock is null) return;
+                _dock.ApplyGeometry();
+                _dock.Show();
+                _dock.Activate();
+            }
+            catch (Exception ex) { Log("activate: " + ex); }
+        }));
 
         AppCommands.PickerAction = () => PickerWindow.ShowSingleton();
         AppCommands.SettingsAction = () => SettingsWindow.ShowSingleton();
@@ -256,6 +283,7 @@ public partial class App : Application
         base.OnExit(e);
     }
 }
+
 
 
 

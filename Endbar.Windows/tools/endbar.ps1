@@ -22,6 +22,15 @@ if (-not (Test-Path (Join-Path $publish $exeName))) {
     throw "Published executable not found: $(Join-Path $publish $exeName)"
 }
 
+# Refuse to install a build that does not match the project version. A stale -NoBuild publish
+# was how the installed app ended up older than the source.
+$projectVersion = ([xml](Get-Content (Join-Path $project 'Endbar.Windows.csproj'))).Project.PropertyGroup.Version |
+    Where-Object { $_ } | Select-Object -First 1
+$publishedVersion = (Get-Item (Join-Path $publish 'endbar.dll')).VersionInfo.FileVersion
+if ($projectVersion -and $publishedVersion -and $publishedVersion -notlike "$projectVersion*") {
+    throw "Published build is $publishedVersion but the project is $projectVersion. Run without -NoBuild."
+}
+
 if ($Deploy) {
     $install = [IO.Path]::GetFullPath($install)
     if (-not $install.StartsWith([IO.Path]::GetFullPath($env:LOCALAPPDATA), [StringComparison]::OrdinalIgnoreCase)) {
@@ -51,5 +60,6 @@ if ($Run -or $Deploy) {
     Start-Process -FilePath $runPath
     Write-Host "Launched $runPath"
 }
+
 
 
