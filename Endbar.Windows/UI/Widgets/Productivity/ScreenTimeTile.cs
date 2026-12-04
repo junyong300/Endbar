@@ -140,7 +140,7 @@ public sealed class ScreenTimeTile : WidgetBase
             _value.Text = Fmt.Duration(TimeSpan.FromSeconds(secs));
 
             var (vals, _, _) = ProdData.Hourly(rt.Now);
-            var last = vals.Reverse().Take(6).Reverse().ToList();
+            var last = vals.AsEnumerable().Reverse().Take(6).Reverse().ToList();
             while (last.Count < 6) last.Insert(0, 0);
             _bars.Values = last;
         }
