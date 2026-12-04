@@ -17,7 +17,7 @@ internal static class SysBattery
             if (b.HasBattery) return Math.Clamp(b.Percent, 0, 100);
         }
         catch { }
-        return 86;
+        return -1;
     }
 
     public static bool Charging(AppRuntime rt)
@@ -28,7 +28,7 @@ internal static class SysBattery
             if (b.HasBattery) return b.Charging;
         }
         catch { }
-        return true;
+        return false;
     }
 
     public static Color Accent(int pct) => pct <= 20 ? Sys.C("Lb.Red") : pct <= 40 ? Sys.C("Lb.Orange") : Sys.C("Lb.Green");
@@ -50,7 +50,7 @@ public sealed class SysBatteryWidget : WidgetBase
     public SysBatteryWidget()
     {
         var grid = new Grid();
-        _wave = new LiquidWave { Value = 86, IsHitTestVisible = false };
+        _wave = new LiquidWave { Value = 0, IsHitTestVisible = false };
         grid.Children.Add(_wave);
 
         var row = new StackPanel
@@ -63,7 +63,7 @@ public sealed class SysBatteryWidget : WidgetBase
         var bolt = Sys.Icon(SysIcons.Bolt, 11.6, null, 0, Brushes.White);
         bolt.Margin = new Thickness(0, 0, 1.6, 0);
         row.Children.Add(bolt);
-        _value = Sys.Num("86", 15.2, Brushes.White, 12.6);
+        _value = Sys.Num("—", 15.2, Brushes.White, 12.6);
         row.Children.Add(_value);
         grid.Children.Add(row);
         Content = grid;
@@ -74,8 +74,8 @@ public sealed class SysBatteryWidget : WidgetBase
         try
         {
             int pct = SysBattery.Percent(rt);
-            _wave.Value = pct;
-            _value.Text = pct.ToString();
+            _wave.Value = Math.Max(0, pct);
+            _value.Text = pct < 0 ? "—" : pct.ToString();
             _wave.Redraw();
         }
         catch { }
@@ -160,7 +160,7 @@ public sealed class SysBatteryRingWidget : WidgetBase
     public SysBatteryRingWidget()
     {
         var grid = new Grid();
-        _draw = new BatteryRingDraw { Value = 86 };
+        _draw = new BatteryRingDraw { Value = 0 };
         grid.Children.Add(_draw);
 
         var row = new StackPanel
@@ -173,7 +173,7 @@ public sealed class SysBatteryRingWidget : WidgetBase
         var bolt = Sys.Icon(SysIcons.Bolt, 10.4, null, 0, Sys.Br("Lb.Text"));
         bolt.Margin = new Thickness(0, 0, 1.2, 0);
         row.Children.Add(bolt);
-        _value = Sys.Num("86", 13.8, Sys.Br("Lb.Text"), 11.6);
+        _value = Sys.Num("—", 13.8, Sys.Br("Lb.Text"), 11.6);
         row.Children.Add(_value);
         grid.Children.Add(row);
         Content = grid;
@@ -184,8 +184,8 @@ public sealed class SysBatteryRingWidget : WidgetBase
         try
         {
             int pct = SysBattery.Percent(rt);
-            _draw.Value = pct;
-            _value.Text = pct.ToString();
+            _draw.Value = Math.Max(0, pct);
+            _value.Text = pct < 0 ? "—" : pct.ToString();
             _draw.Redraw();
         }
         catch { }
@@ -249,9 +249,9 @@ public sealed class SysBatteryCoreWidget : WidgetBase
     public SysBatteryCoreWidget()
     {
         var grid = new Grid();
-        _draw = new CoreDraw { Value = 86 };
+        _draw = new CoreDraw { Value = 0 };
         grid.Children.Add(_draw);
-        _value = Sys.Num("86", 8.6, Brushes.White, 10.4);
+        _value = Sys.Num("—", 8.6, Brushes.White, 10.4);
         _value.HorizontalAlignment = HorizontalAlignment.Center;
         _value.TextAlignment = TextAlignment.Center;
         _value.VerticalAlignment = VerticalAlignment.Center;
@@ -265,8 +265,8 @@ public sealed class SysBatteryCoreWidget : WidgetBase
         try
         {
             int pct = SysBattery.Percent(rt);
-            _draw.Value = pct;
-            _value.Text = pct.ToString();
+            _draw.Value = Math.Max(0, pct);
+            _value.Text = pct < 0 ? "—" : pct.ToString();
             _draw.Redraw();
         }
         catch { }
@@ -321,7 +321,7 @@ public sealed class SysBatteryDotsWidget : WidgetBase
     public SysBatteryDotsWidget()
     {
         var grid = new Grid();
-        _draw = new DotDraw { Value = 86 };
+        _draw = new DotDraw { Value = 0 };
         grid.Children.Add(_draw);
         Content = grid;
     }
@@ -330,7 +330,7 @@ public sealed class SysBatteryDotsWidget : WidgetBase
     {
         try
         {
-            _draw.Value = SysBattery.Percent(rt);
+            _draw.Value = Math.Max(0, SysBattery.Percent(rt));
             _draw.Redraw();
         }
         catch { }
@@ -417,7 +417,7 @@ public sealed class SysBatteryGaugeWidget : WidgetBase
     public SysBatteryGaugeWidget()
     {
         var grid = new Grid();
-        _draw = new GaugeDraw { Value = 86 };
+        _draw = new GaugeDraw { Value = 0 };
         grid.Children.Add(_draw);
 
         var canvas = new Canvas { IsHitTestVisible = false };
@@ -433,8 +433,8 @@ public sealed class SysBatteryGaugeWidget : WidgetBase
         try
         {
             int pct = SysBattery.Percent(rt);
-            _draw.Value = pct;
-            _value.Text = pct.ToString();
+            _draw.Value = Math.Max(0, pct);
+            _value.Text = pct < 0 ? "—" : pct.ToString();
             _draw.Redraw();
         }
         catch { }

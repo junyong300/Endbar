@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -27,6 +28,7 @@ public sealed class UpdateService
     public static UpdateService I => _instance ??= new UpdateService();
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+    private Uri? _manifestUri;
 
     public AppVersion Current { get; } = ReadCurrentVersion();
     public UpdateState State { get; private set; } = UpdateState.Unknown;
@@ -57,13 +59,17 @@ public sealed class UpdateService
         return new AppVersion(0, 1, 0);
     }
 
-    /// <summary>Where the manifest lives: a setting, or a file next to the executable for offline testing.</summary>
+    /// <summary>Where the manifest lives: a user override, embedded release URL, or adjacent local file.</summary>
     private static string? ManifestSource
     {
         get
         {
             var configured = SettingsStore.Current.UpdateManifestUrl;
             if (!string.IsNullOrWhiteSpace(configured)) return configured.Trim();
+            var embedded = typeof(UpdateService).Assembly
+                .GetCustomAttributes<AssemblyMetadataAttribute>()
+                .FirstOrDefault(attribute => attribute.Key == "EndbarUpdateManifestUrl")?.Value;
+            if (!string.IsNullOrWhiteSpace(embedded)) return embedded.Trim();
             var local = Path.Combine(AppContext.BaseDirectory, "latest.json");
             return File.Exists(local) ? local : null;
         }
@@ -91,9 +97,18 @@ public sealed class UpdateService
         Changed?.Invoke();
         try
         {
-            var json = source.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-                ? await Http.GetStringAsync(source)
-                : await File.ReadAllTextAsync(source);
+            string json;
+            if (Uri.TryCreate(source, UriKind.Absolute, out var sourceUri) && IsHttp(sourceUri))
+            {
+                _manifestUri = sourceUri;
+                json = await Http.GetStringAsync(sourceUri);
+            }
+            else
+            {
+                var path = Path.GetFullPath(source);
+                _manifestUri = new Uri(path);
+                json = await File.ReadAllTextAsync(path);
+            }
 
             var manifest = UpdateManifest.Parse(json);
             Releases = manifest.Releases.OrderByDescending(r => r.Version).ToList();
@@ -131,14 +146,21 @@ public sealed class UpdateService
 
             var directory = Path.Combine(AppPaths.DataDir, "updates");
             Directory.CreateDirectory(directory);
-            var target = Path.Combine(directory, Path.GetFileName(new Uri(asset.Url).AbsolutePath));
-            if (target.Length == 0 || !target.Contains('.')) target = Path.Combine(directory, "endbar-update.zip");
+            var assetUri = ResolveAssetUri(asset.Url);
+            var fileName = assetUri.IsFile
+                ? Path.GetFileName(assetUri.LocalPath)
+                : Path.GetFileName(assetUri.AbsolutePath);
+            var target = Path.Combine(directory, string.IsNullOrWhiteSpace(fileName) ? "endbar-update.zip" : fileName);
 
-            using (var response = await Http.GetAsync(asset.Url, HttpCompletionOption.ResponseHeadersRead))
+            using var response = assetUri.IsFile
+                ? null
+                : await Http.GetAsync(assetUri, HttpCompletionOption.ResponseHeadersRead);
+            response?.EnsureSuccessStatusCode();
+            await using (var stream = assetUri.IsFile
+                ? File.OpenRead(assetUri.LocalPath)
+                : await response!.Content.ReadAsStreamAsync())
             {
-                response.EnsureSuccessStatusCode();
-                var total = response.Content.Headers.ContentLength ?? asset.SizeBytes;
-                await using var stream = await response.Content.ReadAsStreamAsync();
+                var total = response?.Content.Headers.ContentLength ?? asset.SizeBytes;
                 await using var file = File.Create(target);
                 var buffer = new byte[81920];
                 long copied = 0;
@@ -175,6 +197,21 @@ public sealed class UpdateService
             return false;
         }
     }
+
+    private Uri ResolveAssetUri(string assetUrl)
+    {
+        if (Uri.TryCreate(assetUrl, UriKind.Absolute, out var absolute))
+        {
+            if (absolute.IsFile || IsHttp(absolute)) return absolute;
+            throw new InvalidDataException("Update asset uses an unsupported URL scheme.");
+        }
+        if (_manifestUri is null) throw new InvalidDataException("Update manifest location is unknown.");
+        return new Uri(_manifestUri, assetUrl);
+    }
+
+    private static bool IsHttp(Uri uri) =>
+        uri.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) ||
+        uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Starts the swap and quits. A detached script waits for this process to exit, replaces the

@@ -45,7 +45,7 @@ internal sealed class FilesStore
     }
 
     private readonly object _gate = new();
-    private volatile Snapshot _snap = Sample();
+    private volatile Snapshot _snap = new();
     private DateTime _lastScan = DateTime.MinValue;
     private int _scanning;
 
@@ -103,9 +103,9 @@ internal sealed class FilesStore
         bool real = dl.Count > 0 || sh.Count > 0 || binCount > 0;
         var snap = new Snapshot
         {
-            Downloads = dl.Count > 0 ? dl : SampleRows("endbar-0.1.10-64-bit.exe", "Design System.fig", "Screenshots-Oct.zip"),
-            Screenshots = sh.Count > 0 ? sh : SampleRows("Screenshot 2026-11-15 142032.png", "Screenshot 2026-11-14 093511.png"),
-            Recent = recent.Count > 0 ? recent : Sample().Recent,
+            Downloads = dl,
+            Screenshots = sh,
+            Recent = recent,
             BinRows = binRows,
             BinCount = Math.Max(0, binCount),
             BinBytes = binSize,
@@ -122,9 +122,9 @@ internal sealed class FilesStore
                 Downloads = snap.Downloads,
                 Screenshots = snap.Screenshots,
                 Recent = snap.Recent,
-                BinRows = Sample().BinRows,
+                BinRows = new(),
                 BinCount = Math.Max(0, binCount),
-                BinBytes = binSize > 0 ? binSize : Sample().BinBytes,
+                BinBytes = binSize,
                 WallpaperPath = snap.WallpaperPath,
                 Wallpaper = snap.Wallpaper,
                 Real = true
@@ -271,56 +271,6 @@ internal sealed class FilesStore
             return bmp;
         }
         catch { return null; }
-    }
-
-    private static List<FileRow> SampleRows(params string[] names)
-    {
-        var rows = new List<FileRow>();
-        var now = DateTime.Now;
-        for (int i = 0; i < names.Length; i++)
-        {
-            rows.Add(new FileRow
-            {
-                Name = names[i],
-                Size = (long)((3.4 + i * 6.7) * 1024 * 1024),
-                Modified = now.AddDays(-i - 1)
-            });
-        }
-        return rows;
-    }
-
-    private static Snapshot Sample()
-    {
-        var now = DateTime.Now;
-        var dl = new List<FileRow>
-        {
-            new() { Name = "endbar-0.1.10-64-bit.exe", Size = (long)(9.2 * 1024 * 1024), Modified = now.AddDays(-2), Path = "endbar-0.1.10-64-bit.exe" },
-            new() { Name = "Design System v3.fig", Size = (long)(24.6 * 1024 * 1024), Modified = now.AddDays(-4), Path = "Design System v3.fig" },
-            new() { Name = "Invoice-2041.pdf", Size = (long)(1.3 * 1024 * 1024), Modified = now.AddDays(-5), Path = "Invoice-2041.pdf" },
-            new() { Name = "brand-shoot.zip", Size = (long)(86.4 * 1024 * 1024), Modified = now.AddDays(-6), Path = "brand-shoot.zip" },
-            new() { Name = "roadmap-2027.key", Size = (long)(12.8 * 1024 * 1024), Modified = now.AddDays(-8), Path = "roadmap-2027.key" }
-        };
-        var shots = new List<FileRow>
-        {
-            new() { Name = "Screenshot 2026-11-15 142032.png", Size = (long)(2.4 * 1024 * 1024), Modified = now.AddHours(-3), Path = "shot1.png" },
-            new() { Name = "Screenshot 2026-11-14 093511.png", Size = (long)(1.7 * 1024 * 1024), Modified = now.AddDays(-1), Path = "shot2.png" }
-        };
-        var bin = new List<FileRow>
-        {
-            new() { Name = "old-landing-v2.zip", Size = (long)(48.2 * 1024 * 1024), Modified = now.AddDays(-3), Path = "old-landing-v2.zip" },
-            new() { Name = "meeting-recording.mp4", Size = (long)(612.0 * 1024 * 1024), Modified = now.AddDays(-6), Path = "meeting-recording.mp4" },
-            new() { Name = "draft-copy.fig", Size = (long)(18.4 * 1024 * 1024), Modified = now.AddDays(-9), Path = "draft-copy.fig" }
-        };
-        return new Snapshot
-        {
-            Downloads = dl,
-            Screenshots = shots,
-            Recent = dl.Concat(shots).OrderByDescending(r => r.Modified).Take(8).ToList(),
-            BinRows = bin,
-            BinCount = 3,
-            BinBytes = bin.Sum(b => b.Size),
-            Real = false
-        };
     }
 
     [StructLayout(LayoutKind.Sequential)]

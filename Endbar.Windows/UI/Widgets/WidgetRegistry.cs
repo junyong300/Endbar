@@ -80,14 +80,11 @@ public static partial class WidgetCatalog
         var r = new WidgetRegistry();
         RegisterBuiltin(r);
         RegisterAi(r);
-        RegisterFinance(r);
-        RegisterAnalytics(r);
-        RegisterDeveloper(r);
-        RegisterSocial(r);
+        // Provider tiles backed only by fabricated metrics are excluded from the release.
         RegisterProductivity(r);
         RegisterClocks(r);
-        RegisterWeather(r);
-        RegisterStocks(r);
+        // Weather visuals still contain synthetic fallback conditions and stay hidden.
+        // Market tiles stay hidden until they have a live quote source.
         RegisterSystem(r);
         RegisterMedia(r);
         RegisterFiles(r);

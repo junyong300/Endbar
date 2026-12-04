@@ -1,7 +1,7 @@
 # Builds Endbar for macOS from this Windows machine: one archive with both Apple Silicon and
 # Intel bundles, so a single download runs on either Mac.
 #   pwsh -File Endbar.Mac\tools\pack-mac.ps1
-# Output: dist\Endbar.app (arm64), dist\Endbar-x64.app, dist\Endbar-macOS.zip
+# Output: dist\release\Endbar-<version>-macos-universal.zip
 #
 # Two things this script must get right, or macOS refuses to open the app:
 #   * zip entries use "/" separators — Compress-Archive writes "\", which macOS extracts as one
@@ -10,7 +10,8 @@
 #     is rejected by the kernel. We cannot codesign from Windows, so the script does it.
 [CmdletBinding()]
 param(
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [string]$UpdateManifestUrl = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,7 +19,13 @@ $macRoot = Split-Path $PSScriptRoot -Parent
 $repo = Split-Path $macRoot -Parent
 $project = Join-Path $macRoot 'Endbar.Mac.csproj'
 $dist = Join-Path $repo 'dist'
-$zip = Join-Path $dist 'Endbar-macOS.zip'
+$releaseDir = Join-Path $dist 'release'
+$packageDir = Join-Path $repo '_build/release/macos'
+$version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup | Where-Object Version | Select-Object -First 1 -ExpandProperty Version
+if (-not $version) { throw 'Could not read the macOS project version.' }
+$zip = Join-Path $releaseDir "Endbar-$version-macos-universal.zip"
+New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
+New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
 
 $targets = @(
     @{ Rid = 'osx-arm64'; Publish = Join-Path $repo '_build\mac-arm64'; App = Join-Path $dist 'Endbar.app' },
@@ -28,9 +35,15 @@ $targets = @(
 foreach ($target in $targets) {
     if ($NoBuild -and (Test-Path (Join-Path $target.Publish 'endbar'))) { continue }
     Write-Host "Publishing Endbar for $($target.Rid) ..."
-    dotnet publish $project -c Release -r $target.Rid --self-contained true `
-        -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-        -o $target.Publish --nologo
+    $publishArgs = @(
+        'publish', $project, '-c', 'Release', '-r', $target.Rid, '--self-contained', 'true',
+        '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
+        '-o', $target.Publish, '--nologo'
+    )
+    if (-not [string]::IsNullOrWhiteSpace($UpdateManifestUrl)) {
+        $publishArgs += "-p:EndbarUpdateManifestUrl=$UpdateManifestUrl"
+    }
+    & dotnet @publishArgs
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $($target.Rid) ($LASTEXITCODE)" }
 }
 
@@ -62,7 +75,7 @@ fi
 
 if [ ! -d "$SOURCE" ]; then
     echo "Expected $SOURCE next to this script." >&2
-    echo "Unzip Endbar-macOS.zip and run the script from inside that folder." >&2
+    echo "Unzip the Endbar macOS release archive and run the script from inside that folder." >&2
     exit 1
 fi
 
@@ -182,7 +195,7 @@ foreach ($pair in @(
         @{ Name = 'install.command'; Body = $installer },
         @{ Name = 'troubleshoot.command'; Body = $troubleshooter },
         @{ Name = 'README.txt'; Body = ($readme + "`n") })) {
-    $path = Join-Path $dist $pair.Name
+    $path = Join-Path $packageDir $pair.Name
     [IO.File]::WriteAllText($path, $pair.Body.Replace("`r`n", "`n"))
 }
 
@@ -212,7 +225,7 @@ try {
     }
 
     foreach ($name in 'run.command', 'install.command', 'troubleshoot.command') {
-        $path = Join-Path $dist $name
+        $path = Join-Path $packageDir $name
         $entry = $archive.CreateEntry($name, [IO.Compression.CompressionLevel]::Optimal)
         $entry.ExternalAttributes = 0x81ED -shl 16   # 0755
         $bytes = [IO.File]::ReadAllBytes($path)
@@ -222,7 +235,7 @@ try {
 
     $readmeEntry = $archive.CreateEntry('README.txt', [IO.Compression.CompressionLevel]::Optimal)
     $readmeEntry.ExternalAttributes = 0x81A4 -shl 16
-    $readmeBytes = [IO.File]::ReadAllBytes((Join-Path $dist 'README.txt'))
+    $readmeBytes = [IO.File]::ReadAllBytes((Join-Path $packageDir 'README.txt'))
     $outStream = $readmeEntry.Open()
     try { $outStream.Write($readmeBytes, 0, $readmeBytes.Length) } finally { $outStream.Dispose() }
 }

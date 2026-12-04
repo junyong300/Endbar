@@ -11,8 +11,8 @@
     <SelfContained>true</SelfContained>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
-    <Version>1.4.0</Version>
-    <InformationalVersion>1.4.0</InformationalVersion>
+    <Version>1.4.1</Version>
+    <InformationalVersion>1.4.1</InformationalVersion>
     <Product>Endbar</Product>
     <AssemblyTitle>Endbar</AssemblyTitle>
   </PropertyGroup>
@@ -41,6 +41,9 @@
 
   <ItemGroup>
     <AvaloniaResource Include="..\Endbar.Windows\resources\logo-32.png" Link="Assets\logo-32.png" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EndbarUpdateManifestUrl)' != ''">
+    <AssemblyMetadata Include="EndbarUpdateManifestUrl" Value="$(EndbarUpdateManifestUrl)" />
   </ItemGroup>
 </Project>
 

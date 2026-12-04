@@ -35,18 +35,12 @@ public sealed partial class SettingsWindow : LbWindow
     {
         ("General", new[]
         {
-            new NavItem("about", "About", "info", "#8E8E93"),
-            new NavItem("launch", "Launch at startup", "power", "#30D158"),
-            new NavItem("language", "Language", "globe", "#0A84FF"),
-            new NavItem("updates", "Updates", "sync", "#BF5AF2")
+            new NavItem("general", "General", "grid", "#0A84FF"),
+            new NavItem("about", "About", "info", "#8E8E93")
         }),
         ("Appearance", new[]
         {
-            new NavItem("style", "Style", "palette", "#5E5CE6"),
-            new NavItem("accent", "Accent", "droplet", "#FF375F"),
-            new NavItem("names", "Names", "text", "#FF9F0A"),
-            new NavItem("appicons", "App icons", "grid", "#30D158"),
-            new NavItem("previews", "Window previews", "window", "#64D2FF")
+            new NavItem("appearance", "Appearance", "palette", "#5E5CE6")
         }),
         ("Dock", new[]
         {
@@ -67,7 +61,8 @@ public sealed partial class SettingsWindow : LbWindow
         ("Widgets", new[] { new NavItem("widgets", "Widgets", "grid", "#BF5AF2") }),
         ("Calendars", new[] { new NavItem("calendars", "Calendars", "calendar", "#FF453A") }),
         ("Automations", new[] { new NavItem("automations", "Automations", "bolt", "#FFD60A") }),
-        ("Accounts", new[] { new NavItem("accounts", "Accounts", "key", "#30D158") })
+        ("Accounts", new[] { new NavItem("accounts", "Accounts", "key", "#30D158") }),
+        ("Updates", new[] { new NavItem("updates", "Updates", "sync", "#BF5AF2") })
     };
 
     private readonly List<NavRow> _navRows = new();
@@ -349,10 +344,10 @@ public sealed partial class SettingsWindow : LbWindow
 
     private static (string Title, string Subtitle) HeaderFor(string key) => key switch
     {
-        "about" => ("About", "Endbar 0.1.0 — widgets alongside the Windows taskbar."),
-        "launch" => ("Launch at startup", "Start Endbar automatically when you sign in."),
-        "language" => ("Language", "Choose the language used by the interface."),
+        "general" => ("General", "Startup and language preferences."),
+        "about" => ("About", "Version, documentation and project links."),
         "updates" => ("Updates", "Check for new versions of Endbar."),
+        "appearance" => ("Appearance", "Make the dock feel like yours."),
         "style" => ("Style", "Choose how the dock and panels look."),
         "accent" => ("Accent", "The accent colour used for highlights and controls."),
         "names" => ("Names", "Show the name of each app under its icon."),

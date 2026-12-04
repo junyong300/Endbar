@@ -137,12 +137,11 @@ public sealed class ScreenTimeTile : WidgetBase
         {
             var st = rt.ScreenTime;
             int secs = st.TodaySeconds;
-            if (secs < 60) secs = ProdData.SampleTotalSeconds;
             _value.Text = Fmt.Duration(TimeSpan.FromSeconds(secs));
 
             var (vals, _, _) = ProdData.Hourly(rt.Now);
             var last = vals.Reverse().Take(6).Reverse().ToList();
-            if (last.Count < 6) last = new List<double> { 12, 4, 0, 3, 10, 6 };
+            while (last.Count < 6) last.Insert(0, 0);
             _bars.Values = last;
         }
         catch { }

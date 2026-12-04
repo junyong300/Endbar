@@ -207,11 +207,10 @@ public sealed class DayTimelineCard : Border
         {
             var now = AppRuntime.I.Now;
             int secs = AppRuntime.I.ScreenTime.TodaySeconds;
-            if (secs < 60) secs = ProdData.SampleTotalSeconds * 4;
             _hour.Text = Fmt.Duration(TimeSpan.FromSeconds(secs)) + " on the PC";
             _line.InvalidateVisual();
 
-            if (_rows.Children.Count > 0) return;
+            _rows.Children.Clear();
             var apps = ProdData.Apps(now).Take(5).ToList();
             foreach (var app in apps)
                 _rows.Children.Add(ProdKit.ListRow(

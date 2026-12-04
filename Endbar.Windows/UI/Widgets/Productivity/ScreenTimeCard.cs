@@ -6,7 +6,7 @@ using Endbar.Core;
 
 namespace Endbar.UI.Widgets;
 
-/// <summary>Screen Time card: today / week tabs, hourly bars and the per-app list.</summary>
+/// <summary>Screen Time card: today's measured foreground app time.</summary>
 public sealed class ScreenTimeCard : Border
 {
     private readonly ProdKit.Segmented _mode;
@@ -20,8 +20,6 @@ public sealed class ScreenTimeCard : Border
     private readonly TextBlock _switches;
     private readonly TextBlock _firstUse;
 
-    private static readonly double[] WeekHours = { 3.2, 4.1, 2.75, 5.05, 3.6, 1.25, 0.8 };
-    private static readonly string[] WeekLabels = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
 
     public ScreenTimeCard()
     {
@@ -33,9 +31,8 @@ public sealed class ScreenTimeCard : Border
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.Children.Add(ProdKit.CardTitle("Screen Time"));
-        _mode = new ProdKit.Segmented(new[] { "Day", "Week" }, 0);
+        _mode = new ProdKit.Segmented(new[] { "Day" }, 0);
         _mode.Select(0);
-        _mode.Selected += _ => Sync();
         Grid.SetColumn(_mode, 1);
         header.Children.Add(_mode);
         root.Children.Add(header);
@@ -63,7 +60,7 @@ public sealed class ScreenTimeCard : Border
         var mostUsed = ProdKit.SectionLabel("Most used");
         mostUsed.Margin = new Thickness(0);
         usedHeader.Children.Add(mostUsed);
-        _kind = new ProdKit.Segmented(new[] { "Apps", "Websites" }, 0, 22);
+        _kind = new ProdKit.Segmented(new[] { "Apps" }, 0, 22);
         _kind.Select(0);
         _kind.Selected += _ => Sync();
         Grid.SetColumn(_kind, 1);
@@ -143,39 +140,19 @@ public sealed class ScreenTimeCard : Border
         try
         {
             var now = AppRuntime.I.Now;
-            bool week = _mode.SelectedIndex == 1;
-
-            double totalSeconds;
-            if (week)
-            {
-                totalSeconds = WeekHours.Sum() * 3600;
-                _period.Text = "This week";
-                _chart.Values = WeekHours;
-                _chart.Labels = WeekLabels;
-                _chart.MaxValue = WeekHours.Max();
-            }
-            else
-            {
-                int live = AppRuntime.I.ScreenTime.TodaySeconds;
-                totalSeconds = live > 60 ? live : ProdData.SampleTotalSeconds;
-                var (vals, labels, _) = ProdData.Hourly(now);
-                _period.Text = "Today";
-                _chart.Values = vals;
-                _chart.Labels = labels;
-                _chart.MaxValue = Math.Max(0.5, vals.Max());
-            }
+            double totalSeconds = AppRuntime.I.ScreenTime.TodaySeconds;
+            var (vals, labels, _) = ProdData.Hourly(now);
+            _period.Text = "Today";
+            _chart.Values = vals;
+            _chart.Labels = labels;
+            _chart.MaxValue = Math.Max(0.5, vals.Max());
             _chart.InvalidateVisual();
             _total.Text = FormatTotal(totalSeconds);
-
-            double prev = totalSeconds * 0.45;
-            double diff = totalSeconds - prev;
-            bool up = diff >= 0;
-            _delta.Text = (up ? "↑ " : "↓ ") + FormatTotal(Math.Abs(diff)) + (week ? " more than last week" : " more than yesterday");
+            _delta.Text = "Measured on this device today";
             _delta.Foreground = Theme.Brush("Lb.Text3");
 
             var apps = ProdData.Apps(now);
-            double scale = week ? 6.6 : 1.0;
-            var list = apps.Select(a => (a.Name, a.Glyph, Seconds: (int)(a.Seconds * scale), a.Color)).ToList();
+            var list = apps.Select(a => (a.Name, a.Glyph, a.Seconds, a.Color)).ToList();
             double listTotal = Math.Max(1, list.Sum(a => a.Seconds));
             _apps.Children.Clear();
             foreach (var app in list.Take(7))
@@ -185,22 +162,16 @@ public sealed class ScreenTimeCard : Border
                 var row = ProdKit.ListRow(
                     ProdKit.AppIcon(app.Color, app.Glyph, 20),
                     app.Name,
-                    week ? "this week" : "today",
+                    "today",
                     FormatMinutes(app.Seconds),
                     pctText);
                 row.Margin = new Thickness(0, 2, 0, 2);
                 _apps.Children.Add(row);
             }
 
-            _longest.Text = week ? "1h 24m" : "8m";
-            _switches.Text = week ? "1,284" : "184";
-            var firstHour = 9;
-            if (!week)
-            {
-                var buckets = AppRuntime.I.ScreenTime.HourBuckets;
-                for (int i = 0; i < buckets.Count; i++) if (buckets[i] > 0) { firstHour = i; break; }
-            }
-            _firstUse.Text = $"{firstHour % 12 switch { 0 => 12, var h => h }}:05 {(firstHour < 12 ? "AM" : "PM")}";
+            _longest.Text = "—";
+            _switches.Text = "—";
+            _firstUse.Text = "—";
         }
         catch { }
     }

@@ -71,14 +71,3 @@ internal static class IcalParser
 
     private static string Unescape(string s) => s.Replace("\\n", "\n").Replace("\\,", ",").Replace("\\\\", "\\");
 }
-
-/// <summary>Events endbar derives itself: renewals, payouts, AI resets.</summary>
-internal static class DerivedEvents
-{
-    public static IEnumerable<CalendarEvent> Build()
-    {
-        // Placeholder: real app derives these from connected accounts and AI windows.
-        yield break;
-    }
-}
-

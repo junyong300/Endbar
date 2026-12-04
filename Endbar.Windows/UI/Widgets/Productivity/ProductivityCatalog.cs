@@ -13,7 +13,5 @@ public static partial class WidgetCatalog
         r.Register(() => new TodosTile());
         r.Register(() => new NotesTile());
         r.Register(() => new CalendarTile());
-        r.Register(() => new WhatsAppTile());
-        r.Register(() => new CurrencyTile());
     }
 }

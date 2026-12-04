@@ -101,7 +101,7 @@ battery = `Lb.Green` (or `Lb.Red` under 20%).
 **Data:** read from `AppRuntime.I` (`System`, `Media`, `Toggles`, `ScreenTime`, `Todos`,
 `Settings`, `Now`) and `WeatherStore.I`, `AiLimitsStore.I`, `AppsService.I`, `SettingsStore.Current`.
 If your widget needs data that does not exist yet, create a small store class **in your own folder**
-(singleton, seeded sample values like the reference renders, real data where cheap) and use it.
+(singleton, live data where available) and use it.
 Never edit another family's files.
 
 **Cards:** `CreateCard()` returns the panel that opens when the widget is clicked. Cards are real

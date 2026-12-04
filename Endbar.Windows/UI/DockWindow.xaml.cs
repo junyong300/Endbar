@@ -161,7 +161,7 @@ public partial class DockWindow : Window
         bool vertical = s.IsVertical;
         _bar.SyncEdge();
 
-        // Keep vertical dock thickness equal to the horizontal bar height.
+        // Give portrait docks extra thickness so their vertical widget layouts stay legible.
         double dockD = s.DockHeight;
         _bar.Width = double.NaN;
         _bar.Height = double.NaN;

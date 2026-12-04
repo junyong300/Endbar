@@ -110,7 +110,7 @@ public sealed class AppSettings
     public bool ShowSeconds { get; set; } = true;
     /// <summary>AI tiles show consumed quota ("used") or what is left ("remaining").</summary>
     public AiUsageMeasure AiUsage { get; set; } = AiUsageMeasure.Used;
-    /// <summary>URL (or local path) of latest.json; empty means "look next to the executable".</summary>
+    /// <summary>URL (or local path) override for latest.json; empty uses the embedded release URL or adjacent file.</summary>
     public string UpdateManifestUrl { get; set; } = "";
     /// <summary>Version whose notes have already been shown after an update.</summary>
     public string SeenVersion { get; set; } = "";    public bool Hour12 { get; set; } = true;
@@ -133,10 +133,13 @@ public sealed class AppSettings
     public double TileHeight => Size switch { DockSize.S => 36, DockSize.L => 52, _ => 44 };
 
     [JsonIgnore]
+    public double DockTileThickness => IsVertical ? TileHeight * 1.28 : TileHeight;
+
+    [JsonIgnore]
     public double DockPadding => Padding;
 
     [JsonIgnore]
-    public double DockHeight => TileHeight + DockPadding * 2;
+    public double DockHeight => DockTileThickness + DockPadding * 2;
 
     /// <summary>True when the dock runs up and down a side edge (Left/Right).</summary>
     [JsonIgnore]

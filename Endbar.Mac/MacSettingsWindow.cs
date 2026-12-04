@@ -240,7 +240,7 @@ public sealed class MacSettingsWindow : Window
             Width = 300,
             FontFamily = FontFamily.Parse("SF Mono, Menlo"),
             FontSize = 11,
-            Watermark = "latest.json URL (empty = file next to the app)"
+            Watermark = "latest.json URL override (empty = release default)"
         };
         source.LostFocus += (_, _) => { s.UpdateManifestUrl = (source.Text ?? "").Trim(); SettingsStore.Save(); };
         panel.Children.Add(Field("Source", source));

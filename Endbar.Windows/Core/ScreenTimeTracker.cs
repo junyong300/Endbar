@@ -19,8 +19,8 @@ public sealed class ScreenTimeTracker
     private string _lastApp = "";
     private DateTime _lastSample = DateTime.MinValue;
     private readonly Dictionary<string, int> _today = new();
-    private readonly Dictionary<string, Dictionary<string, int>> _days = new();
     private readonly int[] _hours = new int[24];
+    private DateTime _day = DateTime.Today;
 
     public int TodaySeconds => _today.Values.Sum();
     public IReadOnlyDictionary<string, int> TodayApps => _today;
@@ -35,6 +35,12 @@ public sealed class ScreenTimeTracker
         var now = DateTime.Now;
         if ((now - _lastSample).TotalSeconds < 1) return;
         _lastSample = now;
+        if (now.Date != _day)
+        {
+            _day = now.Date;
+            _today.Clear();
+            Array.Clear(_hours);
+        }
         try
         {
             var hwnd = GetForegroundWindow();
@@ -43,7 +49,7 @@ public sealed class ScreenTimeTracker
             if (pid == 0) return;
             var proc = Process.GetProcessById((int)pid);
             var name = proc.ProcessName;
-            if (name is "endbar" or "endbar" or "Idle" or "") return;
+            if (name is "endbar" or "Idle" or "") return;
             if (name == _lastApp)
             {
                 _today[name] = _today.GetValueOrDefault(name) + 1;

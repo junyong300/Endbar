@@ -15,7 +15,6 @@ public static class MacWidgetRegistry
         ["ai-limits"] = () => new AiLimitsWidget(),
         ["calendar"] = () => new CalendarWidget(),
         ["todos"] = () => new TodosWidget(),
-        ["weather"] = () => new WeatherWidget(),
         ["now-playing"] = () => new NowPlayingWidget(),
         ["cpu"] = () => new CpuWidget(),
         ["ram"] = () => new RamWidget(),
@@ -25,7 +24,6 @@ public static class MacWidgetRegistry
         ["stopwatch"] = () => new StopwatchWidget(),
         ["pomodoro"] = () => new PomodoroWidget(),
         ["notes"] = () => new NotesWidget(),
-        ["currency"] = () => new CurrencyWidget(),
         ["analog-clock"] = () => new AnalogClockWidget(),
         ["world-clock"] = () => new WorldClockWidget(),
         ["screen-time"] = () => new ScreenTimeWidget(),
@@ -56,7 +54,7 @@ public static class MacWidgetRegistry
     public static IReadOnlyList<string> Defaults { get; } = new[]
     {
         "claude-usage", "gemini-usage", "now-playing", "calendar",
-        "cpu", "ram", "battery-ring", "weather", "clock"
+        "cpu", "ram", "battery-ring", "clock"
     };
 
     public static IEnumerable<(string Id, string Name, string Category)> Catalog =>

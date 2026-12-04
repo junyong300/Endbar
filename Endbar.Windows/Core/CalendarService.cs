@@ -45,7 +45,6 @@ public sealed partial class CalendarService
             catch (Exception ex) { App.Log("calendar feed failed: " + ex.Message); }
         }
         App.Log($"calendar: {list.Count} events from {SettingsStore.Current.Calendars.Count} feed(s)");
-        list.AddRange(DerivedEvents.Build());
         Events.Clear();
         Events.AddRange(list.OrderBy(e => e.Start));
         Changed?.Invoke();

@@ -6,8 +6,6 @@ public static partial class WidgetCatalog
     static partial void RegisterSystem(WidgetRegistry r)
     {
         // system monitors
-        r.Register(() => new SysTopCpuWidget());
-        r.Register(() => new SysTopRamWidget());
         r.Register(() => new SysCpuWidget());
         r.Register(() => new SysRamWidget());
         r.Register(() => new SysVramWidget());
@@ -23,13 +21,10 @@ public static partial class WidgetCatalog
         r.Register(() => new SysBatteryGaugeWidget());
 
         // tray / toggles
-        r.Register(() => new SysQuickTogglesWidget());
         r.Register(() => new SysTrayWidget());
         r.Register(() => new SysLanguageWidget());
         r.Register(() => new SysThemeToggleWidget());
         r.Register(() => new SysBrightnessWidget());
-        r.Register(() => new SysDndWidget());
-        r.Register(() => new SysNotificationsWidget());
         r.Register(() => new SysShowDesktopWidget());
         r.Register(() => new SysKeyboardWidget());
 

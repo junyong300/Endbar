@@ -27,7 +27,7 @@ internal sealed class NowPlayingPortrait : StackPanel
         _art.HorizontalAlignment = HorizontalAlignment.Center;
         Children.Add(_art);
 
-        _title = Med.Txt(MedStore.SampleTitle, 6.6, Med.Br("Lb.Text"), FontWeights.SemiBold, 8.4);
+        _title = Med.Txt("Nothing playing", 6.6, Med.Br("Lb.Text"), FontWeights.SemiBold, 8.4);
         _title.TextAlignment = TextAlignment.Center;
         _title.TextWrapping = TextWrapping.Wrap;
         _title.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -35,7 +35,7 @@ internal sealed class NowPlayingPortrait : StackPanel
         _title.Margin = new Thickness(0, 4, 0, 0);
         Children.Add(_title);
 
-        _artist = Med.Txt(MedStore.SampleArtist, 5.5, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 5.5, Med.Br("Lb.Text2"), FontWeights.Medium);
         _artist.TextAlignment = TextAlignment.Center;
         _artist.TextTrimming = TextTrimming.CharacterEllipsis;
         _artist.Margin = new Thickness(0, 1, 0, 0);
@@ -105,10 +105,10 @@ public sealed class NowPlayingLarge : WidgetBase
         var text = new Grid { Margin = new Thickness(7, 3.6, 4, 3.6) };
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _title = Med.Txt(MedStore.SampleTitle, 7.9, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Nothing playing", 7.9, Med.Br("Lb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Bottom;
         _title.Margin = new Thickness(0, 0, 0, 0.1);
-        _artist = Med.Txt(MedStore.SampleArtist, 7.75, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 7.75, Med.Br("Lb.Text2"), FontWeights.Medium);
         _artist.VerticalAlignment = VerticalAlignment.Top;
         _artist.Margin = new Thickness(0, 1.2, 0, 0);
         text.Children.Add(_title);
@@ -222,10 +222,10 @@ public sealed class NowPlayingCompact : WidgetBase
         var text = new Grid { Margin = new Thickness(8, 4.4, 3, 2.4) };
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _title = Med.Txt(MedStore.SampleTitle, 7.7, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Nothing playing", 7.7, Med.Br("Lb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Bottom;
         _title.Margin = new Thickness(0, 0, 0, 1.2);
-        _artist = Med.Txt(MedStore.SampleArtist, 6.5, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 6.5, Med.Br("Lb.Text2"), FontWeights.Medium);
         _artist.VerticalAlignment = VerticalAlignment.Top;
         _artist.Margin = new Thickness(0, 2.7, 0, 0);
         text.Children.Add(_title);
@@ -370,10 +370,10 @@ public sealed class NowPlayingBar : WidgetBase
         root.Children.Add(_art);
 
         var mid = new Grid { Margin = new Thickness(8, 0, 8, 0) };
-        _title = Med.Txt(MedStore.SampleTitle, 7.5, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Nothing playing", 7.5, Med.Br("Lb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Top;
         _title.Margin = new Thickness(0, 10.4, 0, 0);
-        _artist = Med.Txt(MedStore.SampleArtist, 6.6, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 6.6, Med.Br("Lb.Text2"), FontWeights.Medium);
         _artist.VerticalAlignment = VerticalAlignment.Top;
         _artist.Margin = new Thickness(0, 20.4, 0, 0);
         _bar = new VolSlider
@@ -488,13 +488,13 @@ public sealed class NowPlayingCard : StackPanel
         info.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         info.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         info.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _title = Med.Txt(MedStore.SampleTitle, 15.5, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Nothing playing", 15.5, Med.Br("Lb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Bottom;
-        _artist = Med.Txt(MedStore.SampleArtist, 12, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 12, Med.Br("Lb.Text2"), FontWeights.Medium);
         _artist.VerticalAlignment = VerticalAlignment.Center;
-        _album = Med.Txt(MedStore.SampleAlbum, 10.5, Med.Br("Lb.Text3"), FontWeights.Medium);
+        _album = Med.Txt("", 10.5, Med.Br("Lb.Text3"), FontWeights.Medium);
         _album.VerticalAlignment = VerticalAlignment.Center;
-        _app = Med.Txt(MedStore.SampleApp, 9.5, Med.Br("Lb.Text3"), FontWeights.Medium);
+        _app = Med.Txt("", 9.5, Med.Br("Lb.Text3"), FontWeights.Medium);
         _app.VerticalAlignment = VerticalAlignment.Top;
         info.Children.Add(_title);
         Grid.SetRow(_artist, 1);
@@ -598,7 +598,7 @@ public sealed class NowPlayingCard : StackPanel
             m.Poll(AppRuntime.I);
             _title.Text = m.Title;
             _artist.Text = m.Artist;
-            _album.Text = m.HasReal ? "" : MedStore.SampleAlbum;
+            _album.Text = "";
             _app.Text = string.IsNullOrWhiteSpace(m.App) ? "Media session" : m.App;
             Med.ApplyArt(_art, m.Artwork);
             _glyph.Children.Clear();

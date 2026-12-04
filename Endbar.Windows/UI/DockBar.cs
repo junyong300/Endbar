@@ -58,7 +58,7 @@ public sealed class DockBar : Grid
     public DockBar(AppSettings settings)
     {
         _settings = settings;
-        _tileH = settings.TileHeight;
+        _tileH = settings.DockTileThickness;
         var radius = new CornerRadius(settings.DockHeight * 0.4);
 
         _glass = new Border

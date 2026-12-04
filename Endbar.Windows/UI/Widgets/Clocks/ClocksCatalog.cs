@@ -15,6 +15,5 @@ public static partial class WidgetCatalog
         r.Register(() => new AnalogMinimalTile());
         r.Register(() => new AnalogClassicTile());
         r.Register(() => new SegmentClockTile());
-        r.Register(() => new ClockWeatherTile());
     }
 }

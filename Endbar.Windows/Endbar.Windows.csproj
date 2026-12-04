@@ -14,8 +14,8 @@
     <ApplicationIcon>resources\app.ico</ApplicationIcon>
     <Product>Endbar</Product>
     <AssemblyTitle>Endbar</AssemblyTitle>
-    <Version>1.4.0</Version>
-    <InformationalVersion>1.4.0</InformationalVersion>
+    <Version>1.4.1</Version>
+    <InformationalVersion>1.4.1</InformationalVersion>
     <Company>Endbar</Company>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
@@ -29,6 +29,9 @@
   <ItemGroup>
     <Resource Include="resources\logo-128.png" />
     <Content Include="resources\logo-32.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EndbarUpdateManifestUrl)' != ''">
+    <AssemblyMetadata Include="EndbarUpdateManifestUrl" Value="$(EndbarUpdateManifestUrl)" />
   </ItemGroup>
 </Project>
 

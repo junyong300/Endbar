@@ -46,21 +46,6 @@ public sealed class NotesStore
         }
         catch { Notes = new(); }
 
-        if (Notes.Count == 0)
-        {
-            Notes.Add(new Note
-            {
-                Title = "Meeting notes",
-                Body = "Discuss launch timeline and assign the 0.1.11 release to the team.",
-                UpdatedAt = DateTime.Now.AddHours(-2)
-            });
-            Notes.Add(new Note
-            {
-                Title = "Widget ideas",
-                Body = "World clocks for NYC / LON / TYO, a currency tile for the checkout page.",
-                UpdatedAt = DateTime.Now.AddDays(-1)
-            });
-        }
     }
 
     public void Save()

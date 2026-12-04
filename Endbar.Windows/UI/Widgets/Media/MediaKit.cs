@@ -332,7 +332,7 @@ internal sealed class VolSlider : FrameworkElement
     }
 }
 
-/// <summary>Media state for the family: the live session with a reference track fallback.</summary>
+/// <summary>Media state for the family.</summary>
 internal sealed class MedStore
 {
     private static MedStore? _i;
@@ -344,21 +344,15 @@ internal sealed class MedStore
         try { return rt.Media.Current.HasTrack; } catch { return false; }
     }
 
-    public const string SampleTitle = "Golden Hour Drive";
-    public const string SampleArtist = "Nova Lane";
-    public const string SampleAlbum = "Night Drive";
-    public const string SampleApp = "Spotify";
-
-    public string Title { get; private set; } = SampleTitle;
-    public string Artist { get; private set; } = SampleArtist;
-    public bool Playing { get; private set; } = true;
-    public double Progress { get; private set; } = 0.34;
+    public string Title { get; private set; } = "Nothing playing";
+    public string Artist { get; private set; } = "";
+    public bool Playing { get; private set; }
+    public double Progress { get; private set; }
     public bool HasReal { get; private set; }
     public ImageSource? Artwork { get; private set; }
-    public string App { get; private set; } = SampleApp;
+    public string App { get; private set; } = "";
 
     private DateTime _lastRealChange = DateTime.MinValue;
-    private bool _seeded;
 
     /// <summary>Updates from the shared media service. Cheap: no I/O.</summary>
     public void Poll(AppRuntime rt)
@@ -369,9 +363,8 @@ internal sealed class MedStore
             if (t.HasTrack)
             {
                 HasReal = true;
-                _seeded = true;
                 _lastRealChange = DateTime.UtcNow;
-                Title = string.IsNullOrWhiteSpace(t.Title) ? SampleTitle : t.Title;
+                Title = string.IsNullOrWhiteSpace(t.Title) ? "Unknown track" : t.Title;
                 Artist = string.IsNullOrWhiteSpace(t.Artist) ? "" : t.Artist;
                 Playing = t.Playing;
                 App = string.IsNullOrWhiteSpace(t.App) ? "" : t.App;
@@ -383,21 +376,11 @@ internal sealed class MedStore
             {
                 HasReal = false;
                 Artwork = null;
-                Title = SampleTitle;
-                Artist = SampleArtist;
-                App = SampleApp;
-                Playing = true;
-                if (!_seeded)
-                {
-                    _seeded = true;
-                    Progress = 0.34;
-                }
-                else
-                {
-                    // drift so the placeholder tiles feel alive
-                    Progress += 1.0 / 198;
-                    if (Progress >= 1) Progress = 0.02;
-                }
+                Title = "Nothing playing";
+                Artist = "";
+                App = "";
+                Playing = false;
+                Progress = 0;
             }
         }
         catch { }
@@ -408,7 +391,7 @@ internal sealed class MedStore
         try
         {
             if (rt.Media.Current.HasTrack) Med.Fire(rt.Media.PlayPauseAsync);
-            else Playing = !Playing;
+            else Playing = false;
         }
         catch { }
     }

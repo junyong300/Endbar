@@ -3,6 +3,14 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.4.1 — 2026-12-04
+
+- Removed seeded to-do rows and reference-track/media values; idle views now show empty states.
+- Removed fabricated file-browser and account metrics from the Windows widget catalog.
+- Hid unfinished weather and system widgets that otherwise showed synthetic readings.
+- Removed the obsolete brand-history entry and legacy data-folder migration.
+- Added public build documentation, an MIT license, and Windows/macOS CI builds.
+
 ## 1.4.0 — 2026-11-26
 
 - AI tiles now show one bar per window: 5-hour and weekly for Claude, ChatGPT and Gemini, plus
@@ -47,7 +55,7 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
 
 ## 1.0.0 — 2026-11-26
 
-- Renamed the project from LumaBar to Endbar: folders, projects, namespaces and documentation.
+- Renamed the project to Endbar: folders, projects, namespaces and documentation.
 - AI tiles can now show quota as **used** or **left** (Claude, ChatGPT, OpenCode, Gemini), with the
   wording, percentage and bar always in agreement.
 - macOS build: Apple Silicon dock with 29 widgets, six styles, four edges, hover magnification,

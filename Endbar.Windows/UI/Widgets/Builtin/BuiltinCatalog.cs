@@ -398,8 +398,9 @@ public sealed class AiLimitsWidget : WidgetBase
 
     public override void OnTick(AppRuntime rt)
     {
-        var ai = AiLimitsStore.I;
-        _claude.Set(ai.ClaudePercent, ai.ClaudeReset);
+        var claude = rt.ClaudeUsage.Snapshot;
+        _claude.Set(claude.Ok ? claude.SessionPercent : null,
+            claude.Ok ? AiLive.Reset(claude.SessionReset, "") : "Sign in");
         var chat = rt.ChatGptUsage.Snapshot;
         _chatgpt.Set(chat.Ok ? chat.PrimaryPercent : null,
             chat.Ok ? AiLive.Reset(chat.PrimaryReset, "") : "Sign in");
@@ -485,18 +486,6 @@ public sealed class AiLimitsWidget : WidgetBase
     }
 }
 
-/// <summary>Placeholder store for AI usage until real sign-in readers land.</summary>
-public sealed class AiLimitsStore
-{
-    private static AiLimitsStore? _i;
-    public static AiLimitsStore I => _i ??= new AiLimitsStore();
-
-    public double ClaudePercent { get; private set; } = 41;
-    public double ChatGptPercent { get; private set; } = 34;
-    public string ClaudeReset { get; private set; } = "2h 14m";
-    public string ChatGptReset { get; private set; } = "2h 30m";
-}
-
 /// <summary>Weather data shared by the weather widgets and cards.</summary>
 public sealed class WeatherStore
 {
@@ -531,7 +520,6 @@ public static partial class WidgetCatalog
         r.Register(() => new CpuWidget());
         r.Register(() => new RamWidget());
         r.Register(() => new BatteryRingWidget());
-        r.Register(() => new WeatherWidget());
         r.Register(() => new NowPlayingWidget());
         r.Register(() => new ScreenTimeWidget());
         r.Register(() => new AiLimitsWidget());

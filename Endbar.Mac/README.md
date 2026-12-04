@@ -6,7 +6,7 @@ dock styles and `settings.json` behave the same way on both platforms.
 
 ## Run it
 
-1. Copy `Endbar-macOS.zip` to the Mac and unzip it (Finder: double-click).
+1. Download `Endbar-<version>-macos-universal.zip` and unzip it (Finder: double-click).
 2. In Terminal, inside the unzipped folder:
 
    ```sh
@@ -22,8 +22,9 @@ dock styles and `settings.json` behave the same way on both platforms.
 Use `bash <script>`, **not** `./<script>`: Finder's unzip drops the executable bit, so a direct run
 reports "permission denied" and `chmod` is not needed with `bash`.
 
-The archive holds both bundles — `Endbar.app` (Apple Silicon) and `Endbar-x64.app` (Intel) — and the
-script picks the one matching your Mac, clears the quarantine flag and **ad-hoc signs** it. An
+The single macOS archive holds both bundles — `Endbar.app` (Apple Silicon) and `Endbar-x64.app`
+(Intel) — and the script picks the one matching your Mac, clears the quarantine flag and
+**ad-hoc signs** it. An
 unsigned arm64 binary is refused by the kernel even after quarantine is removed, which is the
 "Endbar can't be opened" / "Launchd job spawn failed" error. No Apple developer account or `sudo`
 is needed.
@@ -63,14 +64,14 @@ is signed ad hoc on your machine by these scripts.
 | AI Limits (Claude + OpenCode) widget | working |
 | Calendar widget and popover, reading the same iCal feeds | working |
 | To-dos widget and popover, backed by `todos.json` | working |
-| Weather widget and popover (Open-Meteo) | working |
+| Weather | unavailable; live conditions are not wired into the widget yet |
 | Now Playing widget and popover (Music / Spotify) | working, needs one Automation permission |
 | Battery widget (pmset) | working |
 | CPU widget (host_statistics) and Memory widget (vm_stat) | working |
 | Network up/down widget (netstat counters) | working |
 | Timer, Stopwatch (with laps) and Pomodoro widgets with popover controls | working |
 | Notes widget with editing popover, backed by `notes.json` | working |
-| Currency widget with converter popover (bundled rate table) | working |
+| Currency conversion | unavailable; no live exchange-rate source is configured |
 | Analog clock, World clock widgets | working |
 | Screen Time widget (IOKit idle detection) | working |
 | Volume widget with slider popover (AppleScript) | working |
@@ -107,11 +108,12 @@ Add `--zoom <widget-id>` for a 4× close-up of one tile, and `catalog.png` shows
 at its natural dock size in a single image.
 
 ```powershell
-powershell -File endbar\Endbar.Mac\tools\pack-mac.ps1
+pwsh -File Endbar.Mac/tools/pack-mac.ps1
 ```
 
-Output: `endbar\dist\Endbar.app` and `endbar\dist\Endbar-macOS-arm64.zip`.
-Pass `-NoBuild` to repackage an existing `_build\mac-arm64` publish.
+Output: `dist/release/Endbar-<version>-macos-universal.zip`.
+The archive contains the Apple Silicon and Intel bundles. Pass `-NoBuild` to repackage existing
+`_build/mac-arm64` and `_build/mac-x64` publishes.
 
 The project cross-compiles for `osx-arm64`; no Mac is needed to produce the bundle,
 but the GUI can only be verified on macOS.

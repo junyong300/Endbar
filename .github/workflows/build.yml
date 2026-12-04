@@ -1,0 +1,63 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet restore Endbar.Windows/Endbar.Windows.csproj
+      - run: dotnet build Endbar.Windows/Endbar.Windows.csproj -c Release --no-restore
+      - name: Package the two release archives
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: ./tools/package-release.ps1 -BaseUrl "https://github.com/${{ github.repository }}/releases/latest/download"
+      - name: Upload release archives
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Endbar-release
+          path: |
+            dist/release/*.zip
+            dist/release/latest.json
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet restore Endbar.Mac/Endbar.Mac.csproj
+      - run: dotnet build Endbar.Mac/Endbar.Mac.csproj -c Release --no-restore
+
+  attach-release-assets:
+    if: github.event_name == 'release'
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Endbar-release
+          path: release-assets
+      - name: Attach the two platform downloads to the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*

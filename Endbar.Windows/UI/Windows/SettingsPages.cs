@@ -78,10 +78,9 @@ public sealed partial class SettingsWindow
         var s = SettingsStore.Current;
         switch (key)
         {
+            case "general": return GeneralPage();
+            case "appearance": return AppearancePage();
             case "about": return AboutPage();
-            case "launch":
-                return LaunchPage();
-            case "language": return LanguagePage();
             case "updates": return UpdatesPage();
             case "style": return StylePage();
             case "accent": return AccentPage();
@@ -140,16 +139,46 @@ public sealed partial class SettingsWindow
         }
     }
 
+    private UIElement GeneralPage() => Lb.V(14, LaunchPage(), LanguagePage());
+
+    private UIElement AppearancePage() => Lb.V(14,
+        StylePage(),
+        AccentPage(),
+        AppearanceOptions());
+
+    private UIElement AppearanceOptions()
+    {
+        var s = SettingsStore.Current;
+        LbToggle MakeToggle(bool value, Action<bool> apply, bool rebuild = false)
+        {
+            var toggle = new LbToggle();
+            toggle.Set(value, false);
+            toggle.Changed += v => { apply(v); Commit(rebuild); };
+            return toggle;
+        }
+
+        var icons = MakeToggle(s.ShowAppIcons, v => s.ShowAppIcons = v, rebuild: true);
+        var names = MakeToggle(s.ShowAppNames, v => s.ShowAppNames = v, rebuild: true);
+        var previews = MakeToggle(s.ShowWindowPreviews, v => s.ShowWindowPreviews = v);
+        return Lb.Section("Dock contents", Lb.Group(
+            Lb.Row("Show app icons", icons, "Add pinned and running apps to the dock."),
+            Lb.Separator(),
+            Lb.Row("Show app names", names, "Show each app's name beneath its icon."),
+            Lb.Separator(),
+            Lb.Row("Show window previews", previews, "Preview open windows when you hover over an app.")));
+    }
+
     // ================================================================== generic pages
 
-    private UIElement TogglePage(string section, string label, string? note, bool value, Action<bool> set)
+    private UIElement TogglePage(string section, string label, string? note, bool value, Action<bool> set,
+        bool rebuild = false)
     {
         var toggle = new LbToggle();
         toggle.Set(value, false);
         toggle.Changed += v =>
         {
             set(v);
-            Commit();
+            Commit(rebuild);
         };
         return Lb.Section(section, Lb.Group(Lb.Row(label, toggle, note)));
     }
@@ -208,7 +237,7 @@ public sealed partial class SettingsWindow
 
         return Lb.V(14,
             Lb.Section("Dock size", Lb.Group(Lb.Row("Size", seg,
-                "Size of the dock bar and its widget tiles."))),
+                "Size of the dock and its widgets. Vertical docks gain extra width for readability."))),
             Lb.Caption("The dock resizes immediately — no restart needed."));
     }
 
@@ -1093,7 +1122,7 @@ public sealed partial class SettingsWindow
         content.Margin = new Thickness(12, 10, 12, 12);
         content.Children.Add(current);
         content.Children.Add(Lb.Separator());
-        content.Children.Add(Lb.Text("Update source (latest.json URL, or leave empty to use the file next to endbar.exe)", 11, Lb.Txt3));
+        content.Children.Add(Lb.Text("Update source override (leave empty for the release default)", 11, Lb.Txt3));
         content.Children.Add(source);
         content.Children.Add(status);
         content.Children.Add(buttons);

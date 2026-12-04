@@ -22,8 +22,8 @@ The Windows app is the reference; this file is the contract for the port.
 
 ## Widgets
 
-29 widgets are available. Windows registers 116 widget classes, but many are visual
-variants of one family (five now-playing styles, six battery styles, four weather tiles).
+The catalog includes widgets from the ported families. Windows has additional visual variants of
+some families.
 
 ### Ported
 
@@ -34,15 +34,15 @@ variants of one family (five now-playing styles, six battery styles, four weathe
 | Productivity | Calendar, Agenda, To-dos, Notes, Timer, Stopwatch, Pomodoro | iCal feeds, `todos.json`, `notes.json` |
 | System | CPU, Memory, Battery, Network, Screen Time, Volume, Wi-Fi, Appearance | host_statistics, vm_stat, pmset, netstat, IOKit idle, AppleScript, networksetup |
 | Media | Now Playing | Music/Spotify via AppleScript |
-| Weather | Weather | Open-Meteo |
+| Weather | Not available | The live conditions reader is not connected to the macOS widget. |
 | Files | Recent Files | Downloads/Desktop/Documents scan |
-| Money | Currency | bundled rate table |
+| Money | Not available | No live exchange-rate source is configured. |
 
 ### Not ported, with reasons
 
 | Windows widgets | Why not |
 | --- | --- |
-| Stocks, crypto, revenue (Stripe/Paddle/Dodo/Gumroad/Lemon Squeezy), web analytics (Plausible, Datafast, Dub, Resend, Supabase, Search Console), social (GitHub, Gmail, Instagram, TikTok, YouTube, X, WhatsApp, Linear) | They render generated sample data, not live accounts. The macOS build does not show invented telemetry. Rewiring them to real APIs is a separate feature, not a port. |
+| Stocks, crypto, revenue, web analytics, social accounts, currency conversion | Live data integrations are not implemented. These widgets are omitted from the macOS build. |
 | Tray, quick toggles, show desktop, keyboard layout, notifications, DND, storage, VRAM, top CPU/RAM, recycle bin, screenshot, wallpaper, search, commands | Windows shell integration with no macOS equivalent; several would need private APIs or extra helper binaries. |
 | Brightness, temperature, microphone, audio-output picker | macOS exposes these through private IOKit/CoreAudio interfaces; driving them safely needs a dedicated native helper rather than `osascript`. |
 | Windows-only widget variants (five now-playing, six battery, four weather, multiple dock clocks) | Visual variants collapse into one configurable widget per family. |

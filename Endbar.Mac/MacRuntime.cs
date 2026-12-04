@@ -34,14 +34,7 @@ public sealed class MacRuntime
 
     private MacRuntime()
     {
-        // TodoService seeds demo rows when no file exists; on a fresh Mac we start with an empty list.
-        var todoFile = Path.Combine(AppPaths.DataDir, "todos.json");
         Todos = new TodoService();
-        if (!File.Exists(todoFile)) Todos.Items.Clear();
-
-        // Same for notes: the shared store seeds demo content when the file is missing.
-        if (!File.Exists(Path.Combine(AppPaths.DataDir, "notes.json")))
-            Endbar.UI.Widgets.NotesStore.I.Notes.Clear();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) =>

@@ -151,10 +151,10 @@ public sealed class AiRowLine : Grid
 /// <summary>One usage window shown as a column: value on top, meter, short window label below.</summary>
 public sealed record AiColumnData(string Label, double Percent, string Value, string? Brand = null);
 
-/// <summary>Side-by-side meter columns; the meters stretch with the height the tile is given.</summary>
+/// <summary>Side-by-side vertical meters for the narrow portrait dock.</summary>
 public sealed class AiColumns : Grid
 {
-    private readonly List<(TextBlock Value, AiMeter Meter, TextBlock Label)> _cols = new();
+    private readonly List<(TextBlock Value, TextBlock Mode, AiMeter Meter, TextBlock Label)> _cols = new();
     private string _shape = "";
 
     public void Set(IReadOnlyList<AiColumnData> data)
@@ -163,10 +163,10 @@ public sealed class AiColumns : Grid
         if (shape != _shape) Build(data);
         for (int i = 0; i < _cols.Count && i < data.Count; i++)
         {
-            var (value, meter, label) = _cols[i];
-            SetValue(value, data[i].Value, data.Count >= 3);
+            var (value, mode, meter, label) = _cols[i];
+            SetValue(value, mode, data[i].Value, data.Count >= 3);
             meter.Value = data[i].Percent;
-            label.Text = Short(data[i].Label);
+            label.Text = data[i].Brand is { } brand ? BrandShort(brand) : Short(data[i].Label);
         }
     }
 
@@ -175,6 +175,7 @@ public sealed class AiColumns : Grid
         _shape = string.Join("|", data.Select(d => d.Brand ?? "-"));
         Children.Clear();
         ColumnDefinitions.Clear();
+        RowDefinitions.Clear();
         _cols.Clear();
         for (int i = 0; i < data.Count; i++)
         {
@@ -182,16 +183,9 @@ public sealed class AiColumns : Grid
             var col = new Grid();
             col.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             col.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            col.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             col.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             col.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-            if (data[i].Brand is { } brand)
-            {
-                var badge = AiBrands.Badge(brand, 10.5, 3);
-                badge.HorizontalAlignment = HorizontalAlignment.Center;
-                badge.Margin = new Thickness(0, 0, 0, 2.5);
-                col.Children.Add(badge);
-            }
 
             var value = new TextBlock
             {
@@ -199,41 +193,69 @@ public sealed class AiColumns : Grid
                 FontWeight = FontWeights.SemiBold,
                 Foreground = Theme.Brush("Lb.Text"),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                TextAlignment = TextAlignment.Center
+                TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.NoWrap,
+                TextTrimming = TextTrimming.CharacterEllipsis
             };
             Grid.SetRow(value, 1);
             col.Children.Add(value);
 
-            var meter = AiMeter.Column();
+            var mode = Ui.Text("", 4.8, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+            mode.FontFamily = Ui.TxtFont;
+            mode.HorizontalAlignment = HorizontalAlignment.Center;
+            mode.TextAlignment = TextAlignment.Center;
+            mode.TextWrapping = TextWrapping.NoWrap;
+            Grid.SetRow(mode, 2);
+            col.Children.Add(mode);
+
+            var meter = AiMeter.Column(3.6);
             meter.Margin = new Thickness(0, 2, 0, 2);
-            Grid.SetRow(meter, 2);
+            Grid.SetRow(meter, 3);
             col.Children.Add(meter);
 
-            var label = Ui.Text("", 5.4, Theme.Brush("Lb.Text2"), FontWeights.SemiBold);
+            var label = Ui.Text("", 6.2, Theme.Brush("Lb.Text2"), FontWeights.SemiBold);
             label.FontFamily = Ui.TxtFont;
             label.HorizontalAlignment = HorizontalAlignment.Center;
             label.TextAlignment = TextAlignment.Center;
-            Grid.SetRow(label, 3);
+            label.TextWrapping = TextWrapping.NoWrap;
+            label.TextTrimming = TextTrimming.CharacterEllipsis;
+            Grid.SetRow(label, 4);
             col.Children.Add(label);
 
             Grid.SetColumn(col, i);
             Children.Add(col);
-            _cols.Add((value, meter, label));
+            _cols.Add((value, mode, meter, label));
         }
     }
 
-    /// <summary>
-    /// "41%" → big 41 + small %. Three columns share one tile's width, so there the % goes
-    /// (the meters already say it is a share).
-    /// </summary>
-    private static void SetValue(TextBlock tb, string text, bool narrow)
+    private static void SetValue(TextBlock value, TextBlock mode, string text, bool narrow)
     {
-        bool percent = text.EndsWith('%');
-        string main = percent ? text[..^1] : text;
-        tb.Inlines.Clear();
-        tb.Inlines.Add(new Run(main) { FontSize = narrow ? 7.2 : 7.6 });
-        if (percent && !narrow) tb.Inlines.Add(new Run("%") { FontSize = 4.8, Foreground = Theme.Brush("Lb.Text2") });
+        var compact = text.Trim();
+        var modeText = "";
+        if (compact.EndsWith(" left", StringComparison.OrdinalIgnoreCase))
+        {
+            compact = compact[..^5].TrimEnd();
+            modeText = "left";
+        }
+        else if (compact.EndsWith(" used", StringComparison.OrdinalIgnoreCase))
+        {
+            compact = compact[..^5].TrimEnd();
+            modeText = "used";
+        }
+        var percent = compact.EndsWith('%');
+        var number = percent ? compact[..^1] : compact;
+        value.Inlines.Clear();
+        value.Inlines.Add(new Run(number) { FontSize = narrow ? 6.6 : 7.3 });
+        if (percent) value.Inlines.Add(new Run("%") { FontSize = 4.4, Foreground = Theme.Brush("Lb.Text2") });
+        mode.Text = modeText;
     }
+
+    private static string BrandShort(string brand) => brand.ToLowerInvariant() switch
+    {
+        "claude" => "CL",
+        "opencode" => "OC",
+        _ => Short(brand)
+    };
 
     /// <summary>Window name short enough for a column: Session → 5H, Weekly → WK, Monthly → MO.</summary>
     public static string Short(string label)

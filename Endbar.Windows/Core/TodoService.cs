@@ -31,11 +31,6 @@ public sealed class TodoService
                 Items = JsonSerializer.Deserialize<List<TodoItem>>(File.ReadAllText(_path)) ?? new();
         }
         catch { Items = new(); }
-        if (Items.Count == 0)
-        {
-            Items.Add(new TodoItem { Text = "Ship the 0.1.11 update" });
-            Items.Add(new TodoItem { Text = "Reply to feedback" });
-        }
     }
 
     public void Save()

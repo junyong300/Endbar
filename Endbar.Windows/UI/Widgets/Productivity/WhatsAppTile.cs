@@ -107,7 +107,7 @@ public sealed class WhatsAppTile : WidgetBase
     public override FrameworkElement? CreateCard() => new WhatsAppCard();
 }
 
-/// <summary>Placeholder message list for WhatsApp (read from Windows notifications in the product).</summary>
+/// <summary>WhatsApp notification widget.</summary>
 public sealed class WhatsAppStore
 {
     private static WhatsAppStore? _i;
@@ -158,7 +158,7 @@ public sealed class WhatsAppCard : Border
         _list = new StackPanel();
         root.Children.Add(_list);
 
-        var foot = ProdKit.T("Read from Windows notifications · placeholder data", 9.5, Theme.Brush("Lb.Text3"));
+        var foot = ProdKit.T("Notification access is not available yet", 9.5, Theme.Brush("Lb.Text3"));
         foot.Margin = new Thickness(0, 10, 0, 0);
         root.Children.Add(foot);
 
