@@ -192,7 +192,7 @@ public sealed class MacSettingsWindow : Window
             MacApp.ApplyShell();
         })));
 
-        panel.Children.Add(MacUi.Text("The island is the Dynamic-Island panel at the top of the screen; the dock bar is the classic edge dock.",
+        panel.Children.Add(MacUi.Text("The island is the panel at the top of the screen; the dock bar is the classic edge dock.",
             10.5, MacTheme.Brush("Eb.Text3")));
 
         panel.Children.Add(SliderRow("Distance from the top", 0, 24, s.IslandGap, value =>

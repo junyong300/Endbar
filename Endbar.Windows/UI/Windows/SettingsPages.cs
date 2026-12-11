@@ -186,7 +186,7 @@ public sealed partial class SettingsWindow
 
         return Eb.V(14,
             Eb.Section("Shell", Eb.Group(
-                Eb.Row("Show as", shell, "The island is the Dynamic-Island panel at the top of the screen; the dock bar is the classic edge dock."))),
+                Eb.Row("Show as", shell, "The island is the panel at the top of the screen; the dock bar is the classic edge dock."))),
             Eb.Section("Island", Eb.Group(Eb.Row("Distance from the top", Eb.H(10, gap, gapLabel)))),
             Eb.Section("HUDs", Eb.Group(Eb.Row("Volume, brightness and battery HUDs", huds, "Slide these out of the island instead of the Windows OSD."))),
             Eb.Section("AI usage alerts", Eb.Group(

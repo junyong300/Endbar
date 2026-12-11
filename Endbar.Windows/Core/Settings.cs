@@ -98,7 +98,7 @@ public sealed class AppSettings
     /// <summary>Reserve the dock's strip like the taskbar does, so maximized windows stop clear of it.</summary>
     public bool ReserveSpace { get; set; } = true;
 
-    /// <summary>Island (Dynamic-Island panel at the top of the screen) or the classic dock.</summary>
+    /// <summary>Island (the top-of-screen panel) or the classic dock.</summary>
     public ShellMode Shell { get; set; } = ShellMode.Island;
     /// <summary>Gap between the island and the top of the work area, in DIPs.</summary>
     public double IslandGap { get; set; } = 6;

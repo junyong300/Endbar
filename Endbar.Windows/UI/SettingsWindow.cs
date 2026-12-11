@@ -368,7 +368,7 @@ public sealed partial class SettingsWindow : EbWindow
         "float" => ("Float over windows", "Keep the dock above normal windows."),
         "taskbar" => ("Taskbar", "What to do with the Windows taskbar."),
         "widgets" => ("Widgets", "Widgets that live on the bar."),
-        "island" => ("Island", "The Dynamic-Island panel at the top of the screen."),
+        "island" => ("Island", "The panel at the top of the screen."),
         "calendars" => ("Calendars", "Subscribe to iCal feeds to show events."),
         "automations" => ("Automations", "Small things Endbar does for you."),
         "accounts" => ("Accounts", "Connect the services your widgets read from."),

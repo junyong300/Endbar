@@ -4,14 +4,14 @@ The Avalonia build is Endbar's cross-platform shell. It shares the portable `End
 readers, settings and the island's usage-drop detector with the Windows app, so quota values, dock
 styles and `settings.json` behave the same way on every platform.
 
-It runs either the **island** (the default: a Dynamic-Island pill at the top of the screen that
+It runs either the **island** (the default: an island pill at the top of the screen that
 expands into a tabbed panel) or the classic **dock bar**; the choice is in `settings.json` as
 `"Shell"`, in the menu-bar menu, and under Settings → Island.
 
 ## What the island brings here
 
 - Hover to expand, click to pin, per-page animated heights.
-- Home (with a weather tile), AI usage, Now playing, Focus, Clipboard, Notes, Calendar, Shelf,\n  Apps and System tabs.
+- Home (with a weather tile), AI usage, Now playing, Focus, Clipboard, Notes, Calendar, Shelf, Apps and System tabs.
 - AI usage drop cards (same shared detector as Windows): old → new value, delta, bar travelling
   down, reset countdown.
 - Volume/battery HUDs, in-island command palette (`⌘K`) with window snapping through System
