@@ -11,7 +11,7 @@ expands into a tabbed panel) or the classic **dock bar**; the choice is in `sett
 ## What the island brings here
 
 - Hover to expand, click to pin, per-page animated heights.
-- Home, AI usage, Now playing, Focus, Clipboard, Notes, Calendar, Shelf and System tabs.
+- Home (with a weather tile), AI usage, Now playing, Focus, Clipboard, Notes, Calendar, Shelf,\n  Apps and System tabs.
 - AI usage drop cards (same shared detector as Windows): old → new value, delta, bar travelling
   down, reset countdown.
 - Volume/battery HUDs, in-island command palette (`⌘K`) with window snapping through System

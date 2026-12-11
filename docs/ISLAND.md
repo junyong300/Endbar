@@ -10,7 +10,7 @@ It replaces the "show every widget at once" dock with one compact surface that g
 | --- | --- | --- | --- |
 | Animated pill → panel | yes | yes | yes |
 | AI usage drop cards | yes | yes | yes |
-| Tabs | 11 (incl. Apps + dock widget cards) | 9 | 9 |
+| Tabs | 11 (incl. Apps + dock widget cards) | 10 | 10 |
 | Clipboard history | yes | yes | yes |
 | File shelf (drop / open / reveal) | drag out supported | drop + reveal | drop + reveal |
 | Command palette | `Ctrl+Alt+K` global | `⌘K` / palette glyph, in-island | same as macOS |
@@ -133,7 +133,7 @@ layout is checked without taking over the desktop.
   macOS/Linux); it does not follow windows between monitors while running.
 - `Ctrl+Alt+K` and `Ctrl+Alt+Space` are global hotkeys on Windows only; macOS/Linux use `⌘K`
   (or the palette glyph) while the island has focus.
-- macOS window snapping needs Accessibility permission for System Events; Linux snapping needs
+- On macOS/Linux the palette opens from the search glyph in the header or Cmd/Ctrl+K while the island has focus (no global hotkey).\n- macOS window snapping needs Accessibility permission for System Events; Linux snapping needs
   `wmctrl`. Both degrade silently when unavailable.
 - Brightness HUDs are Windows-only: macOS and Linux have no portable brightness API wired up yet.
 - The Avalonia shell ships the same drop-detection code as Windows (`Shared/UsageWatch.cs`) but

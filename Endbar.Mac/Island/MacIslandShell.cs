@@ -211,6 +211,7 @@ public sealed class MacIslandShell : UserControl, IMacIslandActions
         Register(new MacNotesPage());
         Register(new MacCalendarPage());
         Register(new MacShelfPage());
+        Register(new MacAppsPage());
         Register(new MacSystemPage());
         BuildTabs();
 

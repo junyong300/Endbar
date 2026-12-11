@@ -55,11 +55,13 @@ public sealed class MacHomePage : IMacIslandPage
     private readonly TextBlock _aiText;
     private readonly TextBlock _tasksCount;
     private readonly MacMeter _aiMeter;
+    private readonly TextBlock _weatherTemp;
+    private readonly TextBlock _weatherNote;
 
     public string Id => "home";
     public string Title => "Home";
     public string Glyph => "M3.2 9.6 L10 3.4 L16.8 9.6 M5 8.6 V16.2 H15 V8.6 M8.4 16.2 V11.6 H11.6 V16.2";
-    public double PreferredHeight => 360;
+    public double PreferredHeight => 398;
     public Control View => _view;
 
     public MacHomePage()
@@ -113,6 +115,21 @@ public sealed class MacHomePage : IMacIslandPage
         _screenTime.Margin = new Thickness(0, 3, 0, 0);
         screenStack.Children.Add(_screenTime);
         right.Children.Add(screen);
+
+        var weather = MacIslandUi.Surface(null, 13, 11);
+        weather.Margin = new Thickness(0, 8, 0, 0);
+        var weatherStack = new StackPanel();
+        weather.Child = weatherStack;
+        weatherStack.Children.Add(MacIslandUi.Section("WEATHER"));
+        var weatherRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
+        _weatherTemp = MacIslandUi.Num("—", 18, MacIslandPalette.Text);
+        weatherRow.Children.Add(_weatherTemp);
+        var weatherMeta = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        _weatherNote = MacIslandUi.Text("No weather", 10, MacIslandPalette.Text2, FontWeight.Medium);
+        weatherMeta.Children.Add(_weatherNote);
+        weatherRow.Children.Add(weatherMeta);
+        weatherStack.Children.Add(weatherRow);
+        right.Children.Add(weather);
 
         var ai = MacIslandUi.Surface(null, 13, 11);
         ai.Margin = new Thickness(0, 8, 0, 0);
@@ -317,6 +334,21 @@ public sealed class MacHomePage : IMacIslandPage
     private void RefreshGlance()
     {
         _screenTime.Text = MacScreenTimeService.Format(MacScreenTimeService.I.ActiveToday);
+        try
+        {
+            var weather = Endbar.UI.Widgets.WeatherService.I;
+            if (weather.IsLive)
+            {
+                _weatherTemp.Text = weather.TempText;
+                _weatherNote.Text = weather.Condition + " · " + weather.City;
+            }
+            else
+            {
+                _weatherTemp.Text = "—";
+                _weatherNote.Text = "set a city in Settings";
+            }
+        }
+        catch { }
         var readings = MacUsageFeed.I.Readings.Count > 0 ? MacUsageFeed.I.Readings : MacUsageFeed.I.Build();
         var top = readings.Where(r => r.Connected).OrderByDescending(r => r.Consumed).FirstOrDefault();
         if (top is null)
@@ -1194,5 +1226,85 @@ public sealed class MacShelfPage : IMacIslandPage
             ToolTip.SetTip(card, item.Path);
             _files.Children.Add(card);
         }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Apps
+// ---------------------------------------------------------------------------------------------
+
+public sealed class MacAppsPage : IMacIslandPage
+{
+    private readonly ScrollViewer _view;
+    private readonly WrapPanel _grid;
+    private string _signature = "";
+
+    public string Id => "apps";
+    public string Title => "Apps";
+    public string Glyph => "M4 4 H8.6 V8.6 H4 Z M11.4 4 H16 V8.6 H11.4 Z M4 11.4 H8.6 V16 H4 Z M11.4 11.4 H16 V16 H11.4 Z";
+    public double PreferredHeight => 398;
+    public Control View => _view;
+
+    public MacAppsPage()
+    {
+        _grid = new WrapPanel();
+        _view = new ScrollViewer { Content = _grid };
+    }
+
+    public void Activate() => Refresh();
+    public void Deactivate() { }
+
+    public void Refresh()
+    {
+        var apps = MacAppsService.I.Apps.Take(36).ToList();
+        var signature = string.Join("|", apps.Select(a => a.Path));
+        if (signature == _signature) return;
+        _signature = signature;
+        _grid.Children.Clear();
+        if (apps.Count == 0)
+        {
+            _grid.Children.Add(MacIslandUi.Text("No applications found", 11.5, MacIslandPalette.Text3));
+            return;
+        }
+        foreach (var app in apps) _grid.Children.Add(Tile(app));
+    }
+
+    private static Control Tile(MacAppsEntry app)
+    {
+        var stack = new StackPanel { Width = 74 };
+        var art = new Border
+        {
+            Width = 40,
+            Height = 40,
+            CornerRadius = new CornerRadius(10),
+            Background = MacIslandPalette.Card,
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        try
+        {
+            if (!string.IsNullOrEmpty(app.IconPath) && File.Exists(app.IconPath))
+                art.Background = new Avalonia.Media.ImageBrush(new Avalonia.Media.Imaging.Bitmap(app.IconPath)) { Stretch = Stretch.Uniform };
+        }
+        catch { }
+        stack.Children.Add(art);
+        var name = MacIslandUi.Text(app.Name, 9.5, MacIslandPalette.Text2, FontWeight.Medium);
+        name.TextAlignment = TextAlignment.Center;
+        name.Margin = new Thickness(0, 5, 0, 0);
+        stack.Children.Add(name);
+
+        var tile = new Border
+        {
+            CornerRadius = new CornerRadius(13),
+            Padding = new Thickness(5, 8, 5, 8),
+            Margin = new Thickness(3),
+            Background = Brushes.Transparent,
+            Child = stack,
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+        ToolTip.SetTip(tile, app.Name);
+        tile.PointerEntered += (_, _) => tile.Background = MacIslandPalette.Hover;
+        tile.PointerExited += (_, _) => tile.Background = Brushes.Transparent;
+        tile.PointerPressed += (_, _) => MacAppsService.Launch(app);
+        return tile;
     }
 }
