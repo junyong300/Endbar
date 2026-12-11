@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Windows.Media;
 
 namespace Endbar.UI.Island;
@@ -77,6 +78,10 @@ public sealed class IslandFrameLoop
     private TimeSpan _last;
     private bool _running;
 
+    // Frame-time sampling for animation tuning (set ENDBAR_ANIM_LOG=1 to collect).
+    private static readonly bool LogEnabled = Environment.GetEnvironmentVariable("ENDBAR_ANIM_LOG") == "1";
+    private static readonly List<double> FrameTimes = new();
+
     /// <summary>Raised once per composed frame with the delta time in seconds.</summary>
     public event Action<double>? Frame;
 
@@ -97,6 +102,23 @@ public sealed class IslandFrameLoop
         _running = false;
         CompositionTarget.Rendering -= OnRendering;
         _clock.Stop();
+        if (LogEnabled && FrameTimes.Count > 3) DumpStats();
+    }
+
+    private static void DumpStats()
+    {
+        try
+        {
+            var ordered = FrameTimes.OrderBy(x => x).ToArray();
+            double avg = ordered.Average() * 1000;
+            double p95 = ordered[(int)(ordered.Length * 0.95)] * 1000;
+            double max = ordered[^1] * 1000;
+            int over20 = ordered.Count(x => x > 0.020);
+            var line = $"{DateTime.Now:HH:mm:ss.fff} frames={ordered.Length} avg={avg:0.0}ms p95={p95:0.0}ms max={max:0.0}ms over20ms={over20}";
+            File.AppendAllText(Path.Combine(Endbar.Core.AppPaths.DataDir, "anim.log"), line + Environment.NewLine);
+            FrameTimes.Clear();
+        }
+        catch { }
     }
 
     private void OnRendering(object? sender, EventArgs e)
@@ -107,6 +129,7 @@ public sealed class IslandFrameLoop
         _last = now;
         // A paused compositor can hand us a huge delta; clamp so springs never explode.
         if (dt <= 0 || dt > 0.25) dt = 1.0 / 60.0;
+        if (LogEnabled) FrameTimes.Add(dt);
         Frame?.Invoke(dt);
     }
 }

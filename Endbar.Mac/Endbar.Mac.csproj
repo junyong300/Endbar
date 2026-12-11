@@ -12,8 +12,8 @@
     <SelfContained>true</SelfContained>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
-    <Version>1.5.4</Version>
-    <InformationalVersion>1.5.4</InformationalVersion>
+    <Version>1.5.5</Version>
+    <InformationalVersion>1.5.5</InformationalVersion>
     <Product>Endbar</Product>
     <AssemblyTitle>Endbar</AssemblyTitle>
   </PropertyGroup>

@@ -3,6 +3,16 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.5 — 2026-12-12
+
+- **Smoother island morph.** Measured frame times during expand/collapse went from 27-33 ms
+  (with 16-19 dropped frames per animation) to 15-17 ms with at most 2-3 late frames. What changed:
+  the drop shadow is no longer a live effect on the resizing surface (it re-rendered the whole
+  panel every frame), the expanded panel keeps its final size so the width animation no longer
+  re-measures and re-wraps every label and card each frame, the window region is published once
+  per morph instead of on every growth step, and the springs are snappier (expand ~0.35 s).
+- Fixed the collapsed pill showing the tab strip when a long track title made it almost as wide as
+  the panel: the panel is now revealed by height, not by width.
 ## 1.5.4 — 2026-12-11
 
 - Every AI reading is now normalised to **consumed quota** inside the app. Antigravity reports

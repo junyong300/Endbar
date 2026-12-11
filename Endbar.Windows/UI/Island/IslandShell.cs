@@ -112,9 +112,9 @@ public sealed class IslandShell : Grid, IIslandActions
         {
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Top,
-            Effect = new DropShadowEffect { BlurRadius = 34, ShadowDepth = 10, Opacity = 0.44, Color = Colors.Black, Direction = 270 }
+            ClipToBounds = true
         };
-        var islandGrid = new Grid();
+        var islandGrid = new Grid { ClipToBounds = true };
         _island.Child = islandGrid;
 
         _glass = new Border { CornerRadius = new CornerRadius(IslandMetrics.CollapsedRadius), ClipToBounds = true };
@@ -174,7 +174,18 @@ public sealed class IslandShell : Grid, IIslandActions
         islandGrid.Children.Add(_collapsed);
 
         // ---------------------------------------------------------------- expanded panel
-        _expanded = new Grid { Opacity = 0, IsHitTestVisible = false, RenderTransform = _expandedTransform };
+        // Fixed final size: the page lays out once and the island clip reveals it, so the width
+        // animation never reflows text or re-measures the panel every frame.
+        _expanded = new Grid
+        {
+            Width = IslandMetrics.ExpandedWidth,
+            Height = IslandMetrics.ExpandedHeight,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Opacity = 0,
+            IsHitTestVisible = false,
+            RenderTransform = _expandedTransform
+        };
         _expanded.RowDefinitions.Add(new RowDefinition { Height = new GridLength(IslandMetrics.HeaderHeight) });
         _expanded.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
@@ -206,7 +217,10 @@ public sealed class IslandShell : Grid, IIslandActions
         };
         Grid.SetRow(_pageHost, 1);
         _expanded.Children.Add(_pageHost);
-        islandGrid.Children.Add(_expanded);
+        // Canvas measures its child independently of the animated viewport.
+        var pageViewport = new Canvas { ClipToBounds = true };
+        pageViewport.Children.Add(_expanded);
+        islandGrid.Children.Add(pageViewport);
 
         // ---------------------------------------------------------------- toast
         _toastHost = new Grid { Opacity = 0, IsHitTestVisible = false, RenderTransform = _toastTransform };
@@ -345,6 +359,7 @@ public sealed class IslandShell : Grid, IIslandActions
         page.Activate();
         _pageHost.Children.Clear();
         _pageHost.Children.Add(page.View);
+        _expanded.Height = PageHeight();
         if (_mode == IslandMode.Expanded) _height.To(PageHeight());
         _contentOpacity.Jump(0.15);
         _contentShift.Jump(7);
@@ -399,8 +414,10 @@ public sealed class IslandShell : Grid, IIslandActions
     private void ExpandCore()
     {
         _mode = IslandMode.Expanded;
-        _width.Stiffness = 330; _width.Damping = 30;
-        _height.Stiffness = 330; _height.Damping = 30;
+        // Stop at the preallocated window region. Overshoot would force native
+        // region updates (and layered-window redraws) on consecutive frames.
+        _width.Stiffness = 330; _width.Damping = 37;
+        _height.Stiffness = 330; _height.Damping = 37;
         _width.To(IslandMetrics.ExpandedWidth);
         _height.To(PageHeight());
         _radius.To(IslandMetrics.ExpandedRadius);
@@ -414,7 +431,7 @@ public sealed class IslandShell : Grid, IIslandActions
         _collapsed.IsHitTestVisible = false;
         _expanded.IsHitTestVisible = true;
         if (_activePage == null) ShowPage("home");
-        _activePage?.Activate();
+        else _activePage.Activate();
         IslandAnimationHub.Kick();
         _outsideWatch.Start();
     }
@@ -649,8 +666,8 @@ public sealed class IslandShell : Grid, IIslandActions
     public void Tick()
     {
         var rt = AppRuntime.I;
-        if (_mode == IslandMode.Expanded) _activePage?.Refresh(rt);
-        else _activePage?.Refresh(rt);
+        if (_mode == IslandMode.Expanded && _width.AtRest && _height.AtRest)
+            _activePage?.Refresh(rt);
         UpdateCollapsed();
         _headerClock.Text = IslandUi.Clock(rt.Now, rt.Settings.Hour12);
         _collapsedClock.Text = IslandUi.Clock(rt.Now, rt.Settings.Hour12);
@@ -797,13 +814,15 @@ public sealed class IslandShell : Grid, IIslandActions
         _glass.CornerRadius = new CornerRadius(r);
         _tint.CornerRadius = new CornerRadius(r);
         _rim.CornerRadius = new CornerRadius(r);
-        _glass.Clip = new RectangleGeometry(new Rect(0, 0, w, h), r, r);
 
         // The pill and panel give way to the drop card: while the card is visible they are held
         // back, so the two never draw on top of each other going in or coming out.
         double cardGate = 1 - Ease.Clamp01(_toastOpacity.Value);
         _collapsed.Opacity = Ease.Clamp01(_collapsedOpacity.Value) * cardGate;
-        _expanded.Opacity = Ease.Clamp01(_expandedOpacity.Value) * cardGate;
+        // Reveal the panel by height, not by width: a long track title can make the collapsed pill
+        // almost as wide as the panel, and a width test then lets the tab strip show through it.
+        double reveal = Ease.Clamp01((_height.Value - IslandMetrics.CollapsedHeight) / 120.0);
+        _expanded.Opacity = reveal * cardGate;
         _toastHost.Opacity = Ease.Clamp01(_toastOpacity.Value);
         _toastTransform.Y = _toastShift.Value;
         _hudHost.Opacity = Ease.Clamp01(_hudOpacity.Value);
@@ -812,18 +831,20 @@ public sealed class IslandShell : Grid, IIslandActions
         _contentTransform.Y = _contentShift.Value;
         _pageHost.Opacity = Ease.Clamp01(_contentOpacity.Value);
 
-        // SetWindowRgn on this layered window forces a full redraw, so doing it every frame of a
-        // morph was the main source of stutter. While moving, the region only grows (to cover the
-        // island and where it is heading); it shrinks to the exact shape once the island settles.
+        // One window region for the whole morph. Growing it monotonically still called
+        // SetWindowRgn several times per animation, and each call forces the layered window to
+        // redraw - that was the visible stutter. Covering the largest panel the island can reach
+        // means no region call during the springs; the exact rounded shape is published at rest.
         bool settled = _width.AtRest && _height.AtRest && _radius.AtRest;
         if (settled) { PublishRegion(w, h, r); return; }
-        double regionW = Math.Max(_regionW, Math.Max(w, Math.Max(60, _width.Target)));
-        double regionH = Math.Max(_regionH, Math.Max(h, Math.Max(24, _height.Target)));
-        if (regionW <= _regionW && regionH <= _regionH) return;
-        PublishRegion(regionW, regionH, 8);
+        double regionW = IslandMetrics.ExpandedWidth + 4;
+        double regionH = IslandMetrics.ExpandedHeight + 4;
+        if (_regionW >= regionW - 0.5 && _regionH >= regionH - 0.5) return;
+        PublishRegion(regionW, regionH, 0);
     }
 
-    private double _regionW, _regionH;
+    private double _regionW, _regionH, _regionRadius;
+    private double _lastPaintW, _lastPaintH;
 
     /// <summary>Drop cards still in the tree (diagnostics).</summary>
     internal int ToastCardCount => _toastCardHost.Children.Count;
@@ -832,6 +853,7 @@ public sealed class IslandShell : Grid, IIslandActions
     {
         _regionW = w;
         _regionH = h;
+        _regionRadius = r;
         GeometryChanged?.Invoke(new Rect((ActualWidth - w) / 2, 0, w, h), r);
     }
 
@@ -839,8 +861,10 @@ public sealed class IslandShell : Grid, IIslandActions
     private void SettleRegion()
     {
         double w = Math.Max(60, _width.Value), h = Math.Max(24, _height.Value);
-        if (Math.Abs(w - _regionW) < 0.4 && Math.Abs(h - _regionH) < 0.4) return;
-        PublishRegion(w, h, Math.Clamp(_radius.Value, 8, h / 2));
+        double radius = Math.Clamp(_radius.Value, 8, h / 2);
+        if (Math.Abs(w - _regionW) < 0.4 && Math.Abs(h - _regionH) < 0.4 &&
+            Math.Abs(radius - _regionRadius) < 0.4) return;
+        PublishRegion(w, h, radius);
     }
 
     /// <summary>Take finished drop cards out of the tree and the frame pump, so old cards (and

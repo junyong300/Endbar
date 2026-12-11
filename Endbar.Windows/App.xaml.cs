@@ -108,6 +108,15 @@ public partial class App : Application
             RenderHarness.Run(e.Args);
             return;
         }
+        if (e.Args.Contains("--island-animtest"))
+        {
+            SettingsStore.Load();
+            Theme.Apply(SettingsStore.Current);
+            var host = IslandHost.Start();
+            MainWindow = host.Window;
+            Dispatcher.BeginInvoke(new Action(() => RunAnimTest(host)), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            return;
+        }
         if (e.Args.Contains("--island-preview"))
         {
             IslandPreview.Run(e.Args);
@@ -243,6 +252,28 @@ public partial class App : Application
             Log("Startup: " + ex);
             throw;
         }
+    }
+
+    /// <summary>--island-animtest: drive expand/collapse cycles in-process and quit, so frame
+    /// timings can be collected without touching the mouse or the hotkeys.</summary>
+    private void RunAnimTest(IslandHost host)
+    {
+        int step = 0;
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1100) };
+        timer.Tick += (_, _) =>
+        {
+            if (step++ >= 8)
+            {
+                timer.Stop();
+                var log = Path.Combine(Core.AppPaths.DataDir, "anim.log");
+                try { Log("animtest done: " + (File.Exists(log) ? File.ReadAllText(log).Trim().Split(Environment.NewLine).Length + " samples" : "no samples")); } catch { }
+                Shutdown();
+                return;
+            }
+            if (host.Shell.Mode == Endbar.UI.Island.IslandMode.Expanded) host.Shell.Collapse();
+            else host.Shell.Expand();
+        };
+        timer.Start();
     }
 
     private void StartWatchers()
