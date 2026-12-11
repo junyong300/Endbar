@@ -14,7 +14,8 @@ namespace Endbar.UI.Widgets;
 public sealed class AiMeter : FrameworkElement
 {
     private readonly Brush _track;
-    private readonly Brush _fill;
+    private Brush _fill;
+    private readonly bool _autoFill;
     private double _value;
 
     public bool Vertical { get; }
@@ -24,7 +25,8 @@ public sealed class AiMeter : FrameworkElement
         Height = height;
         MinWidth = 14;   // a shrunk tile keeps a stub of its bar
         _track = Theme.Brush("Eb.Track");
-        _fill = fill ?? Theme.Brush("Eb.Green");
+        _autoFill = fill is null;
+        _fill = fill ?? MeasureBrush();
         VerticalAlignment = VerticalAlignment.Center;
     }
 
@@ -34,13 +36,17 @@ public sealed class AiMeter : FrameworkElement
         Width = thickness;
         MinHeight = 12;   // a shrunk tile keeps a stub of its meter
         _track = Theme.Brush("Eb.Track");
-        _fill = Theme.Brush("Eb.Green");
+        _autoFill = true;
+        _fill = MeasureBrush();
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Stretch;
     }
 
     /// <summary>A meter that runs bottom-to-top, for columns in a vertical dock.</summary>
     public static AiMeter Column(double thickness = 3.4) => new(thickness, true);
+
+    /// <summary>Green while "remaining" is shown, red while "used" is.</summary>
+    private static Brush MeasureBrush() => Ui.FromHex(AiMeasure.BarHex);
 
     public double Value
     {
@@ -50,12 +56,19 @@ public sealed class AiMeter : FrameworkElement
             if (double.IsNaN(value)) return;
             var v = Math.Clamp(value, 0, 100);
             if (Math.Abs(v - _value) < 0.05) return;
+            if (_autoFill) _fill = MeasureBrush();
             _value = v;
             InvalidateVisual();
         }
     }
 
     protected override void OnRender(DrawingContext dc)
+    {
+        if (_autoFill) _fill = MeasureBrush();
+        RenderCore(dc);
+    }
+
+    private void RenderCore(DrawingContext dc)
     {
         double w = ActualWidth > 0.1 ? ActualWidth : Width;
         double h = ActualHeight > 0.1 ? ActualHeight : Height;

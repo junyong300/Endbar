@@ -3,6 +3,14 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.3 — 2026-12-11
+
+- Every AI usage bar now shares one colour across providers: **green** while the app shows quota
+  **remaining**, **red** while it shows quota **used**. This covers the island's AI rows and their
+  sparklines, the usage-drop card, the Home glance tile, the collapsed pill meter and the dock's
+  AI tiles. Provider brand colours stay only on the small brand badges.
+- The colour follows the measure mode, so switching *Settings → AI → show as used/remaining*
+  recolours every bar immediately.
 ## 1.5.2 — 2026-12-11
 
 - The island no longer turns the scroll wheel into a volume control; scrolling over it does

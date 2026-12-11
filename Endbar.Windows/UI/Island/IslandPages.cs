@@ -453,7 +453,7 @@ public sealed class HomePage : IIslandPage
         double display = AiMeasure.FromUsed(top.Consumed);
         _aiGlanceText.Text = top.Provider.Split(' ')[0] + " " + AiMeasure.Number(display);
         _aiGlanceMeter.Present(Math.Clamp(display, 0, 100));
-        _aiGlanceMeter.FillBrush = ProviderAccent.FillOf(top.Brand);
+        _aiGlanceMeter.FillBrush = IslandPalette.MeasureFill;
     }
 
     private void RefreshWeather()
@@ -652,8 +652,8 @@ public sealed class AiPage : IIslandPage
             middle.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             middle.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             _meter = new UsageMeter { Height = 7, Thickness = 7, CornerRadius = 3.5 };
-            _meter.FillBrush = new SolidColorBrush(AiBrands.ColorOf(reading.Brand));
-            _meter.GhostBrush = IslandPalette.Alpha(AiBrands.ColorOf(reading.Brand), 0.4);
+            _meter.FillBrush = IslandPalette.MeasureFill;
+            _meter.GhostBrush = IslandPalette.MeasureGhost;
             _meter.Jump(Math.Clamp(AiMeasure.FromUsed(reading.Consumed), 0, 100));
             var meterHost = new Grid { Height = 7 };
             meterHost.Children.Add(_meter);
@@ -687,6 +687,10 @@ public sealed class AiPage : IIslandPage
         public void Update(UsageReading? reading)
         {
             if (reading == null) return;
+            // The bar colour follows the used/remaining mode, not the provider.
+            _meter.FillBrush = IslandPalette.MeasureFill;
+            _meter.GhostBrush = IslandPalette.MeasureGhost;
+            _spark.Stroke = IslandPalette.MeasureFill;
             double display = AiMeasure.FromUsed(reading.Consumed);
             _meter.Present(Math.Clamp(display, 0, 100));
             _percent.Text = AiMeasure.Text(display);

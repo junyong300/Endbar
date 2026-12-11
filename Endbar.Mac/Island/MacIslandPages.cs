@@ -359,8 +359,7 @@ public sealed class MacHomePage : IMacIslandPage
         }
         double display = AiMeasure.FromUsed(top.Consumed);
         _aiText.Text = top.Provider.Split(' ')[0] + " " + AiMeasure.Number(display);
-        _aiMeter.CurrentBrand = top.Brand;
-        _aiMeter.FillBrush = MacIslandPalette.ProviderFill(top.Brand);
+        _aiMeter.FillBrush = MacIslandPalette.MeasureFill;
         _aiMeter.Present(Math.Clamp(display, 0, 100));
     }
 }
@@ -472,6 +471,7 @@ public sealed class MacAiPage : IMacIslandPage
             var reading = readings.FirstOrDefault(r => r.Key == row.Key);
             if (reading is null) continue;
             double display = AiMeasure.FromUsed(reading.Consumed);
+            row.Meter.FillBrush = MacIslandPalette.MeasureFill;
             row.Meter.Present(Math.Clamp(display, 0, 100));
             row.Percent.Text = AiMeasure.Text(display);
             row.Reset.Text = string.IsNullOrWhiteSpace(reading.Reset) ? "" : "resets in " + reading.Reset;
@@ -505,7 +505,7 @@ public sealed class MacAiPage : IMacIslandPage
             row.Children.Add(label);
 
             var middle = new StackPanel { Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
-            var meter = new MacMeter(7) { CurrentBrand = reading.Brand, FillBrush = MacIslandPalette.ProviderFill(reading.Brand) };
+            var meter = new MacMeter(7) { FillBrush = MacIslandPalette.MeasureFill };
             meter.Jump(Math.Clamp(AiMeasure.FromUsed(reading.Consumed), 0, 100));
             middle.Children.Add(meter);
             var reset = MacIslandUi.Text(string.IsNullOrWhiteSpace(reading.Reset) ? "" : "resets in " + reading.Reset, 9.5, MacIslandPalette.Text3, FontWeight.Medium);
@@ -521,7 +521,7 @@ public sealed class MacAiPage : IMacIslandPage
             var spark = new MacSpark
             {
                 Values = AiUsageSeries(reading),
-                Stroke = MacIslandPalette.ProviderBrush(reading.Brand),
+                Stroke = MacIslandPalette.MeasureFill,
                 Width = 58,
                 Height = 13
             };

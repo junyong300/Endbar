@@ -773,8 +773,7 @@ public sealed class MacIslandShell : UserControl, IMacIslandActions
                 text = top.Provider + " · " + top.Window;
                 meter = AiMeasure.FromUsed(top.Consumed);
                 _collapsedMeter.IsVisible = true;
-                _collapsedMeter.CurrentBrand = top.Brand;
-                _collapsedMeter.FillBrush = MacIslandPalette.ProviderFill(top.Brand);
+                _collapsedMeter.FillBrush = MacIslandPalette.MeasureFill;
                 _collapsedMeter.Present(Math.Clamp(meter, 0, 100));
             }
             else
@@ -910,7 +909,7 @@ public sealed class MacUsageToast : Border, IMacTick
         header.Children.Add(title);
 
         _delta = MacIslandUi.Num(drop.DeltaText, 11.5, Brushes.White);
-        _deltaChip = MacIslandUi.Chip(_delta, MacIslandPalette.ProviderBrush(drop.Reading.Brand), 999, new Thickness(8, 2.5, 8, 2.5));
+        _deltaChip = MacIslandUi.Chip(_delta, MacIslandPalette.MeasureBrush, 999, new Thickness(8, 2.5, 8, 2.5));
         _deltaChip.Opacity = 0;
         _deltaChip.RenderTransformOrigin = new RelativePoint(0.5, 0.5, RelativeUnit.Relative);
         _deltaChip.RenderTransform = new ScaleTransform(0.55, 0.55);

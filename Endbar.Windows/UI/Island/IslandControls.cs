@@ -356,6 +356,20 @@ public static class IslandPalette
     public static Brush Purple => Theme.Brush("Eb.Purple");
     public static Brush Yellow => Theme.Brush("Eb.Yellow");
 
+    /// <summary>Green for "remaining", red for "used" - the one colour every AI bar shares.</summary>
+    public static Color MeasureColor => Theme.ParseColor(AiMeasure.BarHex, Colors.LimeGreen);
+
+    public static Brush MeasureBrush => new SolidColorBrush(MeasureColor);
+
+    public static Brush MeasureFill => new LinearGradientBrush(
+        new GradientStopCollection
+        {
+            new GradientStop(MeasureColor, 0),
+            new GradientStop(Lighten(MeasureColor, 0.3), 1)
+        }, new Point(0, 0.5), new Point(1, 0.5));
+
+    public static Brush MeasureGhost => new SolidColorBrush(Color.FromArgb(0x73, MeasureColor.R, MeasureColor.G, MeasureColor.B));
+
     public static Brush AccentFill => new LinearGradientBrush(
         new GradientStopCollection
         {

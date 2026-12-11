@@ -39,6 +39,9 @@ public static class AiMeasure
     public static double FromRemaining(double remaining) =>
         double.IsFinite(remaining) && remaining >= 0 ? Math.Clamp(ShowRemaining ? remaining : 100 - remaining, 0, 100) : -1;
 
+    /// <summary>Every AI bar uses this colour: green while "remaining" is shown, red while "used" is.</summary>
+    public static string BarHex => ShowRemaining ? "#30D158" : "#FF453A";
+
     /// <summary>"5% used", "95% left".</summary>
     public static string Text(double display) => display < 0 ? "-" : Number(display) + " " + Word;
 

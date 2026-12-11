@@ -58,7 +58,8 @@ Home, AI usage, Now playing, Focus, Clipboard, Notes, Calendar, Shelf, System, A
 - **Home** — greeting, live activities (media, focus session), next events, top tasks, weather,
   screen time and the AI window with the highest usage.
 - **AI usage** — one animated bar per quota window for every connected provider, with reset
-  countdowns and sparklines.
+  countdowns and sparklines. Every bar shares one colour: green while quota *remaining* is
+  shown, red while quota *used* is; brand colours live only on the provider badges.
 - **Now playing** — artwork, transport, seek, volume and a spectrum visualiser.
 - **Focus** — pomodoro wheel, presets (15/25/45/60), stopwatch and timer.
 - **Clipboard** — searchable history with pin, copy, delete and smart kinds (link, colour, email,

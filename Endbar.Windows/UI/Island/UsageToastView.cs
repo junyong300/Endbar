@@ -42,7 +42,7 @@ public sealed class UsageToastView : Grid, IIslandTick
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Center;
 
-        var accent = AiBrands.ColorOf(Usage.Reading.Brand);
+        var accent = IslandPalette.MeasureColor;
         var accentBrush = new SolidColorBrush(accent);
 
         IslandAnimationHub.Add(this);
@@ -137,8 +137,8 @@ public sealed class UsageToastView : Grid, IIslandTick
             Thickness = 9,
             CornerRadius = 4.5
         };
-        _meter.FillBrush = accentBrush;
-        _meter.GhostBrush = IslandPalette.Alpha(accent, 0.45);
+        _meter.FillBrush = IslandPalette.MeasureFill;
+        _meter.GhostBrush = IslandPalette.MeasureGhost;
         _meter.Jump(Math.Clamp(Usage.FromDisplay, 0, 100));
 
         var meterHost = new Grid { Margin = new Thickness(0, 0, 0, 7) };
@@ -167,7 +167,7 @@ public sealed class UsageToastView : Grid, IIslandTick
         _spark = new Sparkline
         {
             Values = AiUsageStore.Series(new AiRow { Shape = Usage.Reading.Shape, Percent = Math.Max(8, Usage.ToDisplay) }),
-            Stroke = accentBrush,
+            Stroke = IslandPalette.MeasureFill,
             Width = 96,
             Height = 18,
             Opacity = 0.85

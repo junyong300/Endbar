@@ -168,6 +168,24 @@ public static class MacIslandPalette
 
     public static IBrush ProviderBrush(string brand) => new SolidColorBrush(ProviderColor(brand));
 
+    /// <summary>Green for "remaining", red for "used" - the colour every AI bar shares.</summary>
+    public static Color MeasureColor => Color.Parse(AiMeasure.BarHex);
+
+    public static IBrush MeasureBrush => new SolidColorBrush(MeasureColor);
+
+    public static IBrush MeasureFill => new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(MeasureColor, 0),
+            new GradientStop(Lighten(MeasureColor, 0.3), 1)
+        }
+    };
+
+    public static IBrush MeasureGhost => new SolidColorBrush(Color.FromArgb(0x73, MeasureColor.R, MeasureColor.G, MeasureColor.B));
+
     public static IBrush ProviderFill(string brand)
     {
         var colour = ProviderColor(brand);
