@@ -49,6 +49,7 @@ public sealed class IslandShell : Grid, IIslandActions
     private readonly Spring _collapsedOpacity = new(1) { Stiffness = 420, Damping = 34 };
     private readonly Spring _expandedOpacity = new(0) { Stiffness = 320, Damping = 32 };
     private readonly Spring _toastOpacity = new(0) { Stiffness = 320, Damping = 30 };
+    private readonly Spring _toastShift = new(0) { Stiffness = 320, Damping = 30 };
     private readonly Spring _hudOpacity = new(0) { Stiffness = 420, Damping = 34 };
     private readonly Spring _collapsedShift = new(0) { Stiffness = 420, Damping = 34 };
     private readonly Spring _expandedShift = new(0) { Stiffness = 320, Damping = 32 };
@@ -190,6 +191,7 @@ public sealed class IslandShell : Grid, IIslandActions
         var headerRight = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         _headerClock = IslandPalette.Num("", 12, IslandPalette.Text2);
         _headerClock.Margin = new Thickness(0, 0, 8, 0);
+        headerRight.Children.Add(IslandUi.IconButton(IslandGlyphs.Settings, () => AppCommands.OpenSettings(), 26, 13, null, "Settings"));
         headerRight.Children.Add(_headerClock);
         headerRight.Children.Add(IslandUi.IconButton(IslandGlyphs.Chevron, Collapse, 26, 12, null, "Collapse"));
         Grid.SetColumn(headerRight, 2);
@@ -483,7 +485,7 @@ public sealed class IslandShell : Grid, IIslandActions
         _mode = IslandMode.Notification;
 
         var view = new UsageToastView(drop);
-        _toastCardHost.Children.Clear();
+        ReleaseToastCards();
         _toastCardHost.Children.Add(view);
         _toastHost.IsHitTestVisible = true;
         _toastHost.Cursor = Cursors.Hand;
@@ -493,9 +495,13 @@ public sealed class IslandShell : Grid, IIslandActions
         _collapsedOpacity.To(0);
         _expandedOpacity.To(0);
         _expanded.IsHitTestVisible = false;
+        // Jump first: Jump also sets the target, so the old To(1)-then-Jump(0.35) order left the
+        // card stuck at 35%. Critically damped so opacity never overshoots past 1 and clamps.
+        _toastOpacity.Stiffness = 320; _toastOpacity.Damping = 36;
+        _toastOpacity.Jump(0);
         _toastOpacity.To(1);
-        _toastTransform.Y = 6;
-        _toastOpacity.Jump(0.35);
+        _toastShift.Jump(6);
+        _toastShift.To(0);
         _width.Stiffness = 300; _width.Damping = 28;
         _height.Stiffness = 300; _height.Damping = 28;
         _width.To(IslandMetrics.NotificationWidth);
@@ -520,8 +526,11 @@ public sealed class IslandShell : Grid, IIslandActions
         if (_mode != IslandMode.Notification) return;
         _toastTimer.Stop();
         _toastHost.IsHitTestVisible = false;
+        // Leave faster than the island shrinks (critically damped, no bounce) so the fixed-size
+        // card is gone before the shrinking outline starts clipping it.
+        _toastOpacity.Stiffness = 900; _toastOpacity.Damping = 60;
         _toastOpacity.To(0);
-        _toastTransform.Y = 4;
+        _toastShift.To(-4);
         IslandAnimationHub.Kick();
         if (_dropQueue.Count > 0)
         {
@@ -705,6 +714,8 @@ public sealed class IslandShell : Grid, IIslandActions
     private void CaptureGlass()
     {
         if ((DateTime.UtcNow - _lastGlass).TotalMilliseconds < 420) return;
+        // A screen grab plus blur on the UI thread drops frames; never do it mid-morph.
+        if (IslandAnimationHub.Running) return;
         _lastGlass = DateTime.UtcNow;
         var settings = SettingsStore.Current;
         if (settings.Style is not (DockStyle.Liquid or DockStyle.Ios or DockStyle.Clear)) return;
@@ -761,12 +772,16 @@ public sealed class IslandShell : Grid, IIslandActions
         moving |= _collapsedOpacity.Step(dt);
         moving |= _expandedOpacity.Step(dt);
         moving |= _toastOpacity.Step(dt);
+        moving |= _toastShift.Step(dt);
         moving |= _hudOpacity.Step(dt);
         moving |= _collapsedShift.Step(dt);
         moving |= _expandedShift.Step(dt);
         moving |= _contentShift.Step(dt);
         moving |= _contentOpacity.Step(dt);
         if (moving) Apply();
+        else SettleRegion();
+        if (_mode != IslandMode.Notification && _toastOpacity.AtRest && _toastOpacity.Target <= 0)
+            ReleaseToastCards();
         return moving;
     }
 
@@ -784,16 +799,57 @@ public sealed class IslandShell : Grid, IIslandActions
         _rim.CornerRadius = new CornerRadius(r);
         _glass.Clip = new RectangleGeometry(new Rect(0, 0, w, h), r, r);
 
-        _collapsed.Opacity = Ease.Clamp01(_collapsedOpacity.Value);
-        _expanded.Opacity = Ease.Clamp01(_expandedOpacity.Value);
+        // The pill and panel give way to the drop card: while the card is visible they are held
+        // back, so the two never draw on top of each other going in or coming out.
+        double cardGate = 1 - Ease.Clamp01(_toastOpacity.Value);
+        _collapsed.Opacity = Ease.Clamp01(_collapsedOpacity.Value) * cardGate;
+        _expanded.Opacity = Ease.Clamp01(_expandedOpacity.Value) * cardGate;
         _toastHost.Opacity = Ease.Clamp01(_toastOpacity.Value);
+        _toastTransform.Y = _toastShift.Value;
         _hudHost.Opacity = Ease.Clamp01(_hudOpacity.Value);
         _collapsedTransform.Y = _collapsedShift.Value;
         _expandedTransform.Y = _expandedShift.Value;
         _contentTransform.Y = _contentShift.Value;
         _pageHost.Opacity = Ease.Clamp01(_contentOpacity.Value);
 
+        // SetWindowRgn on this layered window forces a full redraw, so doing it every frame of a
+        // morph was the main source of stutter. While moving, the region only grows (to cover the
+        // island and where it is heading); it shrinks to the exact shape once the island settles.
+        bool settled = _width.AtRest && _height.AtRest && _radius.AtRest;
+        if (settled) { PublishRegion(w, h, r); return; }
+        double regionW = Math.Max(_regionW, Math.Max(w, Math.Max(60, _width.Target)));
+        double regionH = Math.Max(_regionH, Math.Max(h, Math.Max(24, _height.Target)));
+        if (regionW <= _regionW && regionH <= _regionH) return;
+        PublishRegion(regionW, regionH, 8);
+    }
+
+    private double _regionW, _regionH;
+
+    /// <summary>Drop cards still in the tree (diagnostics).</summary>
+    internal int ToastCardCount => _toastCardHost.Children.Count;
+
+    private void PublishRegion(double w, double h, double r)
+    {
+        _regionW = w;
+        _regionH = h;
         GeometryChanged?.Invoke(new Rect((ActualWidth - w) / 2, 0, w, h), r);
+    }
+
+    /// <summary>Called on the frame the island comes to rest: trim the region to the exact shape.</summary>
+    private void SettleRegion()
+    {
+        double w = Math.Max(60, _width.Value), h = Math.Max(24, _height.Value);
+        if (Math.Abs(w - _regionW) < 0.4 && Math.Abs(h - _regionH) < 0.4) return;
+        PublishRegion(w, h, Math.Clamp(_radius.Value, 8, h / 2));
+    }
+
+    /// <summary>Take finished drop cards out of the tree and the frame pump, so old cards (and
+    /// their meters) are not walked every frame for the rest of the session.</summary>
+    private void ReleaseToastCards()
+    {
+        if (_toastCardHost.Children.Count == 0) return;
+        foreach (var card in _toastCardHost.Children.OfType<UsageToastView>().ToList()) card.Release();
+        _toastCardHost.Children.Clear();
     }
 
     protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)

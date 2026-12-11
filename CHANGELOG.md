@@ -3,6 +3,15 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.2 — 2026-12-11
+
+- The island no longer turns the scroll wheel into a volume control; scrolling over it does
+  nothing, so it cannot change the volume by accident.
+- Added a settings button to the island: a gear in the header, one in the Home quick actions, and
+  **Accounts…** / **Settings…** in the AI tab (plus a **Set up accounts…** button when nothing is
+  connected).
+- Fixed the AI tab reporting a connected provider as "Not connected": the plan label now comes
+  from the live account snapshot, and duplicate labels are hidden.
 ## 1.5.1 — 2026-12-11
 
 - **Windows: the island shell.** Endbar can now run as an island at the top of

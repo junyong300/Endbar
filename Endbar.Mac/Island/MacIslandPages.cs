@@ -449,6 +449,10 @@ public sealed class MacAiPage : IMacIslandPage
             empty.Children.Add(MacIslandUi.Text("No AI account connected", 14, MacIslandPalette.Text, FontWeight.SemiBold));
             empty.Children.Add(MacIslandUi.Text("Sign in to Claude Code, Codex or Antigravity — the island picks the windows up on its own.",
                 11, MacIslandPalette.Text3));
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
+            actions.Children.Add(MacIslandUi.Button("Open Settings…", MacIslandPalette.Accent, Brushes.White,
+                () => MacSettingsWindow.ShowSingleton(), 28, 14));
+            empty.Children.Add(actions);
             _list.Children.Add(empty);
             return;
         }

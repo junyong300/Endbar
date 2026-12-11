@@ -35,6 +35,12 @@ public static class IslandAnimationHub
 
     public static void Remove(IIslandTick tick) => Ticks.Remove(tick);
 
+    /// <summary>True while the frame pump is running, i.e. something is animating.</summary>
+    public static bool Running => Loop.Running;
+
+    /// <summary>Registered ticks (diagnostics: should not grow with every drop card).</summary>
+    public static int Count => Ticks.Count;
+
     /// <summary>Start the pump if anything is registered and moving.</summary>
     public static void Kick()
     {

@@ -14,8 +14,8 @@
     <ApplicationIcon>resources\app.ico</ApplicationIcon>
     <Product>Endbar</Product>
     <AssemblyTitle>Endbar</AssemblyTitle>
-    <Version>1.5.1</Version>
-    <InformationalVersion>1.5.1</InformationalVersion>
+    <Version>1.5.2</Version>
+    <InformationalVersion>1.5.2</InformationalVersion>
     <Company>Endbar</Company>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>

@@ -46,7 +46,6 @@ Everything moves on one spring pump (`IslandAnimationHub`), stepped from
 | Move away (460 ms) | Collapses back to the pill |
 | Click the pill | Expands and pins |
 | Click the chevron / press Esc | Collapses |
-| Scroll over the island | Volume, with the HUD sliding out |
 | Drag files onto the island | They land on the File Shelf |
 
 The panel keeps a per-page height, so Home is compact and Clipboard/Notes are tall; switching
@@ -91,7 +90,8 @@ while the pointer is over them, and dismiss after ~6 s.
 ## HUDs
 
 Volume, brightness, charging and low battery slide out of the island instead of the system
-overlay (`Settings → Island → HUDs`). Scroll over the island to change volume with the HUD open.
+overlay (`Settings → Island → HUDs`). The island never changes the volume itself: no scroll
+wheel binding, so scrolling over the pill is harmless.
 
 ## Command palette
 

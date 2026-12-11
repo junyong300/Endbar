@@ -106,6 +106,54 @@ public static class IslandPreview
 
         Render("hud", shell => shell.ShowHud(HudKind.Volume, 68), 60);
 
+        // Filmstrip of the drop card arriving and leaving, one frame every 50 ms at 60 Hz, so the
+        // transition back to the pill can be checked for snaps, clipping and leftover cards.
+        {
+            var host = new Grid { Width = hostW, Height = 200, Background = Wallpaper() };
+            var shell = new IslandShell { Margin = new Thickness(IslandMetrics.Pad) };
+            host.Children.Add(shell);
+            host.Measure(new Size(hostW, 200));
+            host.Arrange(new Rect(0, 0, hostW, 200));
+            host.UpdateLayout();
+            var shots = new List<BitmapSource>();
+            void Advance(int frames)
+            {
+                for (int i = 0; i < frames; i++) IslandAnimationHub.Pump(1.0 / 60.0);
+                host.UpdateLayout();
+            }
+            void Shot()
+            {
+                var rtb = new RenderTargetBitmap((int)hostW, 200, 96, 96, PixelFormats.Pbgra32);
+                rtb.Render(host);
+                shots.Add(rtb);
+            }
+            Advance(30);
+            shell.ShowUsageDrop(new UsageDrop
+            {
+                Reading = new UsageReading { Key = "claude/5h", Provider = "Claude", Brand = "claude", Window = "5h", Consumed = 41, Reset = "2h 3m", ValueText = "41% used", Shape = new[] { 0.2, 0.5, 0.8, 1.0 } },
+                FromConsumed = 12, ToConsumed = 41, FromDisplay = 88, ToDisplay = 59
+            });
+            for (int i = 0; i < 8; i++) { Advance(3); Shot(); }
+            Advance(40);
+            shell.DismissToast();
+            for (int i = 0; i < 10; i++) { Advance(3); Shot(); }
+            Advance(60);
+            Shot();
+
+            int cols = 2, rows = (shots.Count + cols - 1) / cols;
+            var sheet = new DrawingVisual();
+            using (var dc = sheet.RenderOpen())
+                for (int i = 0; i < shots.Count; i++)
+                    dc.DrawImage(shots[i], new Rect((i % cols) * hostW, (i / cols) * 200, hostW, 200));
+            var all = new RenderTargetBitmap((int)(hostW * cols), 200 * rows, 96, 96, PixelFormats.Pbgra32);
+            all.Render(sheet);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(all));
+            var film = Path.Combine(outDir, "toast-film.png");
+            using (var stream = File.Create(film)) enc.Save(stream);
+            Console.WriteLine("rendered " + film + "  cards left=" + shell.ToastCardCount + " ticks=" + IslandAnimationHub.Count);
+        }
+
         Application.Current?.Shutdown();
     }
 

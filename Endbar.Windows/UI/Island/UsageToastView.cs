@@ -23,7 +23,6 @@ public sealed class UsageToastView : Grid, IIslandTick
     private readonly TextBlock _reset;
     private readonly Border _glow;
     private readonly Sparkline _spark;
-    private readonly DoubleSpring _counter = new();
     private readonly Spring _chipOpacity = new(0) { Stiffness = 260, Damping = 22 };
     private readonly Spring _chipScale = new(0.55) { Stiffness = 320, Damping = 18 };
     private readonly Spring _glowLevel = new(0);
@@ -38,24 +37,35 @@ public sealed class UsageToastView : Grid, IIslandTick
         Width = IslandMetrics.NotificationWidth;
         Height = IslandMetrics.NotificationHeight;
         ClipToBounds = true;
+        // Centred, so while the island morphs the card is revealed/cropped evenly on both sides
+        // instead of being cut off from the right.
+        HorizontalAlignment = HorizontalAlignment.Center;
+        VerticalAlignment = VerticalAlignment.Center;
 
         var accent = AiBrands.ColorOf(Usage.Reading.Brand);
         var accentBrush = new SolidColorBrush(accent);
 
         IslandAnimationHub.Add(this);
 
+        // A plain gradient wash instead of a DropShadowEffect: the effect sat on a background-less
+        // border (so it drew nothing) yet still forced an offscreen blur pass on every frame the
+        // island resized around it.
+        var wash = new RadialGradientBrush
+        {
+            Center = new Point(0.12, 0.0),
+            GradientOrigin = new Point(0.12, 0.0),
+            RadiusX = 0.9,
+            RadiusY = 1.3
+        };
+        wash.GradientStops.Add(new GradientStop(Color.FromArgb(77, accent.R, accent.G, accent.B), 0));
+        wash.GradientStops.Add(new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1));
+        wash.Freeze();
         _glow = new Border
         {
             CornerRadius = new CornerRadius(IslandMetrics.NotificationRadius),
             IsHitTestVisible = false,
             Opacity = 0,
-            Effect = new DropShadowEffect
-            {
-                BlurRadius = 46,
-                ShadowDepth = 0,
-                Opacity = 0.65,
-                Color = accent
-            }
+            Background = wash
         };
         Children.Add(_glow);
 
@@ -182,19 +192,14 @@ public sealed class UsageToastView : Grid, IIslandTick
     {
         if (_played) return;
         _played = true;
-        _meter.Present(Math.Clamp(Usage.ToDisplay, 0, 100));
-
-        // Numbers tick from the old value to the new one alongside the bar.
-        _counter.Value = Usage.FromDisplay;
-        _counter.Target = Usage.ToDisplay;
-        IslandAnimationHub.Kick();
-        var tick = new DelegateTick(_ =>
+        // Numbers read straight off the bar's spring, so the label and the fill move as one (the
+        // old counter integrated at a fixed 1/240 s per frame, so it ran 4x slow at 60 Hz).
+        // Passing `from` also flashes the ghost segment for the distance just lost.
+        if (Usage.ToDisplay >= 0)
         {
-            _to.Text = Math.Round(_counter.Value).ToString("0") + "%";
-            return _counter.Step();
-        });
-        IslandAnimationHub.Add(tick);
-        IslandAnimationHub.Kick();
+            _meter.Changed += UpdateNumber;
+            _meter.Present(Math.Clamp(Usage.ToDisplay, 0, 100), Math.Clamp(Usage.FromDisplay, 0, 100));
+        }
 
         // The delta chip pops with the same spring the rest of the island uses.
         _chipOpacity.To(1);
@@ -219,29 +224,25 @@ public sealed class UsageToastView : Grid, IIslandTick
         return moving;
     }
 
-    private sealed class DelegateTick : IIslandTick
+    private string _lastNumber = "";
+
+    private void UpdateNumber()
     {
-        private readonly Func<double, bool> _fn;
-        public DelegateTick(Func<double, bool> fn) => _fn = fn;
-        public bool Tick(double dt) => _fn(dt);
+        double shown = _meter.Displayed;
+        if (shown < 0) return;
+        string text = Math.Round(shown).ToString("0") + "%";
+        if (text == _lastNumber) return;   // only touch the TextBlock (and re-layout) when it changes
+        _lastNumber = text;
+        _to.Text = text;
     }
 
-    /// <summary>Spring for a displayed number.</summary>
-    private sealed class DoubleSpring
+    /// <summary>Stop animating and leave the frame pump. Called by the shell once the card has
+    /// faded out, so finished cards are not walked every frame.</summary>
+    public void Release()
     {
-        public double Value;
-        public double Target;
-        private double _velocity;
-        public bool Step()
-        {
-            const double stiffness = 150, damping = 24;
-            if (Math.Abs(Target - Value) < 0.05 && Math.Abs(_velocity) < 0.5) { Value = Target; return false; }
-            double accel = -stiffness * (Value - Target) - damping * _velocity;
-            _velocity += accel / 240.0;
-            Value += _velocity / 240.0;
-            if (Math.Abs(Target - Value) < 0.05 && Math.Abs(_velocity) < 0.5) Value = Target;
-            return true;
-        }
+        _meter.Changed -= UpdateNumber;
+        IslandAnimationHub.Remove(_meter);
+        IslandAnimationHub.Remove(this);
     }
 }
 

@@ -51,16 +51,6 @@ public sealed class MacIslandWindow : Window
         };
         Screens.Changed += (_, _) => PositionWindow();
 
-        PointerWheelChanged += (_, e) =>
-        {
-            var volume = MacVolumeService.I;
-            int next = Math.Clamp(Math.Max(0, volume.Volume) + (e.Delta.Y > 0 ? 4 : -4), 0, 100);
-            volume.Set(next);
-            _shell.NoteVolume(next);
-            _shell.ShowHud(IslandHudKind.Volume, next);
-            e.Handled = true;
-        };
-
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, (object? _, DragEventArgs e) => e.DragEffects = DragDropEffects.Copy);
         AddHandler(DragDrop.DropEvent, (object? _, DragEventArgs e) =>
@@ -314,6 +304,8 @@ public sealed class MacIslandShell : UserControl, IMacIslandActions
         clock = MacIslandUi.Num("", 12, MacIslandPalette.Text2);
         clock.Margin = new Thickness(0, 0, 8, 0);
         var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+        right.Children.Add(MacIslandUi.RoundIcon("M3.4 6.6 H16.6 M3.4 13.4 H16.6 M7 4.4 A2.1 2.1 0 1 1 7 8.6 A2.1 2.1 0 1 1 7 4.4 Z M13 11.4 A2.1 2.1 0 1 1 13 15.6 A2.1 2.1 0 1 1 13 11.4 Z",
+            () => MacSettingsWindow.ShowSingleton(), 26, 13, null, "Settings"));
         right.Children.Add(MacIslandUi.RoundIcon("M9.2 3.8 A5.4 5.4 0 1 1 3.8 9.2 A5.4 5.4 0 1 1 9.2 3.8 Z M13.2 13.2 L17 17",
             OpenPalette, 26, 13, null, "Command palette"));
         right.Children.Add(clock);
@@ -738,9 +730,6 @@ public sealed class MacIslandShell : UserControl, IMacIslandActions
     }
 
     // ------------------------------------------------------------------ tick / style
-
-    /// <summary>Keep the poll from announcing a volume change the wheel already showed.</summary>
-    public void NoteVolume(int volume) => _lastVolume = volume;
 
     private void OnTick()
     {

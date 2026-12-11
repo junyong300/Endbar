@@ -41,7 +41,6 @@ public partial class IslandWindow : Window
     private bool _inputMode;
     private Rect _lastRegion;
     private double _lastRadius = -1;
-    private DateTime _lastVolumeHud = DateTime.MinValue;
 
     /// <summary>Set while the process is shutting down so timers do not touch disposed handles.</summary>
     public bool IsShuttingDown { get; private set; }
@@ -84,19 +83,6 @@ public partial class IslandWindow : Window
             UnregisterHotkeys();
         };
 
-        // Mouse wheel over the island = volume knob, with the HUD sliding out of it.
-        PreviewMouseWheel += (_, e) =>
-        {
-            var toggles = AppRuntime.I.Toggles;
-            int next = Math.Clamp(toggles.Volume + (e.Delta > 0 ? 4 : -4), 0, 100);
-            toggles.SetVolume(next);
-            if ((DateTime.UtcNow - _lastVolumeHud).TotalMilliseconds > 90)
-            {
-                _shell.ShowHud(HudKind.Volume, next);
-                _lastVolumeHud = DateTime.UtcNow;
-            }
-            e.Handled = true;
-        };
     }
 
     // ------------------------------------------------------------------ hotkeys

@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Endbar.Core;
+using Endbar.Core.Accounts;
 using Endbar.Core.Island;
 using Endbar.Core.Media;
 using Endbar.UI.Widgets;
@@ -267,6 +268,7 @@ public sealed class HomePage : IIslandPage
         quick.Children.Add(IslandUi.IconButton(IslandGlyphs.Bolt, () => { KeepAwake.Toggle(); IslandActions.Current?.Toast("Keep awake", KeepAwake.Label); }, 32, 15, null, "Keep awake"));
         quick.Children.Add(IslandUi.IconButton(IslandGlyphs.Folder, () => IslandActions.Current?.ShowPage("shelf"), 32, 15, null, "File shelf"));
         quick.Children.Add(IslandUi.IconButton(IslandGlyphs.Search, () => IslandActions.Current?.OpenPalette(), 32, 14, null, "Command palette"));
+        quick.Children.Add(IslandUi.IconButton(IslandGlyphs.Settings, () => AppCommands.OpenSettings(), 32, 15, null, "Settings"));
         foreach (FrameworkElement child in quick.Children) child.Margin = new Thickness(6, 0, 0, 0);
         Grid.SetColumn(quick, 1);
         actions.Children.Add(quick);
@@ -479,6 +481,7 @@ public sealed class HomePage : IIslandPage
 
 public sealed class AiPage : IIslandPage
 {
+    private readonly Grid _root;
     private readonly ScrollViewer _view;
     private readonly StackPanel _list;
 
@@ -486,12 +489,33 @@ public sealed class AiPage : IIslandPage
     public string Title => "AI usage";
     public string Glyph => IslandGlyphs.Sparkle;
     public double PreferredHeight => 402;
-    public FrameworkElement View => _view;
+    public FrameworkElement View => _root;
 
     public AiPage()
     {
+        _root = new Grid();
+        _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+        var toolbar = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        toolbar.Children.Add(IslandPalette.Section("QUOTA WINDOWS"));
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var accounts = IslandUi.RoundButton("Accounts…", IslandPalette.Alpha(Colors.White, 0.08), IslandPalette.Text2,
+            () => SetupWindow.ShowSingleton(), 24, 10);
+        accounts.Margin = new Thickness(0, 0, 6, 0);
+        buttons.Children.Add(accounts);
+        buttons.Children.Add(IslandUi.IconButton(IslandGlyphs.Settings, () => AppCommands.OpenSettings(), 26, 13, null, "Settings"));
+        Grid.SetColumn(buttons, 1);
+        toolbar.Children.Add(buttons);
+        _root.Children.Add(toolbar);
+
         _list = new StackPanel();
         _view = IslandUi.Scroll(_list);
+        Grid.SetRow(_view, 1);
+        _root.Children.Add(_view);
     }
 
     public void Activate() => Refresh(AppRuntime.I);
@@ -517,6 +541,16 @@ public sealed class AiPage : IIslandPage
             hint.TextWrapping = TextWrapping.Wrap;
             hint.MaxWidth = 330;
             empty.Children.Add(hint);
+
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) };
+            actions.Children.Add(IslandUi.RoundButton("Set up accounts…", IslandPalette.Accent, Brushes.White,
+                () => SetupWindow.ShowSingleton(), 28, 14));
+            var settings = IslandUi.RoundButton("Settings…", IslandPalette.Alpha(Colors.White, 0.08), IslandPalette.Text,
+                () => AppCommands.OpenSettings(), 28, 14);
+            settings.Margin = new Thickness(8, 0, 0, 0);
+            actions.Children.Add(settings);
+            empty.Children.Add(actions);
+
             _list.Children.Add(empty);
             return;
         }
@@ -558,7 +592,8 @@ public sealed class AiPage : IIslandPage
         brand.Margin = new Thickness(0, 0, 9, 0);
         header.Children.Add(brand);
         header.Children.Add(IslandPalette.Txt(provider, 12.5, IslandPalette.Text, FontWeights.SemiBold));
-        var plan = AiUsageStore.I.PlanFor(readings[0].Brand)?.Plan ?? "";
+        var plan = PlanLabel(readings[0].Brand);
+        if (plan == provider) plan = "";
         if (!string.IsNullOrWhiteSpace(plan))
         {
             var planChip = IslandPalette.Chip(IslandPalette.Txt(plan, 9.5, IslandPalette.Text2, FontWeights.Medium), IslandPalette.Alpha(Colors.White, 0.06), 6, new Thickness(6, 1.5, 6, 1.5));
@@ -574,6 +609,24 @@ public sealed class AiPage : IIslandPage
             stack.Children.Add(row);
         }
         return card;
+    }
+
+    /// <summary>Plan shown next to the provider name. Reads the live account snapshot so a
+    /// connected account never reports itself as "Not connected".</summary>
+    private static string PlanLabel(string brand)
+    {
+        try
+        {
+            return brand switch
+            {
+                "claude" => AiLive.ClaudeOk ? AiLive.ClaudePlanLabel : "Not connected",
+                "chatgpt" => AiLive.ChatGptOk ? (string.IsNullOrWhiteSpace(AiLive.ChatGpt.Plan) ? "ChatGPT" : AiLive.ChatGpt.Plan) : "Not connected",
+                "opencode" => AiLive.OpenCodeOk ? AiLive.OpenCodePlanLabel : "Not connected",
+                "gemini" => AntigravityUsage.I.Snapshot.Rows.Count > 0 ? "Antigravity" : "Not connected",
+                _ => ""
+            };
+        }
+        catch { return ""; }
     }
 
     private sealed class AiRowView : Grid

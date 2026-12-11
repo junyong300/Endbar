@@ -45,6 +45,7 @@ public static class IslandGlyphs
     public const string Search =
         "M9.2 3.8 A5.4 5.4 0 1 1 3.8 9.2 A5.4 5.4 0 1 1 9.2 3.8 Z M13.2 13.2 L17 17";
     public const string Stack = "M4 6.6 L10 3.4 L16 6.6 L10 9.8 Z M4 10.6 L10 13.8 L16 10.6 M4 14 L10 17.2 L16 14";
+    public const string Settings = "M3.4 6.6 H16.6 M3.4 13.4 H16.6 M7 4.4 A2.1 2.1 0 1 1 7 8.6 A2.1 2.1 0 1 1 7 4.4 Z M13 11.4 A2.1 2.1 0 1 1 13 15.6 A2.1 2.1 0 1 1 13 11.4 Z";
     public const string Close = "M5 5 L15 15 M15 5 L5 15";
     public const string Chevron = "M6.4 8.2 L10 11.8 L13.6 8.2";
     public const string Pin = "M10 3.4 L16.6 10 M12.4 5.8 L7.2 11 L4 14.2 M9 10.4 L6.6 13";
