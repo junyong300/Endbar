@@ -108,6 +108,8 @@ public sealed class AppSettings
     public double UsageDropThreshold { get; set; } = 1.0;
     /// <summary>Show the volume/brightness/battery HUDs out of the island.</summary>
     public bool IslandHuds { get; set; } = true;
+    /// <summary>True once the island has introduced itself, so the intro shows only once.</summary>
+    public bool IslandIntroShown { get; set; }
 
     public bool Locked { get; set; }
     public bool Magnification { get; set; } = true;

@@ -70,7 +70,13 @@ public partial class IslandWindow : Window
             RegisterHotkeys();
             PositionWindow();
         };
-        Loaded += (_, _) => PositionWindow();
+        Loaded += (_, _) =>
+        {
+            PositionWindow();
+            // Layout is only final once the window is loaded; publish the region again so the
+            // click-through halo always matches the pill instead of a zero-width pre-layout rect.
+            Dispatcher.BeginInvoke(new Action(() => _shell.Reapply()), DispatcherPriority.Loaded);
+        };
         Closing += (_, _) => IsShuttingDown = true;
         Closed += (_, _) =>
         {

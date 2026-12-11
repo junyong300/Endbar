@@ -54,6 +54,7 @@ public sealed class IslandHost
 
         _window.Show();
         _window.Deactivated += (_, _) => _window.ReleaseInputFocus();
+
     }
 
     private void OnDropped(UsageDrop drop)

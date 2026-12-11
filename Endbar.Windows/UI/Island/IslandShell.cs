@@ -85,6 +85,15 @@ public sealed class IslandShell : Grid, IIslandActions
 
     public IslandMode Mode => _mode;
 
+    /// <summary>Re-publish the current geometry (used after layout to refresh the window region).</summary>
+    public void Reapply() => Apply();
+
+    /// <summary>True while the user has clicked the island open and it stays until dismissed.</summary>
+    public bool IsPinned => _pinned;
+
+    /// <summary>True while the pointer is over the island (the drop card pauses on hover).</summary>
+    public bool IsPointerInside => _pointerInside;
+
     /// <summary>Current animated size (diagnostics / preview).</summary>
     public Size CurrentSize => new(_width.Value, _height.Value);
 
