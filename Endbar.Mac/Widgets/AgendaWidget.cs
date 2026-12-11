@@ -40,7 +40,7 @@ public sealed class AgendaWidget : MacWidget
 
         if (upcoming.Count == 0)
         {
-            _lines.Children.Add(MacUi.Text("No events", 9.6, Res("Lb.Text3")));
+            _lines.Children.Add(MacUi.Text("No events", 9.6, Res("Eb.Text3")));
             return;
         }
 
@@ -57,16 +57,16 @@ public sealed class AgendaWidget : MacWidget
             Grid.SetColumn(dot, 1);
             dot.Margin = new Thickness(0, 0, 5, 0);
 
-            var when = MacUi.Text(Relative(item.Start, now), 8.4, Res("Lb.Text3"));
+            var when = MacUi.Text(Relative(item.Start, now), 8.4, Res("Eb.Text3"));
             Grid.SetColumn(when, 0);
             when.VerticalAlignment = VerticalAlignment.Center;
 
-            var title = MacUi.Text(item.Title, 9.4, Res("Lb.Text"));
+            var title = MacUi.Text(item.Title, 9.4, Res("Eb.Text"));
             title.TextTrimming = TextTrimming.CharacterEllipsis;
             title.MaxWidth = 96;
             Grid.SetColumn(title, 2);
 
-            var time = MacUi.Text(item.AllDay ? "all day" : item.Start.ToString("HH:mm"), 8.4, Res("Lb.Text3"));
+            var time = MacUi.Text(item.AllDay ? "all day" : item.Start.ToString("HH:mm"), 8.4, Res("Eb.Text3"));
             Grid.SetColumn(time, 3);
 
             row.Children.Add(when);
@@ -92,7 +92,7 @@ public sealed class AgendaWidget : MacWidget
     public override Control CreateCard()
     {
         var root = new StackPanel { Spacing = 8, Width = 320 };
-        root.Children.Add(MacUi.Text("Agenda", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("Agenda", 14, Res("Eb.Text"), FontWeight.SemiBold));
         var list = new StackPanel { Spacing = 6 };
         root.Children.Add(list);
 
@@ -112,7 +112,7 @@ public sealed class AgendaWidget : MacWidget
                     Endbar.Core.SettingsStore.Current.Calendars.Count == 0
                         ? "No calendar feeds added yet."
                         : "Nothing upcoming.",
-                    11, Res("Lb.Text3")));
+                    11, Res("Eb.Text3")));
                 return;
             }
 
@@ -120,9 +120,9 @@ public sealed class AgendaWidget : MacWidget
             {
                 var head = MacUi.Row(6,
                     MacUi.Dot(6, MacUi.A(item.Color, 1)),
-                    MacUi.Text(item.AllDay ? "All day" : item.Start.ToString("ddd HH:mm"), 10, Res("Lb.Text3")),
-                    MacUi.Text(Relative(item.Start, now), 9.5, Res("Lb.Text3")));
-                var title = MacUi.Text(item.Title, 11.5, Res("Lb.Text"), FontWeight.Medium);
+                    MacUi.Text(item.AllDay ? "All day" : item.Start.ToString("ddd HH:mm"), 10, Res("Eb.Text3")),
+                    MacUi.Text(Relative(item.Start, now), 9.5, Res("Eb.Text3")));
+                var title = MacUi.Text(item.Title, 11.5, Res("Eb.Text"), FontWeight.Medium);
                 list.Children.Add(new StackPanel { Spacing = 2, Children = { head, title } });
             }
         }
@@ -135,8 +135,8 @@ public sealed class AgendaWidget : MacWidget
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };

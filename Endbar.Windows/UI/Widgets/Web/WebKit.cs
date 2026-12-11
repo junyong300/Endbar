@@ -40,7 +40,7 @@ internal static class WebKit
         {
             Text = text,
             FontSize = size,
-            Foreground = brush ?? B("Lb.Text"),
+            Foreground = brush ?? B("Eb.Text"),
             FontWeight = weight ?? FontWeights.Normal,
             TextAlignment = align,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -53,7 +53,7 @@ internal static class WebKit
         T(text, size, brush, FontWeights.SemiBold);
 
     public static TextBlock Label(string text, double size = SubSize, Brush? brush = null) =>
-        T(text, size, brush ?? B("Lb.Text2"), FontWeights.Medium);
+        T(text, size, brush ?? B("Eb.Text2"), FontWeights.Medium);
 
     // ------------------------------------------------------------------ glyphs
     public static Path Glyph(string data, double w, double h, Brush fill, FillRule rule = FillRule.EvenOdd)
@@ -87,7 +87,7 @@ internal static class WebKit
     /// <summary>"▲ 19%" in the reference green, drawn inline.</summary>
     public static FrameworkElement Delta(string pct, bool up = true, double size = DeltaSize, Brush? brush = null)
     {
-        var b = brush ?? B("Lb.Green");
+        var b = brush ?? B("Eb.Green");
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
         var tri = Tri(up, Math.Round(size * 0.70, 2), Math.Round(size * 0.58, 2), b);
         tri.Margin = new Thickness(0, 0, Math.Round(size * 0.30, 2), 0.1);
@@ -200,24 +200,24 @@ internal static class WebKit
         SnapsToDevicePixels = true
     };
 
-    public static TextBlock CardTitle(string text) => T(text, 15, B("Lb.Text"), FontWeights.SemiBold);
+    public static TextBlock CardTitle(string text) => T(text, 15, B("Eb.Text"), FontWeights.SemiBold);
 
     public static TextBlock SectionLabel(string text) => new()
     {
         Text = text.ToUpperInvariant(),
         FontSize = 9,
         FontWeight = FontWeights.SemiBold,
-        Foreground = B("Lb.Text3"),
+        Foreground = B("Eb.Text3"),
         Margin = new Thickness(0, 0, 0, 7),
         VerticalAlignment = VerticalAlignment.Center
     };
 
     public static Border Line(double top = 11, double bottom = 11) =>
-        new() { Height = 1, Background = B("Lb.Line"), Margin = new Thickness(0, top, 0, bottom) };
+        new() { Height = 1, Background = B("Eb.Line"), Margin = new Thickness(0, top, 0, bottom) };
 
     public static Border Pill(string text, Brush? fill = null, Brush? fg = null, double size = 10.5)
     {
-        var tb = T(text, size, fg ?? B("Lb.Text2"), FontWeights.Medium, TextAlignment.Center);
+        var tb = T(text, size, fg ?? B("Eb.Text2"), FontWeights.Medium, TextAlignment.Center);
         return new Border
         {
             CornerRadius = new CornerRadius(999),
@@ -251,8 +251,8 @@ internal static class WebKit
         var g = new Grid { Margin = new Thickness(0, 3, 0, 3) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var l = T(label, size, B("Lb.Text2"), FontWeights.Medium);
-        var v = Num(value, valueSize ?? size, valueBrush ?? B("Lb.Text"));
+        var l = T(label, size, B("Eb.Text2"), FontWeights.Medium);
+        var v = Num(value, valueSize ?? size, valueBrush ?? B("Eb.Text"));
         Grid.SetColumn(l, 0);
         Grid.SetColumn(v, 1);
         g.Children.Add(l);
@@ -279,13 +279,13 @@ internal static class WebKit
             var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             var d = new Ellipse { Width = 5.5, Height = 5.5, Fill = new SolidColorBrush(dc), Margin = new Thickness(0, 0, 6, 0) };
             row.Children.Add(d);
-            row.Children.Add(T(title, 12.2, B("Lb.Text"), FontWeights.Medium));
+            row.Children.Add(T(title, 12.2, B("Eb.Text"), FontWeights.Medium));
             mid.Children.Add(row);
         }
-        else mid.Children.Add(T(title, 12.2, B("Lb.Text"), FontWeights.Medium));
+        else mid.Children.Add(T(title, 12.2, B("Eb.Text"), FontWeights.Medium));
         if (!string.IsNullOrEmpty(sub))
         {
-            var s = T(sub, 10, B("Lb.Text3"));
+            var s = T(sub, 10, B("Eb.Text3"));
             s.Margin = new Thickness(0, 1, 0, 0);
             mid.Children.Add(s);
         }
@@ -293,12 +293,12 @@ internal static class WebKit
         g.Children.Add(mid);
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
-        var r = T(right, 11.5, B("Lb.Text2"), FontWeights.Medium, TextAlignment.Right);
+        var r = T(right, 11.5, B("Eb.Text2"), FontWeights.Medium, TextAlignment.Right);
         r.HorizontalAlignment = HorizontalAlignment.Right;
         col.Children.Add(r);
         if (rightSub != null)
         {
-            var r2 = T(rightSub, 9.5, B("Lb.Text3"), null, TextAlignment.Right);
+            var r2 = T(rightSub, 9.5, B("Eb.Text3"), null, TextAlignment.Right);
             r2.HorizontalAlignment = HorizontalAlignment.Right;
             r2.Margin = new Thickness(0, 1, 0, 0);
             col.Children.Add(r2);
@@ -468,9 +468,9 @@ internal static class WebKit
             labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             labels.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var l = T(leftLabel ?? "", 9.5, B("Lb.Text3"));
-            var m = T(midLabel ?? "", 9.5, B("Lb.Text3"), null, TextAlignment.Center);
-            var r = T(rightLabel ?? "", 9.5, B("Lb.Text3"), null, TextAlignment.Right);
+            var l = T(leftLabel ?? "", 9.5, B("Eb.Text3"));
+            var m = T(midLabel ?? "", 9.5, B("Eb.Text3"), null, TextAlignment.Center);
+            var r = T(rightLabel ?? "", 9.5, B("Eb.Text3"), null, TextAlignment.Right);
             r.HorizontalAlignment = HorizontalAlignment.Right;
             Grid.SetColumn(l, 0);
             Grid.SetColumn(m, 1);

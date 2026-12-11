@@ -22,7 +22,7 @@ public sealed class CalendarTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Calendar";
     public override double Aspect => 3.99;
-    public override Color? Tint => Theme.ColorOf("Lb.Blue");
+    public override Color? Tint => Theme.ColorOf("Eb.Blue");
     public override double CardWidth => 420;
 
     // portrait (vertical dock): date chip, event title over two lines, "in 23 min"
@@ -54,9 +54,9 @@ public sealed class CalendarTile : WidgetBase
             VerticalAlignment = VerticalAlignment.Center
         };
         var dateStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        _dow = ProdKit.T("TUE", 5.4, Theme.Brush("Lb.Red"), FontWeights.Bold, TextAlignment.Center);
+        _dow = ProdKit.T("TUE", 5.4, Theme.Brush("Eb.Red"), FontWeights.Bold, TextAlignment.Center);
         _dow.HorizontalAlignment = HorizontalAlignment.Center;
-        _day = ProdKit.T("20", 12.5, Theme.Brush("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center);
+        _day = ProdKit.T("20", 12.5, Theme.Brush("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center);
         _day.HorizontalAlignment = HorizontalAlignment.Center;
         _day.FontFamily = Ui.NumFont;
         _day.Margin = new Thickness(0, -1, 0, 0);
@@ -73,8 +73,8 @@ public sealed class CalendarTile : WidgetBase
         root.Children.Add(_calIcon);
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(5.5, 0, 3, 0) };
-        _title = ProdKit.T("Design review", 8.8, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-        _when = ProdKit.T("4:05 PM · in 23 min", 6.2, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _title = ProdKit.T("Design review", 8.8, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+        _when = ProdKit.T("4:05 PM · in 23 min", 6.2, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _when.Margin = new Thickness(0, 1, 0, 0);
         col.Children.Add(_title);
         col.Children.Add(_when);
@@ -101,9 +101,9 @@ public sealed class CalendarTile : WidgetBase
             HorizontalAlignment = HorizontalAlignment.Center
         };
         var chipStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        _vDow = ProdKit.T("TUE", 5.4, Theme.Brush("Lb.Red"), FontWeights.Bold, TextAlignment.Center);
+        _vDow = ProdKit.T("TUE", 5.4, Theme.Brush("Eb.Red"), FontWeights.Bold, TextAlignment.Center);
         _vDow.HorizontalAlignment = HorizontalAlignment.Center;
-        _vDay = ProdKit.T("20", 12.5, Theme.Brush("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center);
+        _vDay = ProdKit.T("20", 12.5, Theme.Brush("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center);
         _vDay.HorizontalAlignment = HorizontalAlignment.Center;
         _vDay.FontFamily = Ui.NumFont;
         _vDay.Margin = new Thickness(0, -1, 0, 0);
@@ -111,7 +111,7 @@ public sealed class CalendarTile : WidgetBase
         chipStack.Children.Add(_vDay);
         chip.Child = chipStack;
         _portrait.Children.Add(chip);
-        _vTitle = ProdKit.T("Design review", 6.6, Theme.Brush("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center);
+        _vTitle = ProdKit.T("Design review", 6.6, Theme.Brush("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center);
         _vTitle.TextWrapping = TextWrapping.Wrap;
         _vTitle.TextTrimming = TextTrimming.CharacterEllipsis;
         _vTitle.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
@@ -119,7 +119,7 @@ public sealed class CalendarTile : WidgetBase
         _vTitle.MaxHeight = 16.9;   // two lines
         _vTitle.Margin = new Thickness(0, 4, 0, 0);
         _portrait.Children.Add(_vTitle);
-        _vWhen = ProdKit.T("in 23 min", 5.6, Theme.Brush("Lb.Text2"), FontWeights.Medium, TextAlignment.Center);
+        _vWhen = ProdKit.T("in 23 min", 5.6, Theme.Brush("Eb.Text2"), FontWeights.Medium, TextAlignment.Center);
         _vWhen.TextTrimming = TextTrimming.CharacterEllipsis;
         _vWhen.Margin = new Thickness(0, 1.5, 0, 0);
         _portrait.Children.Add(_vWhen);
@@ -304,14 +304,14 @@ public sealed class CalendarCard : Border
         header.Children.Add(nav);
         root.Children.Add(header);
 
-        _month = ProdKit.T("October 2026", 13, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _month = ProdKit.T("October 2026", 13, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         _month.Margin = new Thickness(0, 12, 0, 6);
         root.Children.Add(_month);
 
         var week = new UniformGrid { Columns = 7, Height = 22 };
         foreach (var letter in new[] { "M", "T", "W", "T", "F", "S", "S" })
         {
-            var tb = ProdKit.T(letter, 10, Theme.Brush("Lb.Text3"), FontWeights.SemiBold, TextAlignment.Center);
+            var tb = ProdKit.T(letter, 10, Theme.Brush("Eb.Text3"), FontWeights.SemiBold, TextAlignment.Center);
             tb.HorizontalAlignment = HorizontalAlignment.Center;
             week.Children.Add(tb);
         }
@@ -348,7 +348,7 @@ public sealed class CalendarCard : Border
             Background = Ui.A(Colors.White, 0.08),
             Margin = new Thickness(0, 0, 4, 0),
             Cursor = System.Windows.Input.Cursors.Hand,
-            Child = ProdKit.T(glyph, 13, Theme.Brush("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center)
+            Child = ProdKit.T(glyph, 13, Theme.Brush("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center)
         };
         ((TextBlock)b.Child).HorizontalAlignment = HorizontalAlignment.Center;
         b.MouseLeftButtonUp += (_, e) => { e.Handled = true; act(); };
@@ -395,11 +395,11 @@ public sealed class CalendarCard : Border
             var dayEvents = byDay.TryGetValue(_selected, out var list2) ? list2.OrderBy(e => e.Start).ToList() : new List<CalendarEvent>();
             if (dayEvents.Count == 0)
             {
-                _agenda.Children.Add(ProdKit.T("Nothing scheduled — enjoy the quiet.", 11.5, Theme.Brush("Lb.Text3")));
+                _agenda.Children.Add(ProdKit.T("Nothing scheduled — enjoy the quiet.", 11.5, Theme.Brush("Eb.Text3")));
                 var upcoming = events.Where(e => e.Start >= DateTime.Now).OrderBy(e => e.Start).Take(4).ToList();
                 if (upcoming.Count > 0)
                 {
-                    var cap = ProdKit.T("Upcoming", 9.5, Theme.Brush("Lb.Text3"), FontWeights.SemiBold);
+                    var cap = ProdKit.T("Upcoming", 9.5, Theme.Brush("Eb.Text3"), FontWeights.SemiBold);
                     cap.Margin = new Thickness(0, 10, 0, 2);
                     _agenda.Children.Add(cap);
                     foreach (var ev in upcoming) _agenda.Children.Add(AgendaRow(ev, true));
@@ -429,7 +429,7 @@ public sealed class CalendarCard : Border
         g.Children.Add(bg);
 
         var num = ProdKit.T(date.Day.ToString(), 11.5,
-            inMonth ? Theme.Brush("Lb.Text") : Theme.Brush("Lb.Text3"),
+            inMonth ? Theme.Brush("Eb.Text") : Theme.Brush("Eb.Text3"),
             isToday ? FontWeights.SemiBold : FontWeights.Normal, TextAlignment.Center);
         num.HorizontalAlignment = HorizontalAlignment.Center;
         num.VerticalAlignment = VerticalAlignment.Top;
@@ -441,7 +441,7 @@ public sealed class CalendarCard : Border
                 Width = 21,
                 Height = 21,
                 CornerRadius = new CornerRadius(10.5),
-                Background = Theme.Brush("Lb.Accent"),
+                Background = Theme.Brush("Eb.Accent"),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 2, 0, 0)
@@ -451,7 +451,7 @@ public sealed class CalendarCard : Border
         }
         else if (selected)
         {
-            num.Foreground = Theme.Brush("Lb.Text");
+            num.Foreground = Theme.Brush("Eb.Text");
         }
         g.Children.Add(num);
 
@@ -499,11 +499,11 @@ public sealed class CalendarCard : Border
         g.Children.Add(dot);
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        col.Children.Add(ProdKit.T(ev.Title, 12, Theme.Brush("Lb.Text"), FontWeights.Medium));
+        col.Children.Add(ProdKit.T(ev.Title, 12, Theme.Brush("Eb.Text"), FontWeights.Medium));
         var sub = withDate
             ? ev.Start.ToString("ddd d MMM · ", System.Globalization.CultureInfo.InvariantCulture) + CalendarTile.Hour12(ev.Start)
             : CalendarTile.Hour12(ev.Start) + (string.IsNullOrEmpty(ev.Location) ? "" : " · " + ev.Location);
-        col.Children.Add(ProdKit.T(sub, 10, Theme.Brush("Lb.Text3")));
+        col.Children.Add(ProdKit.T(sub, 10, Theme.Brush("Eb.Text3")));
         Grid.SetColumn(col, 1);
         g.Children.Add(col);
 

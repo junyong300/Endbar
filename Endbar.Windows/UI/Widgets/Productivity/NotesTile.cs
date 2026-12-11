@@ -16,7 +16,7 @@ public sealed class NotesTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Notes";
     public override double Aspect => 3.57;
-    public override Color? Tint => Theme.ColorOf("Lb.Yellow");
+    public override Color? Tint => Theme.ColorOf("Eb.Yellow");
     public override double CardWidth => 440;
 
     public NotesTile()
@@ -33,8 +33,8 @@ public sealed class NotesTile : WidgetBase
         root.Children.Add(icon);
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 4, 0) };
-        _title = ProdKit.T("Meeting notes", 8.4, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-        _preview = ProdKit.T("Discuss launch timeline and assign…", 6.2, Theme.Brush("Lb.Text2"));
+        _title = ProdKit.T("Meeting notes", 8.4, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+        _preview = ProdKit.T("Discuss launch timeline and assign…", 6.2, Theme.Brush("Eb.Text2"));
         _preview.TextWrapping = TextWrapping.Wrap;
         _preview.LineHeight = 7.4;
         _preview.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
@@ -46,7 +46,7 @@ public sealed class NotesTile : WidgetBase
         Grid.SetColumn(col, 1);
         root.Children.Add(col);
 
-        var edit = ProdKit.RoundButton(15, Ui.A(Colors.White, 0.10), ProdKit.Shape(ProdKit.PencilData, 6.6, 6.6, Theme.Brush("Lb.Text")));
+        var edit = ProdKit.RoundButton(15, Ui.A(Colors.White, 0.10), ProdKit.Shape(ProdKit.PencilData, 6.6, 6.6, Theme.Brush("Eb.Text")));
         edit.Margin = new Thickness(0, 0, 6, 0);
         Grid.SetColumn(edit, 2);
         root.Children.Add(edit);
@@ -127,7 +127,7 @@ public sealed class NotesCard : Border
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.Children.Add(ProdKit.CardTitle("Notes"));
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        _status = ProdKit.T("Saved", 10, Theme.Brush("Lb.Text3"));
+        _status = ProdKit.T("Saved", 10, Theme.Brush("Eb.Text3"));
         _status.Margin = new Thickness(0, 0, 10, 0);
         right.Children.Add(_status);
         var add = ProdKit.PillButton("New note", () =>
@@ -145,8 +145,8 @@ public sealed class NotesCard : Border
         {
             FontSize = 17,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
-            CaretBrush = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
+            CaretBrush = Theme.Brush("Eb.Text"),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Padding = new Thickness(0),
@@ -154,15 +154,15 @@ public sealed class NotesCard : Border
             Text = "Meeting notes"
         };
         root.Children.Add(_title);
-        _date = ProdKit.T("", 10, Theme.Brush("Lb.Text3"));
+        _date = ProdKit.T("", 10, Theme.Brush("Eb.Text3"));
         _date.Margin = new Thickness(0, 2, 0, 8);
         root.Children.Add(_date);
 
         _body = new TextBox
         {
             FontSize = 12.5,
-            Foreground = Theme.Brush("Lb.Text2"),
-            CaretBrush = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text2"),
+            CaretBrush = Theme.Brush("Eb.Text"),
             Background = Ui.A(Colors.White, 0.05),
             BorderThickness = new Thickness(0),
             Padding = new Thickness(10),
@@ -244,9 +244,9 @@ public sealed class NotesCard : Border
             var row = new Grid { Height = 34, Cursor = System.Windows.Input.Cursors.Hand };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var t = ProdKit.T(n.Title, 12, Theme.Brush("Lb.Text"), n == _current ? FontWeights.SemiBold : FontWeights.Normal);
+            var t = ProdKit.T(n.Title, 12, Theme.Brush("Eb.Text"), n == _current ? FontWeights.SemiBold : FontWeights.Normal);
             row.Children.Add(t);
-            var when = ProdKit.T(Human(n.UpdatedAt), 10, Theme.Brush("Lb.Text3"), null, TextAlignment.Right);
+            var when = ProdKit.T(Human(n.UpdatedAt), 10, Theme.Brush("Eb.Text3"), null, TextAlignment.Right);
             Grid.SetColumn(when, 1);
             row.Children.Add(when);
             row.MouseLeftButtonUp += (_, e) =>
@@ -258,6 +258,6 @@ public sealed class NotesCard : Border
             _list.Children.Add(row);
         }
         if (_list.Children.Count == 0)
-            _list.Children.Add(ProdKit.T("No notes yet.", 11, Theme.Brush("Lb.Text3")));
+            _list.Children.Add(ProdKit.T("No notes yet.", 11, Theme.Brush("Eb.Text3")));
     }
 }

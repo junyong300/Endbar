@@ -27,7 +27,7 @@ internal static class WebStat
     /// <summary>Small "12 today" style pair: bold number + muted label.</summary>
     public static StackPanel Pair(string number, string label, double numSize = 7.9, double labelSize = 6.9)
     {
-        var num = WebKit.Num(number, numSize, WebKit.B("Lb.Text"));
+        var num = WebKit.Num(number, numSize, WebKit.B("Eb.Text"));
         num.FontFamily = Ui.NumFont;
         var lab = WebKit.Label(label, labelSize);
         lab.Margin = new Thickness(1.5, 0, 0, 0);
@@ -67,11 +67,11 @@ internal sealed class GithubActivityWidget : WidgetBase
     public GithubActivityWidget()
     {
         var s = WebStatsStore.I;
-        _today = WebKit.Num("6", 7.7, WebKit.B("Lb.Text"));
+        _today = WebKit.Num("6", 7.7, WebKit.B("Eb.Text"));
         _today.FontFamily = Ui.NumFont;
-        _week = WebKit.Num("37", 7.7, WebKit.B("Lb.Text"));
+        _week = WebKit.Num("37", 7.7, WebKit.B("Eb.Text"));
         _week.FontFamily = Ui.NumFont;
-        _streak = WebKit.Num("23", 7.7, WebKit.B("Lb.Text"));
+        _streak = WebKit.Num("23", 7.7, WebKit.B("Eb.Text"));
         _streak.FontFamily = Ui.NumFont;
 
         var header = new StackPanel
@@ -150,7 +150,7 @@ internal sealed class GithubWidget : WidgetBase
 
     public GithubWidget()
     {
-        _value = WebKit.Num("7", WebKit.ValueSize + 0.4, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("7", WebKit.ValueSize + 0.4, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _sub = WebKit.Label("Unread – yourname", 7.0);
         var text = WebKit.Lines(_value, _sub);
@@ -216,7 +216,7 @@ internal sealed class GithubOverviewWidget : WidgetBase
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var l = WebKit.Label(label, 6.7);
-        valueText = WebKit.Num(value, 8.4, WebKit.B("Lb.Text"));
+        valueText = WebKit.Num(value, 8.4, WebKit.B("Eb.Text"));
         valueText.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(l, 0);
         Grid.SetColumn(valueText, 1);
@@ -255,9 +255,9 @@ internal sealed class LeetcodeStatsWidget : WidgetBase
 
     public LeetcodeStatsWidget()
     {
-        _solved = WebKit.Num("412", 7.8, WebKit.B("Lb.Text"));
+        _solved = WebKit.Num("412", 7.8, WebKit.B("Eb.Text"));
         _solved.FontFamily = Ui.NumFont;
-        _streak = WebKit.Num("14", 7.8, WebKit.B("Lb.Text"));
+        _streak = WebKit.Num("14", 7.8, WebKit.B("Eb.Text"));
         _streak.FontFamily = Ui.NumFont;
 
         var left = WebKit.Inline(_solved, WebKit.Label(" solved", 6.8));
@@ -404,8 +404,8 @@ internal sealed class GithubCard : Border
         var s = WebStatsStore.I;
         var col = new StackPanel();
         var filter = new StackPanel { Orientation = Orientation.Horizontal };
-        filter.Children.Add(WebKit.Pill("Unread", WebKit.W(0.12), WebKit.B("Lb.Text"), 10));
-        var all = WebKit.Pill("All", null, WebKit.B("Lb.Text2"), 10);
+        filter.Children.Add(WebKit.Pill("Unread", WebKit.W(0.12), WebKit.B("Eb.Text"), 10));
+        var all = WebKit.Pill("All", null, WebKit.B("Eb.Text2"), 10);
         all.Margin = new Thickness(5, 0, 0, 0);
         filter.Children.Add(all);
         col.Children.Add(WebKit.Header("GitHub", filter));
@@ -467,7 +467,7 @@ internal sealed class GithubOverviewCard : Border
 
         col.Children.Add(WebKit.Line(12, 10));
         col.Children.Add(WebKit.SectionLabel("Stars"));
-        var stars = WebKit.Inline(WebKit.Num(s.GhovStars.ToString(), 20, WebKit.B("Lb.Text")),
+        var stars = WebKit.Inline(WebKit.Num(s.GhovStars.ToString(), 20, WebKit.B("Eb.Text")),
             WebKit.DeltaGap(WebKit.Delta("+" + s.StarsThisWeek + " this week", true, 10), 8));
         col.Children.Add(stars);
         var chart = WebKit.Chart(WebStatsStore.StarSeries, Color.FromRgb(0xFF, 0xD6, 0x0A), 64, null, null, true,
@@ -506,7 +506,7 @@ internal sealed class LeetcodeCard : Border
             Margin = new Thickness(0, 0, 14, 0)
         };
         var ringText = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        ringText.Children.Add(WebKit.Num(s.LeetCodeSolved.ToString(), 18, WebKit.B("Lb.Text")));
+        ringText.Children.Add(WebKit.Num(s.LeetCodeSolved.ToString(), 18, WebKit.B("Eb.Text")));
         ringText.Children.Add(WebKit.Label("solved", 9.5));
         ring.Content = ringText;
         Grid.SetColumn(ring, 0);
@@ -514,7 +514,7 @@ internal sealed class LeetcodeCard : Border
 
         var right = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         right.Children.Add(WebKit.Inline(WebKit.Label("Streak", 10.5),
-            WebKit.Gap(WebKit.Num(s.LeetCodeStreak + " days", 12, WebKit.B("Lb.Text")), 6)));
+            WebKit.Gap(WebKit.Num(s.LeetCodeStreak + " days", 12, WebKit.B("Eb.Text")), 6)));
         foreach (var d in new (string Name, string Value, Color C)[]
                  {
                      ("Easy", "148 / 190", Color.FromRgb(0x30, 0xD1, 0x58)),
@@ -532,7 +532,7 @@ internal sealed class LeetcodeCard : Border
                 VerticalAlignment = VerticalAlignment.Center
             });
             row.Children.Add(WebKit.Label(d.Name, 10.5));
-            row.Children.Add(WebKit.Gap(WebKit.Num(d.Value, 10.5, WebKit.B("Lb.Text")), 6));
+            row.Children.Add(WebKit.Gap(WebKit.Num(d.Value, 10.5, WebKit.B("Eb.Text")), 6));
             right.Children.Add(row);
         }
         Grid.SetColumn(right, 1);

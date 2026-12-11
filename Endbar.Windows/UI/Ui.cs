@@ -17,7 +17,7 @@ public static class Ui
         {
             Text = text,
             FontSize = size,
-            Foreground = brush ?? Theme.Brush("Lb.Text"),
+            Foreground = brush ?? Theme.Brush("Eb.Text"),
             FontWeight = weight ?? FontWeights.Normal,
             TextAlignment = align,
             TextTrimming = TextTrimming.CharacterEllipsis,

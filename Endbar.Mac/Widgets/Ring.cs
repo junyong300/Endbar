@@ -26,8 +26,8 @@ public sealed class Ring : Control
 
     public string CenterText { get; set; } = "";
     public string Caption { get; set; } = "";
-    public IBrush ArcBrush { get; set; } = MacTheme.Brush("Lb.Text");
-    public IBrush TrackBrush { get; set; } = MacTheme.Brush("Lb.Track");
+    public IBrush ArcBrush { get; set; } = MacTheme.Brush("Eb.Text");
+    public IBrush TrackBrush { get; set; } = MacTheme.Brush("Eb.Track");
     public double Thickness { get; set; } = 3;
 
     public override void Render(DrawingContext ctx)
@@ -48,14 +48,14 @@ public sealed class Ring : Control
         var size2 = Math.Max(6, size * 0.26);
         var text = new FormattedText(CenterText, System.Globalization.CultureInfo.InvariantCulture,
             FlowDirection.LeftToRight, new Typeface(MacUi.NumFont, FontStyle.Normal, FontWeight.SemiBold),
-            size2, MacTheme.Brush("Lb.Text"));
+            size2, MacTheme.Brush("Eb.Text"));
         ctx.DrawText(text, new Point(center.X - text.Width / 2, center.Y - text.Height / 2 - (Caption.Length > 0 ? 1 : 0)));
 
         if (Caption.Length > 0)
         {
             var caption = new FormattedText(Caption, System.Globalization.CultureInfo.InvariantCulture,
                 FlowDirection.LeftToRight, new Typeface(MacUi.TxtFont), Math.Max(5.5, size * 0.13),
-                MacTheme.Brush("Lb.Text3"));
+                MacTheme.Brush("Eb.Text3"));
             ctx.DrawText(caption, new Point(center.X - caption.Width / 2, center.Y + text.Height / 2 - 1));
         }
 

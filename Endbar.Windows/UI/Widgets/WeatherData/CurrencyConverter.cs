@@ -65,13 +65,13 @@ public static class CurrencyConverter
             Text = "Currency",
             FontSize = 11,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text2")
+            Foreground = Theme.Brush("Eb.Text2")
         });
 
         root.Children.Add(new Rectangle
         {
             Height = 1,
-            Fill = Theme.Brush("Lb.Line"),
+            Fill = Theme.Brush("Eb.Line"),
             Margin = new Thickness(0, 10, 0, 10)
         });
 
@@ -82,7 +82,7 @@ public static class CurrencyConverter
         {
             Text = RateLine(from, to),
             FontSize = 10.5,
-            Foreground = Theme.Brush("Lb.Text3"),
+            Foreground = Theme.Brush("Eb.Text3"),
             Margin = new Thickness(0, 10, 0, 0)
         });
         return root;
@@ -99,7 +99,7 @@ public static class CurrencyConverter
         var tag = new Border
         {
             CornerRadius = new CornerRadius(8),
-            Background = Theme.Brush("Lb.Track"),
+            Background = Theme.Brush("Eb.Track"),
             Padding = new Thickness(9, 5, 9, 5),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -108,7 +108,7 @@ public static class CurrencyConverter
                 Text = code,
                 FontSize = 11,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = Theme.Brush("Lb.Text")
+                Foreground = Theme.Brush("Eb.Text")
             }
         };
         Grid.SetColumn(tag, 0);
@@ -120,7 +120,7 @@ public static class CurrencyConverter
             FontSize = primary ? 20 : 17,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = primary ? Theme.Brush("Lb.Text") : Theme.Brush("Lb.Text2"),
+            Foreground = primary ? Theme.Brush("Eb.Text") : Theme.Brush("Eb.Text2"),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right
         };
@@ -130,7 +130,7 @@ public static class CurrencyConverter
         var line = new Rectangle
         {
             Height = 1,
-            Fill = Theme.Brush("Lb.Line"),
+            Fill = Theme.Brush("Eb.Line"),
             VerticalAlignment = VerticalAlignment.Bottom
         };
         Grid.SetColumn(line, 1);

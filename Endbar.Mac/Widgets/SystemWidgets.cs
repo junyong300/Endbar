@@ -23,9 +23,9 @@ public sealed class WeatherWidget : MacWidget
 
     public WeatherWidget()
     {
-        _glyph = MacUi.Text("☀", 15, Res("Lb.Text"));
-        _temp = MacUi.Number("--°", 17, Res("Lb.Text"));
-        _range = MacUi.Text("", 8.8, Res("Lb.Text3"));
+        _glyph = MacUi.Text("☀", 15, Res("Eb.Text"));
+        _temp = MacUi.Number("--°", 17, Res("Eb.Text"));
+        _range = MacUi.Text("", 8.8, Res("Eb.Text3"));
 
         var text = new StackPanel { Orientation = Orientation.Vertical, Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(_temp);
@@ -107,8 +107,8 @@ public sealed class WeatherWidget : MacWidget
         var root = new StackPanel { Spacing = 10, Width = 280 };
         if (!w.IsLive)
         {
-            root.Children.Add(MacUi.Text("Weather", 14, Res("Lb.Text"), FontWeight.SemiBold));
-            var hint = MacUi.Text("No current conditions yet. Check the city in Settings, then refresh.", 11, Res("Lb.Text3"));
+            root.Children.Add(MacUi.Text("Weather", 14, Res("Eb.Text"), FontWeight.SemiBold));
+            var hint = MacUi.Text("No current conditions yet. Check the city in Settings, then refresh.", 11, Res("Eb.Text3"));
             hint.TextWrapping = TextWrapping.Wrap;
             hint.MaxWidth = 250;
             root.Children.Add(hint);
@@ -116,21 +116,21 @@ public sealed class WeatherWidget : MacWidget
             return Card(root);
         }
         root.Children.Add(MacUi.Row(8,
-            MacUi.Text(Glyph(w.Code, w.IsDay), 26, Res("Lb.Text")),
+            MacUi.Text(Glyph(w.Code, w.IsDay), 26, Res("Eb.Text")),
             new StackPanel
             {
                 Spacing = 1,
                 Children =
                 {
-                    MacUi.Number(Math.Round(w.TempC) + "°", 24, Res("Lb.Text")),
-                    MacUi.Text($"{Describe(w.Code)} · {w.City}", 10.5, Res("Lb.Text3"))
+                    MacUi.Number(Math.Round(w.TempC) + "°", 24, Res("Eb.Text")),
+                    MacUi.Text($"{Describe(w.Code)} · {w.City}", 10.5, Res("Eb.Text3"))
                 }
             }));
 
-        root.Children.Add(MacUi.Text($"High {Math.Round(w.HighC)}°   Low {Math.Round(w.LowC)}°", 11, Res("Lb.Text2")));
-        root.Children.Add(MacUi.Text($"Wind {Math.Round(w.WindKmh)} km/h   Rain {w.RainMm:0.#} mm", 11, Res("Lb.Text2")));
-        root.Children.Add(MacUi.Text($"Pressure {Math.Round(w.PressureHpa)} hPa   UV {w.Uv:0.#}", 11, Res("Lb.Text2")));
-        root.Children.Add(MacUi.Text("Live from Open-Meteo", 9.5, Res("Lb.Text3")));
+        root.Children.Add(MacUi.Text($"High {Math.Round(w.HighC)}°   Low {Math.Round(w.LowC)}°", 11, Res("Eb.Text2")));
+        root.Children.Add(MacUi.Text($"Wind {Math.Round(w.WindKmh)} km/h   Rain {w.RainMm:0.#} mm", 11, Res("Eb.Text2")));
+        root.Children.Add(MacUi.Text($"Pressure {Math.Round(w.PressureHpa)} hPa   UV {w.Uv:0.#}", 11, Res("Eb.Text2")));
+        root.Children.Add(MacUi.Text("Live from Open-Meteo", 9.5, Res("Eb.Text3")));
 
         return Card(root);
     }
@@ -139,8 +139,8 @@ public sealed class WeatherWidget : MacWidget
     {
         Padding = new Thickness(16),
         CornerRadius = new CornerRadius(14),
-        Background = MacTheme.Brush("Lb.Panel"),
-        BorderBrush = MacTheme.Brush("Lb.Line"),
+        Background = MacTheme.Brush("Eb.Panel"),
+        BorderBrush = MacTheme.Brush("Eb.Line"),
         BorderThickness = new Thickness(1),
         Child = content
     };
@@ -161,9 +161,9 @@ public sealed class AiLimitsWidget : MacWidget
     public AiLimitsWidget()
     {
         _claudeMeter = new Meter { Height = 3, Radius = 1.5, FillBrush = MacUi.A(Col("claude"), 1) };
-        _claudeValue = MacUi.Num("-", 9.2, Res("Lb.Text"));
-        _openMeter = new Meter { Height = 3, Radius = 1.5, FillBrush = Res("Lb.Text") };
-        _openValue = MacUi.Num("-", 9.2, Res("Lb.Text"));
+        _claudeValue = MacUi.Num("-", 9.2, Res("Eb.Text"));
+        _openMeter = new Meter { Height = 3, Radius = 1.5, FillBrush = Res("Eb.Text") };
+        _openValue = MacUi.Num("-", 9.2, Res("Eb.Text"));
 
         var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(Line("Claude", _claudeMeter, _claudeValue));
@@ -178,7 +178,7 @@ public sealed class AiLimitsWidget : MacWidget
         grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(46)));
         grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
         grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-        var text = MacUi.Text(label, 8.6, MacTheme.Brush("Lb.Text2"));
+        var text = MacUi.Text(label, 8.6, MacTheme.Brush("Eb.Text2"));
         Grid.SetColumn(text, 0);
         Grid.SetColumn(meter, 1);
         Grid.SetColumn(value, 2);

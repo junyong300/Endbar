@@ -17,15 +17,15 @@ public sealed class ContextMenuBuilder
 
     public ContextMenuBuilder()
     {
-        _menu.Style = (Style)Application.Current.FindResource("LbContextMenu");
-        _menu.Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("Lb.Text");
+        _menu.Style = (Style)Application.Current.FindResource("EbContextMenu");
+        _menu.Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("Eb.Text");
         _menu.FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI");
     }
 
     public void Item(string label, Action action, bool isChecked = false, string? shortcut = null)
     {
         var item = new MenuItem { Header = label, FontSize = 12.5 };
-        item.Style = (Style)Application.Current.FindResource("LbMenuItem");
+        item.Style = (Style)Application.Current.FindResource("EbMenuItem");
         if (shortcut != null)
         {
             var grid = new Grid();
@@ -48,7 +48,7 @@ public sealed class ContextMenuBuilder
     public void Separator()
     {
         var sep = new Separator();
-        sep.Style = (Style)Application.Current.FindResource("LbSeparator");
+        sep.Style = (Style)Application.Current.FindResource("EbSeparator");
         _menu.Items.Add(sep);
     }
 

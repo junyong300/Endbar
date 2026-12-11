@@ -33,11 +33,11 @@ public sealed class TotalRevenueTile : WidgetBase
         {
             Value = 57,
             Thickness = 2.8,
-            RingBrush = Theme.Brush("Lb.Green"),
-            TrackBrush = Theme.Brush("Lb.Track")
+            RingBrush = Theme.Brush("Eb.Green"),
+            TrackBrush = Theme.Brush("Eb.Track")
         };
         ringBox.Children.Add(_ring);
-        _ringValue = Ui.Num("57%", 9.6, Theme.Brush("Lb.Text"));
+        _ringValue = Ui.Num("57%", 9.6, Theme.Brush("Eb.Text"));
         _ringValue.FontFamily = Ui.NumFont;
         _ringValue.HorizontalAlignment = HorizontalAlignment.Center;
         _ringValue.VerticalAlignment = VerticalAlignment.Center;
@@ -63,11 +63,11 @@ public sealed class TotalRevenueTile : WidgetBase
         grid.Children.Add(ringBox);
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 3) };
-        _value = Ui.Num("$8,551", 13.0, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("$8,551", 13.0, Theme.Brush("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _value.LineHeight = 17;
         _value.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-        _sub = Ui.Text("", 6.8, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _sub = Ui.Text("", 6.8, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _sub.FontFamily = Ui.TxtFont;
         _sub.LineHeight = 9;
         _sub.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
@@ -123,11 +123,11 @@ public class BrandRevenueTile : WidgetBase
             HorizontalAlignment = HorizontalAlignment.Left,
             Margin = new Thickness(7, 0, 0, 5)
         };
-        _value = Ui.Num("$0", 15.4, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("$0", 15.4, Theme.Brush("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _value.LineHeight = 17;
         _value.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-        var sub = Ui.Text("net revenue - 30 days", 6.6, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        var sub = Ui.Text("net revenue - 30 days", 6.6, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         sub.FontFamily = Ui.TxtFont;
         sub.LineHeight = 9.5;
         sub.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
@@ -194,7 +194,7 @@ public class BrandChartTile : WidgetBase
         Grid.SetColumn(badge, 0);
         head.Children.Add(badge);
 
-        var label = Ui.Text("Net revenue", 8.8, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        var label = Ui.Text("Net revenue", 8.8, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         label.FontFamily = Ui.TxtFont;
         label.VerticalAlignment = VerticalAlignment.Top;
         label.Margin = new Thickness(0, 0.5, 0, 0);
@@ -202,11 +202,11 @@ public class BrandChartTile : WidgetBase
         head.Children.Add(label);
 
         var right = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right };
-        _value = Ui.Num("$0", 10.6, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("$0", 10.6, Theme.Brush("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _value.HorizontalAlignment = HorizontalAlignment.Right;
         _value.TextAlignment = TextAlignment.Right;
-        _delta = Ui.Num("", 7.0, Theme.Brush("Lb.Green"));
+        _delta = Ui.Num("", 7.0, Theme.Brush("Eb.Green"));
         _delta.FontFamily = Ui.NumFont;
         _delta.HorizontalAlignment = HorizontalAlignment.Right;
         _delta.TextAlignment = TextAlignment.Right;
@@ -219,8 +219,8 @@ public class BrandChartTile : WidgetBase
 
         _chart = new RevenueSpark
         {
-            Stroke = Theme.Brush("Lb.Green"),
-            Fill = Ui.Grad(FinanceBrands.Alpha(Col("Lb.Green"), 0.30), FinanceBrands.Alpha(Col("Lb.Green"), 0.02)),
+            Stroke = Theme.Brush("Eb.Green"),
+            Fill = Ui.Grad(FinanceBrands.Alpha(Col("Eb.Green"), 0.30), FinanceBrands.Alpha(Col("Eb.Green"), 0.02)),
             Thickness = 1.6,
             Amplitude = 0.40,
             Margin = new Thickness(0, 1, 0, 0)
@@ -239,7 +239,7 @@ public class BrandChartTile : WidgetBase
             if (brand == null) return;
             _value.Text = Fmt.Money(Math.Round(brand.Net14));
             _delta.Text = (brand.Delta < 0 ? "▼ " : "▲ ") + Math.Abs(brand.Delta).ToString("0") + "%";
-            _delta.Foreground = brand.Delta < 0 ? Theme.Brush("Lb.Red") : Theme.Brush("Lb.Green");
+            _delta.Foreground = brand.Delta < 0 ? Theme.Brush("Eb.Red") : Theme.Brush("Eb.Green");
             _chart.Values = brand.Series;
         }
         catch { }

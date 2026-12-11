@@ -25,7 +25,7 @@ internal static class Compact
         FontFamily = MacUi.NumFont,
         HorizontalAlignment = HorizontalAlignment.Center,
         VerticalAlignment = VerticalAlignment.Center,
-        Foreground = MacTheme.Brush("Lb.Text")
+        Foreground = MacTheme.Brush("Eb.Text")
     };
 
     public static TextBlock Caption(string text, double size = 7.6) => new()
@@ -36,7 +36,7 @@ internal static class Compact
         TextTrimming = TextTrimming.CharacterEllipsis,
         MaxWidth = TileWidth - 6,
         VerticalAlignment = VerticalAlignment.Center,
-        Foreground = MacTheme.Brush("Lb.Text3")
+        Foreground = MacTheme.Brush("Eb.Text3")
     };
 
     public static Meter Bar(double value, IBrush brush) => new()

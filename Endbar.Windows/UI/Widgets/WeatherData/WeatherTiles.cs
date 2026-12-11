@@ -33,19 +33,19 @@ public sealed class WeatherTile : WxTileBase
     {
         _icon = new WxIcon(WxKind.Sun, 20.9);
         Place(Board, _icon, 11.1, 11.6);
-        _temp = WxText.Add(Board, "36°", 15.6, 40.5, 11.5, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _temp = WxText.Add(Board, "36°", 15.6, 40.5, 11.5, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Left, Ui.NumFont);
-        _range = WxText.Add(Board, "H 41° L 29°", 6.7, 40.3, 28.3, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _range = WxText.Add(Board, "H 41° L 29°", 6.7, 40.3, 28.3, Theme.Brush("Eb.Text2"), FontWeights.Medium);
 
         _portrait = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 4, 3, 4) };
         _vIcon = new WxIcon(WxKind.Sun, 17) { HorizontalAlignment = HorizontalAlignment.Center };
         _portrait.Children.Add(_vIcon);
-        _vTemp = Ui.Num("36°", 12.5, Theme.Brush("Lb.Text"));
+        _vTemp = Ui.Num("36°", 12.5, Theme.Brush("Eb.Text"));
         _vTemp.FontFamily = Ui.NumFont;
         _vTemp.HorizontalAlignment = HorizontalAlignment.Center;
         _vTemp.Margin = new Thickness(2.5, 1, 0, 0);   // the degree sign leans the number left
         _portrait.Children.Add(_vTemp);
-        _vRange = Ui.Text("H 41° L 29°", 5.6, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _vRange = Ui.Text("H 41° L 29°", 5.6, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _vRange.FontFamily = Ui.TxtFont;
         _vRange.HorizontalAlignment = HorizontalAlignment.Center;
         _portrait.Children.Add(_vRange);
@@ -93,11 +93,11 @@ public sealed class WeatherDetailsTile : WxTileBase
     {
         _icon = new WxIcon(WxKind.Sun, 18.6);
         Place(Board, _icon, 12.2, 12.8);
-        _temp = WxText.Add(Board, "36°", 13.5, 37.7, 12.1, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _temp = WxText.Add(Board, "36°", 13.5, 37.7, 12.1, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Left, Ui.NumFont);
-        _cond = WxText.Add(Board, "Clear", 6.7, 37.3, 27.7, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _cond = WxText.Add(Board, "Clear", 6.7, 37.3, 27.7, Theme.Brush("Eb.Text2"), FontWeights.Medium);
 
-        var divider = new Rectangle { Width = 0.9, Height = 29.5, Fill = Theme.Brush("Lb.Line") };
+        var divider = new Rectangle { Width = 0.9, Height = 29.5, Fill = Theme.Brush("Eb.Line") };
         Place(Board, divider, 84.0, 7.5);
 
         var windIcon = new WxIcon(WxKind.Wind, 9.9) { Height = 6.8 };
@@ -105,10 +105,10 @@ public sealed class WeatherDetailsTile : WxTileBase
         var drop = new WxIcon(WxKind.Droplet, 6.7) { Height = 8.6 };
         Place(Board, drop, 94.3, 18.5);
 
-        _wind = WxText.Add(Board, "17 km/h", 7.5, 107.6, 8.9, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-        _rain = WxText.Add(Board, "0 mm", 7.5, 107.0, 18.8, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _wind = WxText.Add(Board, "17 km/h", 7.5, 107.6, 8.9, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+        _rain = WxText.Add(Board, "0 mm", 7.5, 107.0, 18.8, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         WxText.Add(Board, "H/L", 7.0, 92.9, 30.6, new SolidColorBrush(WxPaint.HlOrange), FontWeights.Bold);
-        _hl = WxText.Add(Board, "41° / 29°", 7.5, 107.0, 30.3, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _hl = WxText.Add(Board, "41° / 29°", 7.5, 107.0, 30.3, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
     }
 
     public override void OnTick(AppRuntime rt)
@@ -151,22 +151,22 @@ public sealed class TodayForecastTile : WxTileBase
     {
         _icon = new WxIcon(WxKind.Sun, 18.6);
         Place(Board, _icon, 11.1, 12.8);
-        _temp = WxText.Add(Board, "36°", 13.5, 36.3, 11.9, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _temp = WxText.Add(Board, "36°", 13.5, 36.3, 11.9, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Left, Ui.NumFont);
-        WxText.Add(Board, "Today", 6.7, 36.0, 27.8, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        WxText.Add(Board, "Today", 6.7, 36.0, 27.8, Theme.Brush("Eb.Text2"), FontWeights.Medium);
 
-        var divider = new Rectangle { Width = 0.9, Height = 30.0, Fill = Theme.Brush("Lb.Line") };
+        var divider = new Rectangle { Width = 0.9, Height = 30.0, Fill = Theme.Brush("Eb.Line") };
         Place(Board, divider, 65.3, 7.0);
 
         for (int i = 0; i < 3; i++)
         {
             double cx = 83.0 + 34.9 * i;
-            _labels[i] = WxText.Add(Board, "Fri", 6.8, cx, 5.7, Theme.Brush("Lb.Text2"), FontWeights.Medium, WxAlign.Center);
+            _labels[i] = WxText.Add(Board, "Fri", 6.8, cx, 5.7, Theme.Brush("Eb.Text2"), FontWeights.Medium, WxAlign.Center);
             _icons[i] = new WxIcon(WxKind.Sun, 12.9);
             PlaceCentered(Board, _icons[i], cx, 15.1);
-            _high[i] = WxText.Add(Board, "39°", 8.2, cx - 3.0, 32.5, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+            _high[i] = WxText.Add(Board, "39°", 8.2, cx - 3.0, 32.5, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
                 WxAlign.Right, Ui.NumFont);
-            _low[i] = WxText.Add(Board, "29°", 8.2, cx + 3.0, 32.5, Theme.Brush("Lb.Text2"), FontWeights.SemiBold,
+            _low[i] = WxText.Add(Board, "29°", 8.2, cx + 3.0, 32.5, Theme.Brush("Eb.Text2"), FontWeights.SemiBold,
                 WxAlign.Left, Ui.NumFont);
         }
     }
@@ -289,12 +289,12 @@ public sealed class HourlyTile : WxTileBase
         {
             double cx = Inset + Pitch / 2 + Pitch * i;
             _labels[i] = WxText.Add(Board, i == 0 ? "Now" : "5PM", 6.8, cx, 5.7,
-                i == 0 ? Theme.Brush("Lb.Text") : Theme.Brush("Lb.Text2"),
+                i == 0 ? Theme.Brush("Eb.Text") : Theme.Brush("Eb.Text2"),
                 i == 0 ? FontWeights.Bold : FontWeights.Medium, WxAlign.Center);
             _icons[i] = new WxIcon(i < 3 ? WxKind.Sun : WxKind.Moon, 12.9);
             if (i >= 3) _icons[i].PaleMoon = true;
             PlaceCentered(Board, _icons[i], cx, 15.1);
-            _temps[i] = WxText.Add(Board, "36°", 8.0, cx, 32.6, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+            _temps[i] = WxText.Add(Board, "36°", 8.0, cx, 32.6, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
                 WxAlign.Center, Ui.NumFont);
         }
     }
@@ -347,9 +347,9 @@ public sealed class SunriseTile : WxTileBase
         var setIcon = new WxIcon(WxKind.SunsetIcon, 9.8);
         Place(Board, setIcon, 119.2, 26.4);
 
-        _rise = WxText.Add(Board, "6:10 AM", 7.0, 17.4, 28.1, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _rise = WxText.Add(Board, "6:10 AM", 7.0, 17.4, 28.1, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Left, Ui.NumFont);
-        _set = WxText.Add(Board, "6:05 PM", 7.0, 115.9, 28.1, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _set = WxText.Add(Board, "6:05 PM", 7.0, 115.9, 28.1, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Right, Ui.NumFont);
     }
 
@@ -392,10 +392,10 @@ public sealed class SevenDaysTile : WxTileBase
 
     public SevenDaysTile()
     {
-        _month = WxText.Add(Board, "October", 8.7, 11.0, 7.7, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-        _glyph = new WxIcon(WxKind.SunOutline, 7.7) { Tint = Theme.Brush("Lb.Text3") };
+        _month = WxText.Add(Board, "October", 8.7, 11.0, 7.7, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+        _glyph = new WxIcon(WxKind.SunOutline, 7.7) { Tint = Theme.Brush("Eb.Text3") };
         Place(Board, _glyph, 162.5, 5.1);
-        _temp = WxText.Add(Board, "36°", 9.8, 186.3, 5.1, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _temp = WxText.Add(Board, "36°", 9.8, 186.3, 5.1, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Right, Ui.NumFont);
 
         _todayPill = new Border
@@ -403,16 +403,16 @@ public sealed class SevenDaysTile : WxTileBase
             Width = 24.0,
             Height = 22.2,
             CornerRadius = new CornerRadius(6.5),
-            Background = Theme.Brush("Lb.Blue")
+            Background = Theme.Brush("Eb.Blue")
         };
         Place(Board, _todayPill, FirstCenter - 12.0, 17.9);
 
         for (int i = 0; i < 7; i++)
         {
             double cx = FirstCenter + Pitch * i;
-            _labels[i] = WxText.Add(Board, "Mon", 5.9, cx, 21.0, Theme.Brush("Lb.Text2"), FontWeights.Medium, WxAlign.Center);
+            _labels[i] = WxText.Add(Board, "Mon", 5.9, cx, 21.0, Theme.Brush("Eb.Text2"), FontWeights.Medium, WxAlign.Center);
             _numbers[i] = WxText.Add(Board, "1", 8.9, cx, 29.1,
-                i == 0 ? Brushes.White : Theme.Brush("Lb.Text"), FontWeights.SemiBold, WxAlign.Center, Ui.NumFont);
+                i == 0 ? Brushes.White : Theme.Brush("Eb.Text"), FontWeights.SemiBold, WxAlign.Center, Ui.NumFont);
         }
         // today's name is white on the blue pill
         _labels[0].Foreground = Brushes.White;
@@ -435,8 +435,8 @@ public sealed class SevenDaysTile : WxTileBase
                 double cx = FirstCenter + Pitch * i;
                 _labels[i].Text = d.ToString("ddd", CultureInfo.InvariantCulture);
                 _numbers[i].Text = d.Day.ToString(CultureInfo.InvariantCulture);
-                _labels[i].Foreground = i == 0 ? Brushes.White : Theme.Brush("Lb.Text2");
-                _numbers[i].Foreground = i == 0 ? Brushes.White : Theme.Brush("Lb.Text");
+                _labels[i].Foreground = i == 0 ? Brushes.White : Theme.Brush("Eb.Text2");
+                _numbers[i].Foreground = i == 0 ? Brushes.White : Theme.Brush("Eb.Text");
                 WxText.Move(_labels[i], Board, cx, WxAlign.Center);
                 WxText.Move(_numbers[i], Board, cx, WxAlign.Center);
             }

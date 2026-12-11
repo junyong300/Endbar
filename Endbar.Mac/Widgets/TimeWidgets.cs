@@ -21,8 +21,8 @@ public sealed class TimerWidget : MacWidget
 
     public TimerWidget()
     {
-        _value = MacUi.Number("05:00", 13.5, Res("Lb.Text"));
-        _sub = MacUi.Text("timer", 8.2, Res("Lb.Text3"));
+        _value = MacUi.Number("05:00", 13.5, Res("Eb.Text"));
+        _sub = MacUi.Text("timer", 8.2, Res("Eb.Text3"));
         _meter = new Meter { Height = 3, Radius = 1.5, FillBrush = MacUi.FromHex("#FF9F0A") };
         var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(_value);
@@ -46,7 +46,7 @@ public sealed class TimerWidget : MacWidget
         _value.Text = CountdownText(_state.Remaining);
         _meter.Value = _state.Progress;
         _sub.Text = _state.Running ? "running" : _state.Finished ? "done" : "paused";
-        _value.Foreground = _state.Finished ? MacUi.FromHex("#FF9F0A") : Res("Lb.Text");
+        _value.Foreground = _state.Finished ? MacUi.FromHex("#FF9F0A") : Res("Eb.Text");
     }
 
     internal static string CountdownText(TimeSpan value)
@@ -60,8 +60,8 @@ public sealed class TimerWidget : MacWidget
     public override Control CreateCard()
     {
         var root = new StackPanel { Spacing = 10, Width = 260 };
-        root.Children.Add(MacUi.Text("Timer", 14, Res("Lb.Text"), FontWeight.SemiBold));
-        var display = MacUi.Number(CountdownText(_state.Remaining), 26, Res("Lb.Text"));
+        root.Children.Add(MacUi.Text("Timer", 14, Res("Eb.Text"), FontWeight.SemiBold));
+        var display = MacUi.Number(CountdownText(_state.Remaining), 26, Res("Eb.Text"));
         display.HorizontalAlignment = HorizontalAlignment.Center;
         root.Children.Add(display);
 
@@ -96,8 +96,8 @@ public sealed class TimerWidget : MacWidget
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };
@@ -124,8 +124,8 @@ public sealed class StopwatchWidget : MacWidget
 
     public StopwatchWidget()
     {
-        _value = MacUi.Number("00:00.00", 12.5, Res("Lb.Text"));
-        _sub = MacUi.Text("stopped", 8.2, Res("Lb.Text3"));
+        _value = MacUi.Number("00:00.00", 12.5, Res("Eb.Text"));
+        _sub = MacUi.Text("stopped", 8.2, Res("Eb.Text3"));
         var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(_value);
         stack.Children.Add(_sub);
@@ -152,8 +152,8 @@ public sealed class StopwatchWidget : MacWidget
     public override Control CreateCard()
     {
         var root = new StackPanel { Spacing = 10, Width = 240 };
-        root.Children.Add(MacUi.Text("Stopwatch", 14, Res("Lb.Text"), FontWeight.SemiBold));
-        var display = MacUi.Number(StopwatchState.Format(_state.Elapsed), 24, Res("Lb.Text"));
+        root.Children.Add(MacUi.Text("Stopwatch", 14, Res("Eb.Text"), FontWeight.SemiBold));
+        var display = MacUi.Number(StopwatchState.Format(_state.Elapsed), 24, Res("Eb.Text"));
         display.HorizontalAlignment = HorizontalAlignment.Center;
         root.Children.Add(display);
 
@@ -175,8 +175,8 @@ public sealed class StopwatchWidget : MacWidget
             for (var i = 0; i < items.Count; i++)
             {
                 laps.Children.Add(MacUi.Row(8,
-                    MacUi.Text("Lap " + (i + 1), 10, Res("Lb.Text3")),
-                    MacUi.Number(StopwatchState.Format(items[i]), 10.5, Res("Lb.Text2"))));
+                    MacUi.Text("Lap " + (i + 1), 10, Res("Eb.Text3")),
+                    MacUi.Number(StopwatchState.Format(items[i]), 10.5, Res("Eb.Text2"))));
             }
         }
         BuildLaps();
@@ -189,8 +189,8 @@ public sealed class StopwatchWidget : MacWidget
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };
@@ -213,8 +213,8 @@ public sealed class PomodoroWidget : MacWidget
 
     public PomodoroWidget()
     {
-        _value = MacUi.Number("25:00", 13.5, Res("Lb.Text"));
-        _sub = MacUi.Text("focus", 8.2, Res("Lb.Text3"));
+        _value = MacUi.Number("25:00", 13.5, Res("Eb.Text"));
+        _sub = MacUi.Text("focus", 8.2, Res("Eb.Text3"));
         _meter = new Meter { Height = 3, Radius = 1.5, FillBrush = MacUi.FromHex("#FF453A") };
         var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(_value);
@@ -244,10 +244,10 @@ public sealed class PomodoroWidget : MacWidget
     public override Control CreateCard()
     {
         var root = new StackPanel { Spacing = 10, Width = 250 };
-        root.Children.Add(MacUi.Text("Pomodoro", 14, Res("Lb.Text"), FontWeight.SemiBold));
-        var display = MacUi.Number(TimerWidget.CountdownText(_state.Remaining), 26, Res("Lb.Text"));
+        root.Children.Add(MacUi.Text("Pomodoro", 14, Res("Eb.Text"), FontWeight.SemiBold));
+        var display = MacUi.Number(TimerWidget.CountdownText(_state.Remaining), 26, Res("Eb.Text"));
         display.HorizontalAlignment = HorizontalAlignment.Center;
-        var phase = MacUi.Text("Focus session", 11, Res("Lb.Text3"));
+        var phase = MacUi.Text("Focus session", 11, Res("Eb.Text3"));
         phase.HorizontalAlignment = HorizontalAlignment.Center;
         root.Children.Add(display);
         root.Children.Add(phase);
@@ -260,7 +260,7 @@ public sealed class PomodoroWidget : MacWidget
         });
         var reset = MacUi.Flat("Reset", () => { _state.Reset(); Update(); });
         root.Children.Add(MacUi.Row(8, toggle, reset));
-        root.Children.Add(MacUi.Text("Completed today: " + _state.Completed, 10.5, Res("Lb.Text3")));
+        root.Children.Add(MacUi.Text("Completed today: " + _state.Completed, 10.5, Res("Eb.Text3")));
 
         MacRuntime.I.Tick += () =>
         {
@@ -271,8 +271,8 @@ public sealed class PomodoroWidget : MacWidget
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };

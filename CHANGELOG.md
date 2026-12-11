@@ -3,9 +3,9 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
-## 1.5.0 — 2026-12-11
+## 1.5.1 — 2026-12-11
 
-- **Windows: the island shell.** Endbar can now run as a Notchy-style Dynamic Island at the top of
+- **Windows: the island shell.** Endbar can now run as an island at the top of
   the screen instead of a dock that shows everything at once. The pill expands on hover with a
   spring animation, pins on click, and morphs between pages with per-page heights.
 - **AI usage drop alerts.** When a quota window falls, the island shows a card with the previous
@@ -31,6 +31,11 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
   and are exposed under Settings → Island.
 - The Avalonia project now targets `osx-arm64`, `osx-x64`, `linux-x64` and `linux-arm64`; the
   drop-detection baseline moved to `Shared/UsageWatch.cs` so both shells behave identically.
+- Removed leftover third-party naming from the codebase, documentation and UI. The theme
+  resource keys now use the `Eb.*` prefix, the settings and help wording is product-neutral,
+  and the docs no longer reference another app.
+- No behavioural changes: the island, the usage drop cards and the widgets behave exactly as in
+  1.5.0.
 
 ## 1.4.1 — 2026-12-04
 

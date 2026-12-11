@@ -77,20 +77,20 @@ Typical numbers at 44 px design height:
 | big value | 11–16 px, SemiBold |
 | icon | 10–14 px |
 | progress bar height | 2.4–3 px |
-| track colour | `Lb.Track` |
+| track colour | `Eb.Track` |
 
 **Colours:** only ever use `Theme.Brush("…")` / `Ui.A(color, alpha)` so all six styles retheme live.
 
 | key | use |
 |---|---|
-| `Lb.Text` `Lb.Text2` `Lb.Text3` | primary / secondary / tertiary text |
-| `Lb.Card` `Lb.Line` `Lb.Track` | card fill, hairline, bar track |
-| `Lb.Accent` | user accent colour |
-| `Lb.Green` `Lb.Red` `Lb.Orange` `Lb.Yellow` `Lb.Blue` `Lb.Pink` `Lb.Purple` `Lb.Teal` `Lb.Indigo` | fixed accents |
+| `Eb.Text` `Eb.Text2` `Eb.Text3` | primary / secondary / tertiary text |
+| `Eb.Card` `Eb.Line` `Eb.Track` | card fill, hairline, bar track |
+| `Eb.Accent` | user accent colour |
+| `Eb.Green` `Eb.Red` `Eb.Orange` `Eb.Yellow` `Eb.Blue` `Eb.Pink` `Eb.Purple` `Eb.Teal` `Eb.Indigo` | fixed accents |
 
-Semantic colour conventions from the product: money/positive = `Lb.Green`, negative = `Lb.Red`,
-focus/timer = `Lb.Red`+`Lb.Blue`, weather = `Lb.Yellow`, CPU = `Lb.Teal`, RAM = `Lb.Blue`,
-battery = `Lb.Green` (or `Lb.Red` under 20%).
+Semantic colour conventions from the product: money/positive = `Eb.Green`, negative = `Eb.Red`,
+focus/timer = `Eb.Red`+`Eb.Blue`, weather = `Eb.Yellow`, CPU = `Eb.Teal`, RAM = `Eb.Blue`,
+battery = `Eb.Green` (or `Eb.Red` under 20%).
 
 **Building UI:** prefer the helpers in `Endbar.UI.Ui` (`Ui.Text`, `Ui.Num`, `Ui.Row`, `Ui.Col`,
 `Ui.Round`, `Ui.Pill`, `Ui.A`, `Ui.Grad`) and the custom controls in `Endbar.UI.Controls`:
@@ -106,8 +106,8 @@ Never edit another family's files.
 
 **Cards:** `CreateCard()` returns the panel that opens when the widget is clicked. Cards are real
 app-sized panels (like the reference: Quick Toggles list, Storage breakdown, Screen Time chart,
-Temperature sensors, Bluetooth). Style: no background (the host paints `Lb.Panel` + 16 px radius),
-`Padding = 14`, width `CardWidth` (default 340), sections separated by 1 px `Lb.Line`.
+Temperature sensors, Bluetooth). Style: no background (the host paints `Eb.Panel` + 16 px radius),
+`Padding = 14`, width `CardWidth` (default 340), sections separated by 1 px `Eb.Line`.
 Look at the video frames `video/hi/t108.jpg` (Bluetooth), `t114.jpg` (Quick Toggles),
 `t120.jpg` (Screen Time), `t060.jpg` (Storage), `t084.jpg` (Temperature) for exactly how cards look.
 

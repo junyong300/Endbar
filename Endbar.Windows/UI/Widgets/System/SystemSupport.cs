@@ -28,7 +28,7 @@ internal static class Sys
         var p = new Path
         {
             Data = Geometry.Parse(data),
-            Stroke = stroke ?? Br("Lb.Text"),
+            Stroke = stroke ?? Br("Eb.Text"),
             StrokeThickness = thickness,
             StrokeStartLineCap = PenLineCap.Round,
             StrokeEndLineCap = PenLineCap.Round,
@@ -61,7 +61,7 @@ internal static class Sys
 
     public static TextBlock Num(string text, double size, Brush? brush = null, double? lineHeight = null)
     {
-        var tb = Txt(text, size, brush ?? Br("Lb.Text"), FontWeights.SemiBold, lineHeight);
+        var tb = Txt(text, size, brush ?? Br("Eb.Text"), FontWeights.SemiBold, lineHeight);
         tb.FontFamily = Ui.NumFont;
         return tb;
     }
@@ -174,8 +174,8 @@ internal sealed class MiniBar : FrameworkElement
     private Brush? _track;
 
     public double Value { get => _value; set { _value = Sys.Clamp(value, 0, 100); InvalidateVisual(); } }
-    public Brush FillBrush { get => _fill ?? Sys.Br("Lb.Blue"); set { _fill = value; InvalidateVisual(); } }
-    public Brush TrackBrush { get => _track ?? Sys.Br("Lb.Track"); set { _track = value; InvalidateVisual(); } }
+    public Brush FillBrush { get => _fill ?? Sys.Br("Eb.Blue"); set { _fill = value; InvalidateVisual(); } }
+    public Brush TrackBrush { get => _track ?? Sys.Br("Eb.Track"); set { _track = value; InvalidateVisual(); } }
     public double Radius { get; set; } = 1.6;
     public double MinHeight2 { get; set; } = 0;
 
@@ -266,7 +266,7 @@ internal sealed class ToggleSwitch : Grid
     public void Set(bool on)
     {
         _on = on;
-        _track.Background = on ? Sys.Br("Lb.Accent") : Sys.AT("Lb.Text2", 0.28);
+        _track.Background = on ? Sys.Br("Eb.Accent") : Sys.AT("Eb.Text2", 0.28);
         _thumb.HorizontalAlignment = on ? HorizontalAlignment.Right : HorizontalAlignment.Left;
         _thumb.Margin = on ? new Thickness(0, 0, 2.5, 0) : new Thickness(2.5, 0, 0, 0);
     }
@@ -282,13 +282,13 @@ internal static class CardUi
         Orientation = Orientation.Vertical
     };
 
-    public static TextBlock Title(string text) => Sys.Txt(text, 14, Sys.Br("Lb.Text"), FontWeights.SemiBold, 18);
+    public static TextBlock Title(string text) => Sys.Txt(text, 14, Sys.Br("Eb.Text"), FontWeights.SemiBold, 18);
 
-    public static TextBlock Caption(string text) => Sys.Txt(text, 10.5, Sys.Br("Lb.Text3"), FontWeights.SemiBold, 13);
+    public static TextBlock Caption(string text) => Sys.Txt(text, 10.5, Sys.Br("Eb.Text3"), FontWeights.SemiBold, 13);
 
     public static Border Divider()
     {
-        var b = new Border { Height = 1, Background = Sys.Br("Lb.Line"), Margin = new Thickness(0, 5, 0, 5) };
+        var b = new Border { Height = 1, Background = Sys.Br("Eb.Line"), Margin = new Thickness(0, 5, 0, 5) };
         return b;
     }
 
@@ -304,13 +304,13 @@ internal static class CardUi
             Width = 24,
             Height = 24,
             CornerRadius = new CornerRadius(7),
-            Background = Sys.AT("Lb.Text", 0.08),
+            Background = Sys.AT("Eb.Text", 0.08),
             VerticalAlignment = VerticalAlignment.Center,
             Child = SysIcons.S(glyph, 13, glyphBrush, 1.1)
         };
         g.Children.Add(icon);
 
-        var tb = Sys.Txt(label, 12.5, Sys.Br("Lb.Text"), FontWeights.Medium);
+        var tb = Sys.Txt(label, 12.5, Sys.Br("Eb.Text"), FontWeights.Medium);
         tb.Margin = new Thickness(10, 0, 8, 0);
         Grid.SetColumn(tb, 1);
         g.Children.Add(tb);
@@ -332,7 +332,7 @@ internal static class CardUi
         var b = new Border
         {
             CornerRadius = new CornerRadius(10),
-            Background = Sys.AT("Lb.Text", 0.05),
+            Background = Sys.AT("Eb.Text", 0.05),
             Padding = new Thickness(10, 2, 10, 2)
         };
         if (onClick != null)

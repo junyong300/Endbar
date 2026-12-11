@@ -131,7 +131,7 @@ public sealed class WorldClocksTile : WidgetBase
             var col = new StackPanel { Width = 21, Margin = new Thickness(0, 0, i == 2 ? 0 : 8.5, 0) };
             var face = new AnalogFace { Style = AnalogStyle.WorldLight, Width = 21.5, Height = 21.5, HorizontalAlignment = HorizontalAlignment.Center };
             _faces[i] = face;
-            var label = ProdKit.T(Cities[i].Label, 6.4, Theme.Brush("Lb.Text2"), FontWeights.Bold, TextAlignment.Center);
+            var label = ProdKit.T(Cities[i].Label, 6.4, Theme.Brush("Eb.Text2"), FontWeights.Bold, TextAlignment.Center);
             label.HorizontalAlignment = HorizontalAlignment.Center;
             label.Margin = new Thickness(0, 2.6, 0, 0);
             _labels[i] = label;
@@ -139,7 +139,7 @@ public sealed class WorldClocksTile : WidgetBase
             col.Children.Add(label);
             root.Children.Add(col);
         }
-        _ampm = ProdKit.T("", 6, Theme.Brush("Lb.Text3"), FontWeights.Medium);
+        _ampm = ProdKit.T("", 6, Theme.Brush("Eb.Text3"), FontWeights.Medium);
         _ampm.Margin = new Thickness(6, 0, 0, 18);
         _ampm.VerticalAlignment = VerticalAlignment.Center;
         root.Children.Add(_ampm);

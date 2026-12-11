@@ -814,7 +814,7 @@ public sealed class MacIslandShell : UserControl, IMacIslandActions
     {
         var style = SettingsStore.Current.Style;
         bool glass = style is DockStyle.Liquid or DockStyle.Ios or DockStyle.Clear;
-        var dock = MacTheme.ColorOf("Lb.Dock");
+        var dock = MacTheme.ColorOf("Eb.Dock");
         byte alpha = style switch
         {
             DockStyle.Liquid => 0xA8,

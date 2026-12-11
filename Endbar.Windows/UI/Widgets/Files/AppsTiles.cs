@@ -26,7 +26,7 @@ internal static class Fil
 
     public static TextBlock Num(string text, double size, Brush? brush = null)
     {
-        var tb = Txt(text, size, brush ?? Br("Lb.Text"), FontWeights.SemiBold);
+        var tb = Txt(text, size, brush ?? Br("Eb.Text"), FontWeights.SemiBold);
         tb.FontFamily = Ui.NumFont;
         return tb;
     }
@@ -210,7 +210,7 @@ public sealed class AppsTile : WidgetBase
             {
                 Width = 2.6,
                 Height = 2.6,
-                Fill = Fil.Br("Lb.Accent"),
+                Fill = Fil.Br("Eb.Accent"),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Bottom,
                 Margin = new Thickness(0, 0, 0, 3.6),
@@ -251,7 +251,7 @@ public sealed class AppsTile : WidgetBase
         {
             var sq = new Border
             {
-                Background = Fil.Br("Lb.Text"),
+                Background = Fil.Br("Eb.Text"),
                 CornerRadius = new CornerRadius(size * 0.06),
                 Margin = new Thickness(i % 2 == 0 ? 0 : size * 0.055, i < 2 ? 0 : size * 0.055,
                     i % 2 == 0 ? size * 0.055 : 0, i < 2 ? size * 0.055 : 0)
@@ -379,7 +379,7 @@ public sealed class RecentlyOpenedWidget : WidgetBase
         };
 
         var clock = new Grid { Width = 9.4, Height = 9.4 };
-        clock.Children.Add(Fil.MultiGlyph(9.4, Fil.Br("Lb.Text2"), 1.8,
+        clock.Children.Add(Fil.MultiGlyph(9.4, Fil.Br("Eb.Text2"), 1.8,
             "M8,3.4 A4.6,4.6 0 0,1 8,12.6 A4.6,4.6 0 0,1 8,3.4",
             "M8,5.2 V8 L10.2,9.5",
             "M2.1,3.4 L4.9,2.7 L5.0,5.5"));
@@ -393,7 +393,7 @@ public sealed class RecentlyOpenedWidget : WidgetBase
             Width = 17,
             Height = 17,
             CornerRadius = new CornerRadius(8.5),
-            Background = Fil.Br("Lb.Blue"),
+            Background = Fil.Br("Eb.Blue"),
             Child = Fil.Icon("M3.2,5.6 L12.8,8 L3.2,10.4 Z M3.2,5.6 V10.4", 9, null, 0, Brushes.White)
         };
         _appCircle = circle;
@@ -402,7 +402,7 @@ public sealed class RecentlyOpenedWidget : WidgetBase
         row.Children.Add(_appHost);
 
         _docGrid = new Grid { Width = 14, Height = 17.4 };
-        _docHost = Fil.Doc(14, Fil.Br("Lb.Text"), Fil.Ovl(0.22));
+        _docHost = Fil.Doc(14, Fil.Br("Eb.Text"), Fil.Ovl(0.22));
         _docGrid.Children.Add(_docHost);
         row.Children.Add(_docGrid);
 
@@ -430,7 +430,7 @@ public sealed class RecentlyOpenedWidget : WidgetBase
                 Width = 17,
                 Height = 17,
                 CornerRadius = new CornerRadius(8.5),
-                Background = Fil.Br("Lb.Accent"),
+                Background = Fil.Br("Eb.Accent"),
                 Child = new TextBlock
                 {
                     Text = letter.Length > 0 ? letter[..1] : "F",
@@ -442,7 +442,7 @@ public sealed class RecentlyOpenedWidget : WidgetBase
                 }
             });
             _docGrid.Children.Clear();
-            _docGrid.Children.Add(Fil.Doc(13.6, Fil.Br("Lb.Text"), Fil.Ovl(0.28)));
+            _docGrid.Children.Add(Fil.Doc(13.6, Fil.Br("Eb.Text"), Fil.Ovl(0.28)));
         }
         catch { }
     }

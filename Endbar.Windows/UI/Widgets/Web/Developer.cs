@@ -24,7 +24,7 @@ internal sealed class ResendWidget : WidgetBase
     {
         var tile = WebKit.Brand(WebKit.HexB("#000000"), WebIcons.Resend(19.0), 33, 7.8);
 
-        _value = WebKit.Num("1,248", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("1,248", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         var delta = WebKit.Delta("12%", true, 7.0);
         _delta = (TextBlock)((StackPanel)delta).Children[1];
@@ -32,7 +32,7 @@ internal sealed class ResendWidget : WidgetBase
         var second = WebKit.Label("emails · 7 days", 6.6);
         var text = WebKit.Lines(first, second);
 
-        var spark = WebKit.Spark(WebStatsStore.ResendEmails, WebKit.B("Lb.Green"));
+        var spark = WebKit.Spark(WebStatsStore.ResendEmails, WebKit.B("Eb.Green"));
         Content = WebKit.StatRow(tile, text, spark);
     }
 
@@ -66,12 +66,12 @@ internal sealed class LinearWidget : WidgetBase
     {
         var tile = WebKit.Brand(WebKit.HexB("#5D6AD3"), WebIcons.Linear(19.1), 33, 7.8);
 
-        _value = WebKit.Num("6", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("6", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _sub = WebKit.Label("assigned · 2 in progress", 6.6);
         var text = WebKit.Lines(_value, _sub);
 
-        var spark = WebKit.Spark(WebStatsStore.LinearSeries, WebKit.B("Lb.Text3"), null, WebKit.SparkW, WebKit.SparkH, true, false, 1.5);
+        var spark = WebKit.Spark(WebStatsStore.LinearSeries, WebKit.B("Eb.Text3"), null, WebKit.SparkW, WebKit.SparkH, true, false, 1.5);
         Content = WebKit.StatRow(tile, text, spark);
     }
 
@@ -105,7 +105,7 @@ internal sealed class SupabaseWidget : WidgetBase
     {
         var tile = WebKit.Brand(WebKit.HexB("#1C1C1C"), WebIcons.Supabase(18.8), 33, 7.8);
 
-        _value = WebKit.Num("41.8K", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("41.8K", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         var delta = WebKit.Delta("7%", true, 7.0);
         _delta = (TextBlock)((StackPanel)delta).Children[1];
@@ -113,7 +113,7 @@ internal sealed class SupabaseWidget : WidgetBase
         var second = WebKit.Label("API requests · 24 hours", 6.6);
         var text = WebKit.Lines(first, second);
 
-        var spark = WebKit.Spark(WebStatsStore.Supabase24, WebKit.B("Lb.Green"), null, WebKit.SparkW + 1, WebKit.SparkH);
+        var spark = WebKit.Spark(WebStatsStore.Supabase24, WebKit.B("Eb.Green"), null, WebKit.SparkW + 1, WebKit.SparkH);
         Content = WebKit.StatRow(tile, text, spark);
     }
 
@@ -146,10 +146,10 @@ internal sealed class ResendCard : Border
         col.Children.Add(WebKit.Header("Resend", WebKit.Pill("Last 7 days")));
         col.Children.Add(WebKit.Line(12, 12));
 
-        var big = WebKit.Num(s.ResendText, 26, WebKit.B("Lb.Text"));
+        var big = WebKit.Num(s.ResendText, 26, WebKit.B("Eb.Text"));
         big.FontFamily = Ui.NumFont;
         col.Children.Add(big);
-        col.Children.Add(WebKit.Inline(WebKit.T("Emails sent", 10.5, WebKit.B("Lb.Text2"), FontWeights.Medium),
+        col.Children.Add(WebKit.Inline(WebKit.T("Emails sent", 10.5, WebKit.B("Eb.Text2"), FontWeights.Medium),
             WebKit.DeltaGap(WebKit.Delta(s.ResendDelta + "%", true, 10.5), 7)));
 
         var chart = WebKit.Chart(WebStatsStore.ResendEmails, green, 82, null, null, true,
@@ -179,7 +179,7 @@ internal sealed class ResendCard : Border
     internal static void AddCell(Grid host, int col, string value, string label, Color? tint)
     {
         var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        var v = WebKit.Num(value, 15, tint is { } c ? new SolidColorBrush(c) : WebKit.B("Lb.Text"));
+        var v = WebKit.Num(value, 15, tint is { } c ? new SolidColorBrush(c) : WebKit.B("Eb.Text"));
         sp.Children.Add(v);
         sp.Children.Add(WebKit.Label(label, 10));
         Grid.SetColumn(sp, col);
@@ -237,10 +237,10 @@ internal sealed class SupabaseCard : Border
         col.Children.Add(WebKit.Header("Supabase", WebKit.Pill("24 hours")));
         col.Children.Add(WebKit.Line(12, 12));
 
-        var big = WebKit.Num(s.SupabaseText, 26, WebKit.B("Lb.Text"));
+        var big = WebKit.Num(s.SupabaseText, 26, WebKit.B("Eb.Text"));
         big.FontFamily = Ui.NumFont;
         col.Children.Add(big);
-        col.Children.Add(WebKit.Inline(WebKit.T("API requests", 10.5, WebKit.B("Lb.Text2"), FontWeights.Medium),
+        col.Children.Add(WebKit.Inline(WebKit.T("API requests", 10.5, WebKit.B("Eb.Text2"), FontWeights.Medium),
             WebKit.DeltaGap(WebKit.Delta(s.SupabaseDelta + "%", true, 10.5), 7),
             WebKit.Gap(WebKit.Label("· last 24 hours", 10.5), 6)));
 

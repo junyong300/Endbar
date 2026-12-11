@@ -140,17 +140,17 @@ public static class MacIslandMetrics
 
 public static class MacIslandPalette
 {
-    public static IBrush Text => MacTheme.Brush("Lb.Text");
-    public static IBrush Text2 => MacTheme.Brush("Lb.Text2");
-    public static IBrush Text3 => MacTheme.Brush("Lb.Text3");
-    public static IBrush Accent => MacTheme.Brush("Lb.Accent");
-    public static IBrush Line => MacTheme.Brush("Lb.Line");
-    public static IBrush Track => MacTheme.Brush("Lb.Track");
-    public static IBrush Hover => MacTheme.Brush("Lb.Hover");
-    public static IBrush Card => MacTheme.Brush("Lb.Card");
-    public static IBrush Dock => MacTheme.Brush("Lb.Dock");
-    public static IBrush Panel => MacTheme.Brush("Lb.Panel");
-    public static IBrush Orange => MacTheme.Brush("Lb.Orange");
+    public static IBrush Text => MacTheme.Brush("Eb.Text");
+    public static IBrush Text2 => MacTheme.Brush("Eb.Text2");
+    public static IBrush Text3 => MacTheme.Brush("Eb.Text3");
+    public static IBrush Accent => MacTheme.Brush("Eb.Accent");
+    public static IBrush Line => MacTheme.Brush("Eb.Line");
+    public static IBrush Track => MacTheme.Brush("Eb.Track");
+    public static IBrush Hover => MacTheme.Brush("Eb.Hover");
+    public static IBrush Card => MacTheme.Brush("Eb.Card");
+    public static IBrush Dock => MacTheme.Brush("Eb.Dock");
+    public static IBrush Panel => MacTheme.Brush("Eb.Panel");
+    public static IBrush Orange => MacTheme.Brush("Eb.Orange");
 
     public static Color AccentColor => MacTheme.Accent;
 

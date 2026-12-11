@@ -23,8 +23,8 @@ public sealed class CalendarWidget : MacWidget
     public CalendarWidget()
     {
         _dot = new Border { Width = 6, Height = 6, CornerRadius = new CornerRadius(3), Background = MacUi.Accent() };
-        _time = MacUi.Text("", 10, Res("Lb.Text2"));
-        _title = MacUi.Text("No events", 10.5, Res("Lb.Text"), FontWeight.Medium);
+        _time = MacUi.Text("", 10, Res("Eb.Text2"));
+        _title = MacUi.Text("No events", 10.5, Res("Eb.Text"), FontWeight.Medium);
         _title.MaxWidth = 104;
 
         var head = MacUi.Row(6, _dot, _time);
@@ -53,7 +53,7 @@ public sealed class CalendarWidget : MacWidget
         return Live(Compact.Wrap(column), () =>
         {
             var next = MacCalendarService.I.Next(DateTime.Now);
-            dot.Foreground = next is null ? MacTheme.Brush("Lb.Text3") : MacUi.A(next.Color, 1);
+            dot.Foreground = next is null ? MacTheme.Brush("Eb.Text3") : MacUi.A(next.Color, 1);
             when.Text = next is null
                 ? "none"
                 : next.AllDay ? "all day" : next.Start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
@@ -66,7 +66,7 @@ public sealed class CalendarWidget : MacWidget
         {
             var now = DateTime.Now;
             var next = MacCalendarService.I.Next(now);
-            _dot.Background = next is null ? Res("Lb.Text3") : MacUi.A(next.Color, 1);
+            _dot.Background = next is null ? Res("Eb.Text3") : MacUi.A(next.Color, 1);
             _time.Text = next is null
                 ? SettingsStore.Current.Calendars.Count == 0 ? "Calendar" : "Today"
                 : next.AllDay ? "All day" : next.Start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
@@ -78,7 +78,7 @@ public sealed class CalendarWidget : MacWidget
     public override Control CreateCard()
     {
         var root = new StackPanel { Spacing = 10, Width = 300 };
-        root.Children.Add(MacUi.Text("Today", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("Today", 14, Res("Eb.Text"), FontWeight.SemiBold));
 
         var list = new StackPanel { Spacing = 8 };
         root.Children.Add(list);
@@ -89,12 +89,12 @@ public sealed class CalendarWidget : MacWidget
             var today = MacCalendarService.I.Today(DateTime.Now).ToList();
             if (SettingsStore.Current.Calendars.Count == 0)
             {
-                list.Children.Add(MacUi.Text("Add an iCal feed in Settings to see events.", 11, Res("Lb.Text3")));
+                list.Children.Add(MacUi.Text("Add an iCal feed in Settings to see events.", 11, Res("Eb.Text3")));
                 return;
             }
             if (today.Count == 0)
             {
-                list.Children.Add(MacUi.Text("Nothing scheduled today.", 11, Res("Lb.Text3")));
+                list.Children.Add(MacUi.Text("Nothing scheduled today.", 11, Res("Eb.Text3")));
                 return;
             }
             foreach (var item in today)
@@ -103,9 +103,9 @@ public sealed class CalendarWidget : MacWidget
                 var row = new StackPanel { Spacing = 2 };
                 row.Children.Add(MacUi.Row(6,
                     MacUi.Dot(6, MacUi.A(item.Color, 1)),
-                    MacUi.Text(when, 10, Res("Lb.Text3")),
-                    MacUi.Text(item.Title, 11.5, Res("Lb.Text"), FontWeight.Medium)));
-                if (item.Source.Length > 0) row.Children.Add(MacUi.Text(item.Source, 9.5, Res("Lb.Text3")));
+                    MacUi.Text(when, 10, Res("Eb.Text3")),
+                    MacUi.Text(item.Title, 11.5, Res("Eb.Text"), FontWeight.Medium)));
+                if (item.Source.Length > 0) row.Children.Add(MacUi.Text(item.Source, 9.5, Res("Eb.Text3")));
                 list.Children.Add(row);
             }
         }
@@ -114,14 +114,14 @@ public sealed class CalendarWidget : MacWidget
         MacCalendarService.I.Refresh();
 
         var refresh = MacUi.Flat("Refresh", () => { MacCalendarService.I.Refresh(true); Build(); });
-        root.Children.Add(MacUi.Row(8, refresh, MacUi.Text("Updates every 10 min", 9.5, Res("Lb.Text3"))));
+        root.Children.Add(MacUi.Row(8, refresh, MacUi.Text("Updates every 10 min", 9.5, Res("Eb.Text3"))));
 
         return new Border
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };
@@ -142,8 +142,8 @@ public sealed class TodosWidget : MacWidget
 
     public TodosWidget()
     {
-        _count = MacUi.Text("0 open", 9.5, Res("Lb.Text3"));
-        _next = MacUi.Text("No to-dos", 10.5, Res("Lb.Text"), FontWeight.Medium);
+        _count = MacUi.Text("0 open", 9.5, Res("Eb.Text3"));
+        _next = MacUi.Text("No to-dos", 10.5, Res("Eb.Text"), FontWeight.Medium);
         _next.MaxWidth = 130;
         _progress = new Meter { Height = 3, Radius = 1.5, FillBrush = MacUi.Accent() };
 
@@ -175,7 +175,7 @@ public sealed class TodosWidget : MacWidget
     public override Control CreateCard()
     {
         var root = new StackPanel { Spacing = 10, Width = 300 };
-        root.Children.Add(MacUi.Text("To-dos", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("To-dos", 14, Res("Eb.Text"), FontWeight.SemiBold));
 
         var list = new StackPanel { Spacing = 6 };
         root.Children.Add(list);
@@ -186,12 +186,12 @@ public sealed class TodosWidget : MacWidget
             var todos = MacRuntime.I.Todos;
             if (todos.Items.Count == 0)
             {
-                list.Children.Add(MacUi.Text("Nothing on the list.", 11, Res("Lb.Text3")));
+                list.Children.Add(MacUi.Text("Nothing on the list.", 11, Res("Eb.Text3")));
                 return;
             }
             foreach (var todo in todos.Items.ToList())
             {
-                var text = MacUi.Text(todo.Text, 11.5, todo.Done ? Res("Lb.Text3") : Res("Lb.Text"));
+                var text = MacUi.Text(todo.Text, 11.5, todo.Done ? Res("Eb.Text3") : Res("Eb.Text"));
                 text.TextDecorations = todo.Done ? TextDecorations.Strikethrough : null;
                 var row = new CheckBox { Content = text, IsChecked = todo.Done };
                 row.IsCheckedChanged += (_, _) =>
@@ -221,8 +221,8 @@ public sealed class TodosWidget : MacWidget
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };

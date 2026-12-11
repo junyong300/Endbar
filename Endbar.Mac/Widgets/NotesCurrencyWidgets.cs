@@ -19,9 +19,9 @@ public sealed class NotesWidget : MacWidget
 
     public NotesWidget()
     {
-        _title = MacUi.Text("No notes", 10.5, Res("Lb.Text"), FontWeight.Medium);
+        _title = MacUi.Text("No notes", 10.5, Res("Eb.Text"), FontWeight.Medium);
         _title.MaxWidth = 150;
-        _preview = MacUi.Text("", 8.6, Res("Lb.Text3"));
+        _preview = MacUi.Text("", 8.6, Res("Eb.Text3"));
         _preview.MaxWidth = 150;
 
         var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
@@ -43,7 +43,7 @@ public sealed class NotesWidget : MacWidget
     public override Control CreateCard()
     {
         var root = new StackPanel { Spacing = 10, Width = 320 };
-        root.Children.Add(MacUi.Text("Notes", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("Notes", 14, Res("Eb.Text"), FontWeight.SemiBold));
 
         var list = new StackPanel { Spacing = 4 };
         var editor = new TextBox
@@ -64,19 +64,19 @@ public sealed class NotesWidget : MacWidget
             if (remove is not null) remove.IsEnabled = selected is not null;
             if (NotesStore.I.Notes.Count == 0)
             {
-                list.Children.Add(MacUi.Text("No notes yet — press New note to start one.", 11, Res("Lb.Text3")));
+                list.Children.Add(MacUi.Text("No notes yet — press New note to start one.", 11, Res("Eb.Text3")));
                 return;
             }
             foreach (var note in NotesStore.I.Notes.ToList())
             {
                 var isSelected = ReferenceEquals(note, selected);
-                var label = MacUi.Text(note.Title, 11.5, isSelected ? Res("Lb.Text") : Res("Lb.Text2"),
+                var label = MacUi.Text(note.Title, 11.5, isSelected ? Res("Eb.Text") : Res("Eb.Text2"),
                     isSelected ? FontWeight.SemiBold : FontWeight.Normal);
                 var row = new Border
                 {
                     Padding = new Thickness(8, 5, 8, 5),
                     CornerRadius = new CornerRadius(7),
-                    Background = isSelected ? Res("Lb.Hover") : Brushes.Transparent,
+                    Background = isSelected ? Res("Eb.Hover") : Brushes.Transparent,
                     Child = label,
                     Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
                 };
@@ -124,8 +124,8 @@ public sealed class NotesWidget : MacWidget
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };
@@ -146,9 +146,9 @@ public sealed class CurrencyWidget : MacWidget
 
     public CurrencyWidget()
     {
-        _amount = MacUi.Number("", 12, Res("Lb.Text"));
-        _pairs = MacUi.Text("", 8.4, Res("Lb.Text3"));
-        _result = MacUi.Number("", 12, Res("Lb.Text2"));
+        _amount = MacUi.Number("", 12, Res("Eb.Text"));
+        _pairs = MacUi.Text("", 8.4, Res("Eb.Text3"));
+        _result = MacUi.Number("", 12, Res("Eb.Text2"));
 
         var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(_amount);
@@ -185,14 +185,14 @@ public sealed class CurrencyWidget : MacWidget
     {
         var store = CurrencyStore.I;
         var root = new StackPanel { Spacing = 10, Width = 300 };
-        root.Children.Add(MacUi.Text("Currency", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("Currency", 14, Res("Eb.Text"), FontWeight.SemiBold));
 
         var amountBox = new TextBox { Text = store.Amount.ToString("0.##"), Width = 120, FontSize = 12.5 };
         var fromBox = CurrencyCombo(store.From);
         var toBox = CurrencyCombo(store.To);
 
-        var result = MacUi.Number("", 20, Res("Lb.Text"));
-        var rateLine = MacUi.Text("", 10, Res("Lb.Text3"));
+        var result = MacUi.Number("", 20, Res("Eb.Text"));
+        var rateLine = MacUi.Text("", 10, Res("Eb.Text3"));
 
         void Apply()
         {
@@ -214,18 +214,18 @@ public sealed class CurrencyWidget : MacWidget
             toBox.SelectedItem = store.To;
             Apply();
         })));
-        root.Children.Add(MacUi.Row(8, fromBox, MacUi.Text("to", 10.5, Res("Lb.Text3")), toBox));
+        root.Children.Add(MacUi.Row(8, fromBox, MacUi.Text("to", 10.5, Res("Eb.Text3")), toBox));
         root.Children.Add(result);
         root.Children.Add(rateLine);
-        root.Children.Add(MacUi.Text("Bundled rate table, updated with Endbar releases.", 9.5, Res("Lb.Text3")));
+        root.Children.Add(MacUi.Text("Bundled rate table, updated with Endbar releases.", 9.5, Res("Eb.Text3")));
         Apply();
 
         return new Border
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };

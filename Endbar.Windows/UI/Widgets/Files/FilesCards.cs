@@ -39,14 +39,14 @@ public class FileListCard : StackPanel
         head.Children.Add(icon);
 
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        texts.Children.Add(Fil.Txt(title, 13.5, Fil.Br("Lb.Text"), FontWeights.SemiBold));
-        _subtitle = Fil.Txt("", 9.8, Fil.Br("Lb.Text3"), FontWeights.Medium);
+        texts.Children.Add(Fil.Txt(title, 13.5, Fil.Br("Eb.Text"), FontWeights.SemiBold));
+        _subtitle = Fil.Txt("", 9.8, Fil.Br("Eb.Text3"), FontWeights.Medium);
         texts.Children.Add(_subtitle);
         Grid.SetColumn(texts, 1);
         head.Children.Add(texts);
         Children.Add(head);
 
-        Children.Add(new Border { Height = 1, Background = Fil.Br("Lb.Line"), Margin = new Thickness(0, 0, 0, 6) });
+        Children.Add(new Border { Height = 1, Background = Fil.Br("Eb.Line"), Margin = new Thickness(0, 0, 0, 6) });
         _rows = new StackPanel { Orientation = Orientation.Vertical };
         Children.Add(_rows);
 
@@ -62,7 +62,7 @@ public class FileListCard : StackPanel
             _subtitle.Text = rows.Count == 0 ? _emptyText : $"{rows.Count} item{(rows.Count == 1 ? "" : "s")}";
             if (rows.Count == 0)
             {
-                _rows.Children.Add(Fil.Txt(_emptyText, 11, Fil.Br("Lb.Text3"), FontWeights.Medium));
+                _rows.Children.Add(Fil.Txt(_emptyText, 11, Fil.Br("Eb.Text3"), FontWeights.Medium));
                 return;
             }
             foreach (var row in rows.Take(7)) _rows.Children.Add(Row(row));
@@ -88,12 +88,12 @@ public class FileListCard : StackPanel
         };
         g.Children.Add(doc);
 
-        var name = Fil.Txt(row.Name, 11, Fil.Br("Lb.Text"), FontWeights.Medium);
+        var name = Fil.Txt(row.Name, 11, Fil.Br("Eb.Text"), FontWeights.Medium);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         Grid.SetColumn(name, 1);
         g.Children.Add(name);
 
-        var meta = Fil.Num(row.Meta, 9.3, Fil.Br("Lb.Text3"));
+        var meta = Fil.Num(row.Meta, 9.3, Fil.Br("Eb.Text3"));
         meta.Margin = new Thickness(8, 0, 0, 0);
         Grid.SetColumn(meta, 2);
         g.Children.Add(meta);
@@ -131,20 +131,20 @@ public sealed class RecycleBinCard : StackPanel
         {
             Width = 26, Height = 26, CornerRadius = new CornerRadius(8),
             Background = Fil.Ovl(0.07),
-            Child = Fil.Icon("M4.4,7.2 H11.6 M5.2,7.2 L5.65,13.4 A1,1 0 0,0 6.65,14.3 H9.35 A1,1 0 0,0 9.35,14.3 L10.35,7.2 M6.7,7.2 V5.7 A0.6,0.6 0 0,1 7.3,5.1 H8.7 A0.6,0.6 0 0,1 9.3,5.7 V7.2", 14, Fil.Br("Lb.Text2"), 1.2),
+            Child = Fil.Icon("M4.4,7.2 H11.6 M5.2,7.2 L5.65,13.4 A1,1 0 0,0 6.65,14.3 H9.35 A1,1 0 0,0 9.35,14.3 L10.35,7.2 M6.7,7.2 V5.7 A0.6,0.6 0 0,1 7.3,5.1 H8.7 A0.6,0.6 0 0,1 9.3,5.7 V7.2", 14, Fil.Br("Eb.Text2"), 1.2),
             Margin = new Thickness(0, 0, 9, 0),
             VerticalAlignment = VerticalAlignment.Center
         };
         head.Children.Add(icon);
 
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        texts.Children.Add(Fil.Txt("Recycle Bin", 13.5, Fil.Br("Lb.Text"), FontWeights.SemiBold));
-        _subtitle = Fil.Txt("Empty", 9.8, Fil.Br("Lb.Text3"), FontWeights.Medium);
+        texts.Children.Add(Fil.Txt("Recycle Bin", 13.5, Fil.Br("Eb.Text"), FontWeights.SemiBold));
+        _subtitle = Fil.Txt("Empty", 9.8, Fil.Br("Eb.Text3"), FontWeights.Medium);
         texts.Children.Add(_subtitle);
         Grid.SetColumn(texts, 1);
         head.Children.Add(texts);
 
-        _empty = GhostButton("Empty", Med.C("Lb.Red"));
+        _empty = GhostButton("Empty", Med.C("Eb.Red"));
         _empty.MouseLeftButtonUp += (_, e) =>
         {
             try
@@ -158,7 +158,7 @@ public sealed class RecycleBinCard : StackPanel
         head.Children.Add(_empty);
         Children.Add(head);
 
-        Children.Add(new Border { Height = 1, Background = Fil.Br("Lb.Line"), Margin = new Thickness(0, 0, 0, 6) });
+        Children.Add(new Border { Height = 1, Background = Fil.Br("Eb.Line"), Margin = new Thickness(0, 0, 0, 6) });
         _rows = new StackPanel { Orientation = Orientation.Vertical };
         Children.Add(_rows);
 
@@ -177,7 +177,7 @@ public sealed class RecycleBinCard : StackPanel
             var rows = s.BinRows;
             if (rows.Count == 0)
             {
-                _rows.Children.Add(Fil.Txt("Nothing in the bin", 11, Fil.Br("Lb.Text3"), FontWeights.Medium));
+                _rows.Children.Add(Fil.Txt("Nothing in the bin", 11, Fil.Br("Eb.Text3"), FontWeights.Medium));
                 return;
             }
             foreach (var row in rows.Take(7))
@@ -196,10 +196,10 @@ public sealed class RecycleBinCard : StackPanel
                     Margin = new Thickness(0, 0, 9, 0),
                     VerticalAlignment = VerticalAlignment.Center
                 });
-                var name = Fil.Txt(row.Name, 11, Fil.Br("Lb.Text"), FontWeights.Medium);
+                var name = Fil.Txt(row.Name, 11, Fil.Br("Eb.Text"), FontWeights.Medium);
                 Grid.SetColumn(name, 1);
                 g.Children.Add(name);
-                var meta = Fil.Num(row.Meta, 9.3, Fil.Br("Lb.Text3"));
+                var meta = Fil.Num(row.Meta, 9.3, Fil.Br("Eb.Text3"));
                 meta.Margin = new Thickness(8, 0, 0, 0);
                 Grid.SetColumn(meta, 2);
                 g.Children.Add(meta);
@@ -279,17 +279,17 @@ public sealed class AppsCard : StackPanel
         {
             Width = 26, Height = 26, CornerRadius = new CornerRadius(8),
             Background = Fil.Ovl(0.07),
-            Child = Fil.Icon("M3.4,3.4 H7.4 V7.4 H3.4 Z M8.6,3.4 H12.6 V7.4 H8.6 Z M3.4,8.6 H7.4 V12.6 H3.4 Z M8.6,8.6 H12.6 V12.6 H8.6 Z", 13, Fil.Br("Lb.Text"), 1.2),
+            Child = Fil.Icon("M3.4,3.4 H7.4 V7.4 H3.4 Z M8.6,3.4 H12.6 V7.4 H8.6 Z M3.4,8.6 H7.4 V12.6 H3.4 Z M8.6,8.6 H12.6 V12.6 H8.6 Z", 13, Fil.Br("Eb.Text"), 1.2),
             Margin = new Thickness(0, 0, 9, 0),
             VerticalAlignment = VerticalAlignment.Center
         });
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        texts.Children.Add(Fil.Txt("Apps", 13.5, Fil.Br("Lb.Text"), FontWeights.SemiBold));
-        var count = Fil.Txt("", 9.8, Fil.Br("Lb.Text3"), FontWeights.Medium);
+        texts.Children.Add(Fil.Txt("Apps", 13.5, Fil.Br("Eb.Text"), FontWeights.SemiBold));
+        var count = Fil.Txt("", 9.8, Fil.Br("Eb.Text3"), FontWeights.Medium);
         texts.Children.Add(count);
         head.Children.Add(texts);
         Children.Add(head);
-        Children.Add(new Border { Height = 1, Background = Fil.Br("Lb.Line"), Margin = new Thickness(0, 0, 0, 8) });
+        Children.Add(new Border { Height = 1, Background = Fil.Br("Eb.Line"), Margin = new Thickness(0, 0, 0, 8) });
 
         var grid = new UniformGrid { Columns = 4 };
         try
@@ -315,7 +315,7 @@ public sealed class AppsCard : StackPanel
                 ? new Image { Source = icon, Stretch = Stretch.UniformToFill }
                 : AppsTile.LetterIcon(app.Name, Color.FromRgb(0x5E, 0x5C, 0xE6), 30)
         });
-        var name = Fil.Txt(app.Name, 8.6, Fil.Br("Lb.Text2"), FontWeights.Medium);
+        var name = Fil.Txt(app.Name, 8.6, Fil.Br("Eb.Text2"), FontWeights.Medium);
         name.HorizontalAlignment = HorizontalAlignment.Center;
         name.TextAlignment = TextAlignment.Center;
         name.MaxWidth = 68;

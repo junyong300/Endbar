@@ -10,7 +10,7 @@ public enum AiUsageMeasure { Used, Remaining }
 /// <summary>Screen edge the dock sits on. Existing Bottom/Top values are serialized by name.</summary>
 public enum DockEdge { Bottom, Top, Left, Right }
 public enum DockSize { S, M, L }
-/// <summary>Which shell Endbar runs: the Notchy-style island or the classic dock bar.</summary>
+/// <summary>Which shell Endbar runs: the island or the classic dock bar.</summary>
 public enum ShellMode { Island, Dock }
 public enum TaskbarMode { Off, Hidden, AutoHide }
 

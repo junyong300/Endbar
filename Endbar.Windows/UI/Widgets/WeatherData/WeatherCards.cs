@@ -15,12 +15,12 @@ public static class WeatherCard
     private static Rectangle Line(double top = 10, double bottom = 10) => new()
     {
         Height = 1,
-        Fill = Theme.Brush("Lb.Line"),
+        Fill = Theme.Brush("Eb.Line"),
         Margin = new Thickness(0, top, 0, bottom)
     };
 
     private static TextBlock Label(string text, double size = 6.6) =>
-        Ui.Text(text, size, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        Ui.Text(text, size, Theme.Brush("Eb.Text2"), FontWeights.Medium);
 
     // ------------------------------------------------------------------ main weather card
 
@@ -45,15 +45,15 @@ public static class WeatherCard
             FontSize = 30,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text")
+            Foreground = Theme.Brush("Eb.Text")
         };
         left.Children.Add(temp);
-        left.Children.Add(Ui.Text(w.Condition, 12, Theme.Brush("Lb.Text2"), FontWeights.Medium));
+        left.Children.Add(Ui.Text(w.Condition, 12, Theme.Brush("Eb.Text2"), FontWeights.Medium));
         left.Children.Add(new TextBlock
         {
             Text = w.City,
             FontSize = 10.5,
-            Foreground = Theme.Brush("Lb.Text3"),
+            Foreground = Theme.Brush("Eb.Text3"),
             Margin = new Thickness(0, 2, 0, 0)
         });
         Grid.SetColumn(left, 1);
@@ -65,7 +65,7 @@ public static class WeatherCard
             Text = w.HighText,
             FontSize = 12,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             HorizontalAlignment = HorizontalAlignment.Right
         });
         right.Children.Add(new TextBlock
@@ -73,7 +73,7 @@ public static class WeatherCard
             Text = w.LowText,
             FontSize = 12,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text2"),
+            Foreground = Theme.Brush("Eb.Text2"),
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 2, 0, 0)
         });
@@ -96,7 +96,7 @@ public static class WeatherCard
             {
                 Text = w.HourLabel(i, hour.Time),
                 FontSize = 9.5,
-                Foreground = Theme.Brush("Lb.Text2"),
+                Foreground = Theme.Brush("Eb.Text2"),
                 HorizontalAlignment = HorizontalAlignment.Center
             });
             var icon = new WxIcon(WxUi.KindAt(w, hour), 22)
@@ -111,7 +111,7 @@ public static class WeatherCard
                 FontFamily = Ui.NumFont,
                 FontWeight = FontWeights.SemiBold,
                 FontSize = 11,
-                Foreground = Theme.Brush("Lb.Text"),
+                Foreground = Theme.Brush("Eb.Text"),
                 HorizontalAlignment = HorizontalAlignment.Center
             });
             Grid.SetColumn(cell, i);
@@ -136,7 +136,7 @@ public static class WeatherCard
             {
                 Text = i == 0 ? "Today" : day.Date.ToString("dddd", CultureInfo.InvariantCulture),
                 FontSize = 11,
-                Foreground = Theme.Brush("Lb.Text"),
+                Foreground = Theme.Brush("Eb.Text"),
                 VerticalAlignment = VerticalAlignment.Center
             };
             Grid.SetColumn(name, 0);
@@ -152,7 +152,7 @@ public static class WeatherCard
                 FontSize = 11,
                 FontFamily = Ui.NumFont,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = Theme.Brush("Lb.Text2"),
+                Foreground = Theme.Brush("Eb.Text2"),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -190,9 +190,9 @@ public static class WeatherCard
             FontSize = 28,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text")
+            Foreground = Theme.Brush("Eb.Text")
         });
-        left.Children.Add(Ui.Text(w.Condition + "  ·  " + w.City, 11.5, Theme.Brush("Lb.Text2"), FontWeights.Medium));
+        left.Children.Add(Ui.Text(w.Condition + "  ·  " + w.City, 11.5, Theme.Brush("Eb.Text2"), FontWeights.Medium));
         Grid.SetColumn(left, 1);
         header.Children.Add(left);
         root.Children.Add(header);
@@ -247,7 +247,7 @@ public static class WeatherCard
         {
             Text = label,
             FontSize = 11.5,
-            Foreground = Theme.Brush("Lb.Text2"),
+            Foreground = Theme.Brush("Eb.Text2"),
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(name, 1);
@@ -259,7 +259,7 @@ public static class WeatherCard
             FontSize = 12.5,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(val, 2);
@@ -296,7 +296,7 @@ public static class WeatherCard
             {
                 Text = w.HourLabel(i, hour.Time),
                 FontSize = 11.5,
-                Foreground = Theme.Brush("Lb.Text2"),
+                Foreground = Theme.Brush("Eb.Text2"),
                 VerticalAlignment = VerticalAlignment.Center
             };
             Grid.SetColumn(label, 0);
@@ -312,7 +312,7 @@ public static class WeatherCard
                 FontSize = 12.5,
                 FontFamily = Ui.NumFont,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = Theme.Brush("Lb.Text"),
+                Foreground = Theme.Brush("Eb.Text"),
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Right
             };
@@ -349,7 +349,7 @@ public static class WeatherCard
             FontSize = 12.5,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             VerticalAlignment = VerticalAlignment.Center
         });
         var set = new TextBlock
@@ -358,7 +358,7 @@ public static class WeatherCard
             FontSize = 12.5,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(set, 1);
@@ -383,7 +383,7 @@ public static class WeatherCard
         {
             Text = label,
             FontSize = 11.5,
-            Foreground = Theme.Brush("Lb.Text2"),
+            Foreground = Theme.Brush("Eb.Text2"),
             VerticalAlignment = VerticalAlignment.Center
         });
         var val = new TextBlock
@@ -392,7 +392,7 @@ public static class WeatherCard
             FontSize = 12,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(val, 1);

@@ -13,7 +13,7 @@ namespace Endbar.UI.Windows;
 /// A borderless, translucent, rounded panel window (14 px radius, soft shadow) with a slim
 /// draggable title bar carrying a centred title and a close button. No default WPF chrome.
 /// </summary>
-public abstract class LbWindow : Window
+public abstract class EbWindow : Window
 {
     /// <summary>Transparent margin kept around the panel so the drop shadow has room.</summary>
     protected const double Shadow = 16;
@@ -25,7 +25,7 @@ public abstract class LbWindow : Window
     private readonly Grid _root = new();
     private readonly Grid _body = new();
 
-    protected LbWindow(string title, double panelWidth, double panelHeight, bool reserveDock = false)
+    protected EbWindow(string title, double panelWidth, double panelHeight, bool reserveDock = false)
     {
         _titleText = title;
 
@@ -63,7 +63,7 @@ public abstract class LbWindow : Window
         MaxWidth = Width;
         MaxHeight = Height;
         FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
-        FontSize = Lb.FontSize;
+        FontSize = Eb.FontSize;
         UseLayoutRounding = true;
         SnapsToDevicePixels = true;
         Title = title;
@@ -84,13 +84,13 @@ public abstract class LbWindow : Window
                 Color = Colors.Black
             }
         };
-        Lb.Bg(shell, "Lb.Panel");
-        Lb.Stroke(shell, "Lb.DockBorder");
+        Eb.Bg(shell, "Eb.Panel");
+        Eb.Stroke(shell, "Eb.DockBorder");
 
         var inner = new Grid();
         inner.RowDefinitions.Add(new RowDefinition { Height = new GridLength(40) });
         inner.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        Lb.Clip(inner, Radius);
+        Eb.Clip(inner, Radius);
 
         Grid.SetRow(_body, 1);
         inner.Children.Add(_body);
@@ -149,7 +149,7 @@ public abstract class LbWindow : Window
               <Thumb HorizontalAlignment="Center" Width="6">
                 <Thumb.Template>
                   <ControlTemplate TargetType="Thumb">
-                    <Border CornerRadius="3" Margin="0,2" Background="{DynamicResource Lb.Track}"/>
+                    <Border CornerRadius="3" Margin="0,2" Background="{DynamicResource Eb.Track}"/>
                   </ControlTemplate>
                 </Thumb.Template>
               </Thumb>
@@ -181,12 +181,12 @@ public abstract class LbWindow : Window
     {
         var bar = new Grid { Height = 40, Background = Brushes.Transparent };
 
-        var title = Lb.Text(_titleText, 13, "Lb.Text2", FontWeights.SemiBold, TextAlignment.Center);
+        var title = Eb.Text(_titleText, 13, "Eb.Text2", FontWeights.SemiBold, TextAlignment.Center);
         title.HorizontalAlignment = HorizontalAlignment.Center;
         title.VerticalAlignment = VerticalAlignment.Center;
         bar.Children.Add(title);
 
-        var close = Lb.CloseButton(Close);
+        var close = Eb.CloseButton(Close);
         close.HorizontalAlignment = HorizontalAlignment.Right;
         close.VerticalAlignment = VerticalAlignment.Center;
         close.Margin = new Thickness(0, 0, 12, 0);

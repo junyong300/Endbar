@@ -20,9 +20,9 @@ public sealed class FlipClockWidget : MacWidget
     {
         _hours = Digit();
         _minutes = Digit();
-        _meridiem = MacUi.Text("", 8.4, Res("Lb.Text3"));
+        _meridiem = MacUi.Text("", 8.4, Res("Eb.Text3"));
 
-        var colon = MacUi.Text(":", 20, Res("Lb.Text3"), FontWeight.Bold);
+        var colon = MacUi.Text(":", 20, Res("Eb.Text3"), FontWeight.Bold);
         colon.Margin = new Thickness(2, -2, 2, 0);
 
         var right = new StackPanel
@@ -46,7 +46,7 @@ public sealed class FlipClockWidget : MacWidget
         FontSize = 17,
         FontFamily = MacUi.NumFont,
         FontWeight = FontWeight.Bold,
-        Foreground = MacTheme.Brush("Lb.Text"),
+        Foreground = MacTheme.Brush("Eb.Text"),
         HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
     };
@@ -56,14 +56,14 @@ public sealed class FlipClockWidget : MacWidget
         var inner = new Border
         {
             CornerRadius = new CornerRadius(5),
-            Background = MacTheme.Brush("Lb.CardSolid"),
+            Background = MacTheme.Brush("Eb.CardSolid"),
             Padding = new Thickness(6, 3, 6, 3),
             Child = child
         };
         var seam = new Border
         {
             Height = 1,
-            Background = MacTheme.Brush("Lb.Line"),
+            Background = MacTheme.Brush("Eb.Line"),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
         };
         var grid = new Grid();
@@ -136,7 +136,7 @@ public sealed class SegmentDisplay : Control
 
         var gap = 2.0;
         var digitWidth = (Bounds.Width - (text.Length - 1) * gap) / text.Length;
-        var lit = MacTheme.Brush("Lb.Text");
+        var lit = MacTheme.Brush("Eb.Text");
 
         var x = 0.0;
         foreach (var ch in text)

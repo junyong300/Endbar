@@ -31,7 +31,7 @@ public sealed class RecycleBinWidget : WidgetBase
         // can body outline
         can.Children.Add(Fil.Icon(
             "M1.6,3.2 H10.4 M2.6,3.2 L3.15,11.2 A1.15,1.15 0 0,0 4.3,12.3 H7.7 A1.15,1.15 0 0,0 8.85,11.2 L9.4,3.2 M4.4,3.2 V1.9 A0.7,0.7 0 0,1 5.1,1.2 H6.9 A0.7,0.7 0 0,1 7.6,1.9 V3.2",
-            13.2, Fil.Br("Lb.Text2"), 1.2));
+            13.2, Fil.Br("Eb.Text2"), 1.2));
 
         _fill = new System.Windows.Shapes.Rectangle
         {
@@ -39,7 +39,7 @@ public sealed class RecycleBinWidget : WidgetBase
             Height = 4,
             RadiusX = 1,
             RadiusY = 1,
-            Fill = Ui.A(Fil.C("Lb.Text2"), 0.38),
+            Fill = Ui.A(Fil.C("Eb.Text2"), 0.38),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Bottom,
             Margin = new Thickness(0, 0, 0, 2.6),
@@ -61,7 +61,7 @@ public sealed class RecycleBinWidget : WidgetBase
             Width = 11,
             Height = 11,
             CornerRadius = new CornerRadius(5.5),
-            Background = Fil.Br("Lb.Accent"),
+            Background = Fil.Br("Eb.Accent"),
             Child = _count,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Top,
@@ -109,7 +109,7 @@ public sealed class RecycleBinWidget : WidgetBase
             _fill.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
             double frac = Math.Clamp(s.BinCount / 12.0, 0.25, 1.0);
             _fill.Height = 1.6 + frac * 5.2;
-            _fill.Fill = Ui.A(Fil.C("Lb.Text2"), 0.30);
+            _fill.Fill = Ui.A(Fil.C("Eb.Text2"), 0.30);
             _badge.Visibility = Visibility.Collapsed;
             _circle.Background = has ? Fil.Ovl(0.075) : Fil.Ovl(0.06);
         }
@@ -138,11 +138,11 @@ public sealed class SearchWidget : WidgetBase
         };
         var inner = new Grid();
         var icon = Fil.Icon("M2.9,7.1 A4.2,4.2 0 1,0 11.3,7.1 A4.2,4.2 0 1,0 2.9,7.1 M10.4,10.4 L14,14",
-            8.7, Fil.Br("Lb.Text2"), 1.35);
+            8.7, Fil.Br("Eb.Text2"), 1.35);
         icon.HorizontalAlignment = HorizontalAlignment.Left;
         icon.Margin = new Thickness(8.3, 0, 0, 0);
         inner.Children.Add(icon);
-        var text = Fil.Txt("Search or open", 9.2, Fil.Br("Lb.Text2"), FontWeights.Medium);
+        var text = Fil.Txt("Search or open", 9.2, Fil.Br("Eb.Text2"), FontWeights.Medium);
         text.Margin = new Thickness(23.4, 0, 6, 0);
         text.HorizontalAlignment = HorizontalAlignment.Left;
         inner.Children.Add(text);
@@ -165,7 +165,7 @@ public sealed class CommandsWidget : WidgetBase
     public CommandsWidget()
     {
         var root = new Grid();
-        var chevron = Fil.Icon("M1.6,1.2 L4.6,3.9 L1.6,6.6", 4.4, Fil.Br("Lb.Green"), 1.45);
+        var chevron = Fil.Icon("M1.6,1.2 L4.6,3.9 L1.6,6.6", 4.4, Fil.Br("Eb.Green"), 1.45);
         chevron.HorizontalAlignment = HorizontalAlignment.Left;
         chevron.Margin = new Thickness(8.2, 0, 0, 0);
         root.Children.Add(chevron);
@@ -174,7 +174,7 @@ public sealed class CommandsWidget : WidgetBase
             Text = "command",
             FontSize = 7.9,
             FontFamily = new FontFamily("Cascadia Mono, Consolas, Courier New"),
-            Foreground = Fil.Br("Lb.Text3"),
+            Foreground = Fil.Br("Eb.Text3"),
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(17.4, 0, 6, 0),
             HorizontalAlignment = HorizontalAlignment.Left
@@ -369,16 +369,16 @@ public sealed class DownloadsWidget : WidgetBase
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(11.6) });
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        var label = Fil.TrackedLabel("DOWNLOADS", 6.0, 0.4, Fil.Br("Lb.Text2"));
+        var label = Fil.TrackedLabel("DOWNLOADS", 6.0, 0.4, Fil.Br("Eb.Text2"));
         label.VerticalAlignment = VerticalAlignment.Center;
         text.Children.Add(label);
 
-        _title = Fil.Txt("endbar-0.1.10-64-bit.exe", 8.6, Fil.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Fil.Txt("endbar-0.1.10-64-bit.exe", 8.6, Fil.Br("Eb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetRow(_title, 1);
         text.Children.Add(_title);
 
-        _meta = Fil.Txt("29 Sept · 9.2 MB", 6.8, Fil.Br("Lb.Text2"), FontWeights.Medium);
+        _meta = Fil.Txt("29 Sept · 9.2 MB", 6.8, Fil.Br("Eb.Text2"), FontWeights.Medium);
         _meta.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetRow(_meta, 2);
         text.Children.Add(_meta);

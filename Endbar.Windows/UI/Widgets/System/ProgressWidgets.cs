@@ -38,8 +38,8 @@ public abstract class SysProgressWidget : WidgetBase
             DotSize = DotSize,
             Gap = DotGap,
             Flow = Orientation.Horizontal,
-            FilledBrush = Sys.Br("Lb.Text"),
-            EmptyBrush = Sys.AT("Lb.Text", 0.17),
+            FilledBrush = Sys.Br("Eb.Text"),
+            EmptyBrush = Sys.AT("Eb.Text", 0.17),
             Width = Columns * DotSize + (Columns - 1) * DotGap,
             Height = rows * DotSize + (rows - 1) * DotGap,
             HorizontalAlignment = HorizontalAlignment.Center,
@@ -51,10 +51,10 @@ public abstract class SysProgressWidget : WidgetBase
         var labels = new Grid { Margin = new Thickness(10, 0, 10, 0) };
         labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         labels.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _label = Sys.Txt("", 6.1, Sys.Br("Lb.Text2"), FontWeights.Medium, 8);
+        _label = Sys.Txt("", 6.1, Sys.Br("Eb.Text2"), FontWeights.Medium, 8);
         _label.VerticalAlignment = VerticalAlignment.Bottom;
         labels.Children.Add(_label);
-        _pct = Sys.Num("0%", 6.8, Sys.Br("Lb.Text"), 8);
+        _pct = Sys.Num("0%", 6.8, Sys.Br("Eb.Text"), 8);
         _pct.TextAlignment = TextAlignment.Right;
         _pct.VerticalAlignment = VerticalAlignment.Bottom;
         Grid.SetColumn(_pct, 1);
@@ -159,14 +159,14 @@ public sealed class SysStorageWidget : WidgetBase
         {
             FontSize = 14.6,
             FontWeight = FontWeights.Bold,
-            Foreground = Sys.Br("Lb.Text"),
+            Foreground = Sys.Br("Eb.Text"),
             FontFamily = Ui.NumFont
         };
         var free = new Run(" free")
         {
             FontSize = 9.4,
             FontWeight = FontWeights.Medium,
-            Foreground = Sys.Br("Lb.Text2")
+            Foreground = Sys.Br("Eb.Text2")
         };
         text.Inlines.Add(_big);
         text.Inlines.Add(free);
@@ -182,7 +182,7 @@ public sealed class SysStorageWidget : WidgetBase
             Height = 4.3,
             Radius = 2.15,
             Value = 92,
-            FillBrush = Sys.Br("Lb.Red")
+            FillBrush = Sys.Br("Eb.Red")
         };
         Canvas.SetLeft(_bar, 9.7);
         Canvas.SetTop(_bar, 29.1);
@@ -204,7 +204,7 @@ public sealed class SysStorageWidget : WidgetBase
             double usedPct = Sys.Clamp(d.Percent, 0, 100);
             _big.Text = Fmt.Bytes(d.Free);
             _bar.Value = usedPct;
-            _bar.FillBrush = usedPct >= 90 ? Sys.Br("Lb.Red") : usedPct >= 75 ? Sys.Br("Lb.Orange") : Sys.Br("Lb.Blue");
+            _bar.FillBrush = usedPct >= 90 ? Sys.Br("Eb.Red") : usedPct >= 75 ? Sys.Br("Eb.Orange") : Sys.Br("Eb.Blue");
         }
         catch { }
     }

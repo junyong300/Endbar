@@ -333,22 +333,22 @@ public static class IslandPalette
     public static FontFamily TxtFont { get; } = new("Segoe UI Variable Text, Segoe UI");
     public static FontFamily NumFont { get; } = new("Segoe UI Variable Display, Segoe UI Semibold, Segoe UI");
 
-    public static Brush Text => Theme.Brush("Lb.Text");
-    public static Brush Text2 => Theme.Brush("Lb.Text2");
-    public static Brush Text3 => Theme.Brush("Lb.Text3");
-    public static Brush Accent => Theme.Brush("Lb.Accent");
+    public static Brush Text => Theme.Brush("Eb.Text");
+    public static Brush Text2 => Theme.Brush("Eb.Text2");
+    public static Brush Text3 => Theme.Brush("Eb.Text3");
+    public static Brush Accent => Theme.Brush("Eb.Accent");
     public static Color AccentColor => Theme.Accent;
-    public static Brush Line => Theme.Brush("Lb.Line");
-    public static Brush Track => Theme.Brush("Lb.Track");
-    public static Brush Hover => Theme.Brush("Lb.Hover");
-    public static Brush Card => Theme.Brush("Lb.Card");
-    public static Brush Green => Theme.Brush("Lb.Green");
-    public static Brush Red => Theme.Brush("Lb.Red");
-    public static Brush Orange => Theme.Brush("Lb.Orange");
-    public static Brush Blue => Theme.Brush("Lb.Blue");
-    public static Brush Teal => Theme.Brush("Lb.Teal");
-    public static Brush Purple => Theme.Brush("Lb.Purple");
-    public static Brush Yellow => Theme.Brush("Lb.Yellow");
+    public static Brush Line => Theme.Brush("Eb.Line");
+    public static Brush Track => Theme.Brush("Eb.Track");
+    public static Brush Hover => Theme.Brush("Eb.Hover");
+    public static Brush Card => Theme.Brush("Eb.Card");
+    public static Brush Green => Theme.Brush("Eb.Green");
+    public static Brush Red => Theme.Brush("Eb.Red");
+    public static Brush Orange => Theme.Brush("Eb.Orange");
+    public static Brush Blue => Theme.Brush("Eb.Blue");
+    public static Brush Teal => Theme.Brush("Eb.Teal");
+    public static Brush Purple => Theme.Brush("Eb.Purple");
+    public static Brush Yellow => Theme.Brush("Eb.Yellow");
 
     public static Brush AccentFill => new LinearGradientBrush(
         new GradientStopCollection

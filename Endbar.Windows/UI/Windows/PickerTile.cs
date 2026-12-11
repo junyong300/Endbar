@@ -64,7 +64,7 @@ internal sealed class PickerTile : Border
             Width = 18,
             Height = 18,
             CornerRadius = new CornerRadius(9),
-            Background = Lb.AccentBrush,
+            Background = Eb.AccentBrush,
             BorderBrush = Brushes.White,
             BorderThickness = new Thickness(1.4),
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -72,11 +72,11 @@ internal sealed class PickerTile : Border
             Margin = new Thickness(0, -2, 0, 0),
             Visibility = Visibility.Collapsed,
             IsHitTestVisible = false,
-            Child = LbIcons.MiniWhite("check", 10)
+            Child = EbIcons.MiniWhite("check", 10)
         };
         host.Children.Add(_badge);
 
-        var name = Lb.Text(meta.Name, 12, Lb.Txt2, FontWeights.Normal, TextAlignment.Center);
+        var name = Eb.Text(meta.Name, 12, Eb.Txt2, FontWeights.Normal, TextAlignment.Center);
         name.HorizontalAlignment = HorizontalAlignment.Center;
         name.Margin = new Thickness(0, 5, 0, 0);
         name.MaxWidth = Math.Max(40, cellWidth - 16);
@@ -85,7 +85,7 @@ internal sealed class PickerTile : Border
         stack.Children.Add(name);
         Child = stack;
 
-        MouseEnter += (_, _) => SetResourceReference(BackgroundProperty, Lb.HoverKey);
+        MouseEnter += (_, _) => SetResourceReference(BackgroundProperty, Eb.HoverKey);
         MouseLeave += (_, _) => Background = Brushes.Transparent;
         MouseLeftButtonUp += (_, e) =>
         {

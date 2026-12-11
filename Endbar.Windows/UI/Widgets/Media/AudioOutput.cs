@@ -47,13 +47,13 @@ public sealed class AudioOutputWidget : WidgetBase
         };
         top.Children.Add(_iconCircle);
 
-        _title = Med.Txt("Speakers", 9.4, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Speakers", 9.4, Med.Br("Eb.Text"), FontWeights.SemiBold);
         _title.Margin = new Thickness(6.2, 0, 4, 0);
         _title.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(_title, 1);
         top.Children.Add(_title);
 
-        _pct = Med.Num("62%", 9.0, Med.Br("Lb.Text2"));
+        _pct = Med.Num("62%", 9.0, Med.Br("Eb.Text2"));
         _pct.HorizontalAlignment = HorizontalAlignment.Right;
         _pct.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(_pct, 2);
@@ -63,7 +63,7 @@ public sealed class AudioOutputWidget : WidgetBase
         {
             TrackHeight = 15,
             TrackBrush = Med.Ovl(0.10),
-            FillBrush = Med.Br("Lb.Blue"),
+            FillBrush = Med.Br("Eb.Blue"),
             Height = 15,
             VerticalAlignment = VerticalAlignment.Bottom,
             Margin = new Thickness(8.6, 0, 8.6, 3.7)
@@ -94,11 +94,11 @@ public sealed class AudioOutputWidget : WidgetBase
             var s = AudioState.I;
             _title.Text = AudioOutputWidget.Name();
             _pct.Text = s.Muted ? "Muted" : s.VolumeText;
-            _pct.Foreground = s.Muted ? Med.Br("Lb.Red") : Med.Br("Lb.Text2");
+            _pct.Foreground = s.Muted ? Med.Br("Eb.Red") : Med.Br("Eb.Text2");
             _glyph.Children.Clear();
-            _glyph.Children.Add(SpeakerGlyph(s.Muted ? "mute" : s.Volume < 34 ? "low" : "high", 8, s.Muted ? Med.Br("Lb.Red") : Med.Br("Lb.Text")));
-            _slider.FillBrush = s.Muted ? Med.Ovl(0.22) : Med.Br("Lb.Blue");
-            _iconCircle.Background = s.Muted ? Ui.A(Med.C("Lb.Red"), 0.14) : Med.Ovl(0.075);
+            _glyph.Children.Add(SpeakerGlyph(s.Muted ? "mute" : s.Volume < 34 ? "low" : "high", 8, s.Muted ? Med.Br("Eb.Red") : Med.Br("Eb.Text")));
+            _slider.FillBrush = s.Muted ? Med.Ovl(0.22) : Med.Br("Eb.Blue");
+            _iconCircle.Background = s.Muted ? Ui.A(Med.C("Eb.Red"), 0.14) : Med.Ovl(0.075);
         }
         catch { }
     }
@@ -158,22 +158,22 @@ public sealed class AudioOutputCard : StackPanel
         var headIcon = new Border
         {
             Width = 26, Height = 26, CornerRadius = new CornerRadius(8),
-            Background = Ui.A(Med.C("Lb.Blue"), 0.16),
-            Child = AudioOutputWidget.SpeakerGlyph("high", 13, Med.Br("Lb.Blue")),
+            Background = Ui.A(Med.C("Eb.Blue"), 0.16),
+            Child = AudioOutputWidget.SpeakerGlyph("high", 13, Med.Br("Eb.Blue")),
             Margin = new Thickness(0, 0, 9, 0)
         };
         head.Children.Add(headIcon);
         var headText = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        headText.Children.Add(Med.Txt("Audio Output", 13.5, Med.Br("Lb.Text"), FontWeights.SemiBold));
-        headText.Children.Add(Med.Txt(AudioOutputWidget.Name() + " • " + AudioDevices.Short(AudioDevices.CaptureName) + " input", 9.8, Med.Br("Lb.Text3"), FontWeights.Medium));
+        headText.Children.Add(Med.Txt("Audio Output", 13.5, Med.Br("Eb.Text"), FontWeights.SemiBold));
+        headText.Children.Add(Med.Txt(AudioOutputWidget.Name() + " • " + AudioDevices.Short(AudioDevices.CaptureName) + " input", 9.8, Med.Br("Eb.Text3"), FontWeights.Medium));
         head.Children.Add(headText);
         Children.Add(head);
 
         var volRow = new Grid { Margin = new Thickness(0, 0, 0, 8) };
         volRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         volRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        volRow.Children.Add(Med.Txt("Volume", 10.5, Med.Br("Lb.Text3"), FontWeights.Medium));
-        _big = Med.Num("62%", 20, Med.Br("Lb.Text"));
+        volRow.Children.Add(Med.Txt("Volume", 10.5, Med.Br("Eb.Text3"), FontWeights.Medium));
+        _big = Med.Num("62%", 20, Med.Br("Eb.Text"));
         _big.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(_big, 1);
         volRow.Children.Add(_big);
@@ -183,7 +183,7 @@ public sealed class AudioOutputCard : StackPanel
         {
             TrackHeight = 48,
             TrackBrush = Med.Ovl(0.10),
-            FillBrush = Med.Br("Lb.Blue"),
+            FillBrush = Med.Br("Eb.Blue"),
             Height = 48
         };
         _bigSlider.Changed += v =>
@@ -212,16 +212,16 @@ public sealed class AudioOutputCard : StackPanel
             e.Handled = true;
         };
         btnRow.Children.Add(_muteBtn);
-        _muteNote = Med.Txt("Tap the speaker to mute", 10, Med.Br("Lb.Text3"), FontWeights.Medium);
+        _muteNote = Med.Txt("Tap the speaker to mute", 10, Med.Br("Eb.Text3"), FontWeights.Medium);
         _muteNote.VerticalAlignment = VerticalAlignment.Center;
         btnRow.Children.Add(_muteNote);
         Children.Add(btnRow);
 
-        Children.Add(new Border { Height = 1, Background = Med.Br("Lb.Line"), Margin = new Thickness(0, 14, 0, 12) });
+        Children.Add(new Border { Height = 1, Background = Med.Br("Eb.Line"), Margin = new Thickness(0, 14, 0, 12) });
         Children.Add(Section("Per app"));
         foreach (var row in AudioMix.Rows) Children.Add(MixRow(row));
 
-        Children.Add(new Border { Height = 1, Background = Med.Br("Lb.Line"), Margin = new Thickness(0, 12, 0, 12) });
+        Children.Add(new Border { Height = 1, Background = Med.Br("Eb.Line"), Margin = new Thickness(0, 12, 0, 12) });
         Children.Add(Section("Output"));
         foreach (var dev in AudioDevices.Outputs.Take(3)) Children.Add(DeviceRow(dev.Name));
 
@@ -245,8 +245,8 @@ public sealed class AudioOutputCard : StackPanel
             _muteNote.Text = AudioState.I.Muted ? "Muted" : "Tap the speaker to mute";
             _muteGlyph.Children.Clear();
             _muteGlyph.Children.Add(AudioOutputWidget.SpeakerGlyph(AudioState.I.Muted ? "mute" : "high", 15,
-                AudioState.I.Muted ? Med.Br("Lb.Red") : Med.Br("Lb.Text")));
-            _muteBtn.Background = AudioState.I.Muted ? Ui.A(Med.C("Lb.Red"), 0.16) : Med.Ovl(0.08);
+                AudioState.I.Muted ? Med.Br("Eb.Red") : Med.Br("Eb.Text")));
+            _muteBtn.Background = AudioState.I.Muted ? Ui.A(Med.C("Eb.Red"), 0.16) : Med.Ovl(0.08);
         }
         catch { }
     }
@@ -256,7 +256,7 @@ public sealed class AudioOutputCard : StackPanel
         Text = text.ToUpperInvariant(),
         FontSize = 9.5,
         FontWeight = FontWeights.SemiBold,
-        Foreground = Med.Br("Lb.Text3"),
+        Foreground = Med.Br("Eb.Text3"),
         Margin = new Thickness(0, 0, 0, 8)
     };
 
@@ -285,7 +285,7 @@ public sealed class AudioOutputCard : StackPanel
         };
         g.Children.Add(glyph);
 
-        var name = Med.Txt(row.Name, 11, Med.Br("Lb.Text"), FontWeights.Medium);
+        var name = Med.Txt(row.Name, 11, Med.Br("Eb.Text"), FontWeights.Medium);
         name.Margin = new Thickness(0, 0, 6, 0);
         Grid.SetColumn(name, 1);
         g.Children.Add(name);
@@ -302,7 +302,7 @@ public sealed class AudioOutputCard : StackPanel
         g.Children.Add(SliderHost(slider));
         Grid.SetColumn((UIElement)g.Children[^1], 2);
 
-        var pct = Med.Num($"{row.Volume:0}%", 9.5, Med.Br("Lb.Text3"));
+        var pct = Med.Num($"{row.Volume:0}%", 9.5, Med.Br("Eb.Text3"));
         pct.HorizontalAlignment = HorizontalAlignment.Right;
         pct.TextAlignment = TextAlignment.Right;
         slider.Changed += v => pct.Text = $"{v:0}%";
@@ -331,12 +331,12 @@ public sealed class AudioOutputCard : StackPanel
         {
             Width = 22, Height = 22, CornerRadius = new CornerRadius(6),
             Background = Med.Ovl(0.07),
-            Child = AudioOutputWidget.SpeakerGlyph("high", 11, current ? Med.Br("Lb.Text") : Med.Br("Lb.Text2")),
+            Child = AudioOutputWidget.SpeakerGlyph("high", 11, current ? Med.Br("Eb.Text") : Med.Br("Eb.Text2")),
             Margin = new Thickness(0, 0, 9, 0)
         };
         g.Children.Add(glyph);
 
-        var label = Med.Txt(name, 11, current ? Med.Br("Lb.Text") : Med.Br("Lb.Text2"),
+        var label = Med.Txt(name, 11, current ? Med.Br("Eb.Text") : Med.Br("Eb.Text2"),
             current ? FontWeights.SemiBold : FontWeights.Medium);
         Grid.SetColumn(label, 1);
         g.Children.Add(label);
@@ -344,7 +344,7 @@ public sealed class AudioOutputCard : StackPanel
         var check = new Border
         {
             Width = 16, Height = 16, CornerRadius = new CornerRadius(8),
-            Background = current ? Med.Br("Lb.Accent") : Brushes.Transparent,
+            Background = current ? Med.Br("Eb.Accent") : Brushes.Transparent,
             BorderBrush = current ? null : Med.Ovl(0.18),
             BorderThickness = new Thickness(current ? 0 : 1),
             Child = current ? Med.Icon("M4,8.4 L6.8,11.2 L12,5.6", 9, Brushes.White, 1.6) : null

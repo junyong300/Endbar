@@ -9,9 +9,9 @@ namespace Endbar.UI.Windows;
 /// Tiny hand-painted icon set: everything is drawn from primitives on an 18×18 canvas and
 /// scaled with a Viewbox, so no external icon font is required.
 /// </summary>
-internal static class LbIcons
+internal static class EbIcons
 {
-    public static FrameworkElement Category(string categoryId, double size = 16, string key = "Lb.Accent") =>
+    public static FrameworkElement Category(string categoryId, double size = 16, string key = "Eb.Accent") =>
         Wrap(Kind(CategoryKind(categoryId), Theme.Brush(key)), size);
 
     public static FrameworkElement Mini(string kind, Brush brush, double size = 14) => Wrap(Kind(kind, brush), size);

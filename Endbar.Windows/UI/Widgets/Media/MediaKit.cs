@@ -54,7 +54,7 @@ internal static class Med
 
     public static TextBlock Num(string text, double size, Brush? brush = null, double? lineHeight = null)
     {
-        var tb = Txt(text, size, brush ?? Br("Lb.Text"), FontWeights.SemiBold, lineHeight);
+        var tb = Txt(text, size, brush ?? Br("Eb.Text"), FontWeights.SemiBold, lineHeight);
         tb.FontFamily = Ui.NumFont;
         return tb;
     }

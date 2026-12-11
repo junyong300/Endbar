@@ -22,9 +22,9 @@ public sealed class ClockWidget : WidgetBase
         var root = new Grid();
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(7, 0, 7, 0) };
-        _time = Ui.Num("5:43:59 PM", 15, Theme.Brush("Lb.Text"));
+        _time = Ui.Num("5:43:59 PM", 15, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
-        _date = Ui.Text("Sun 11 Oct", 6.5, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _date = Ui.Text("Sun 11 Oct", 6.5, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _date.Margin = new Thickness(0, 1, 0, 0);
         col.Children.Add(_time);
         col.Children.Add(_date);
@@ -59,18 +59,18 @@ public sealed class CpuWidget : WidgetBase
         {
             Value = 9,
             Thickness = 2.6,
-            RingBrush = Theme.Brush("Lb.Teal"),
+            RingBrush = Theme.Brush("Eb.Teal"),
             TrackBrush = Ui.A(Colors.White, 0.10),
             Margin = new Thickness(2)
         };
-        _value = Ui.Num("9", 13, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("9", 13, Theme.Brush("Eb.Text"));
         _value.HorizontalAlignment = HorizontalAlignment.Center;
         _value.TextAlignment = TextAlignment.Center;
         var inner = new Grid();
         inner.Children.Add(new System.Windows.Shapes.Path
         {
             Data = Geometry.Parse("M2 0 H9 V7 A1 1 0 0 1 8 8 H3 A1 1 0 0 1 2 7 Z"),
-            Fill = Theme.Brush("Lb.Text2"),
+            Fill = Theme.Brush("Eb.Text2"),
             Width = 11,
             Height = 8,
             Stretch = Stretch.Uniform,
@@ -115,11 +115,11 @@ public sealed class RamWidget : WidgetBase
         {
             Value = 69,
             Thickness = 2.6,
-            RingBrush = Theme.Brush("Lb.Blue"),
+            RingBrush = Theme.Brush("Eb.Blue"),
             TrackBrush = Ui.A(Colors.White, 0.10),
             Margin = new Thickness(2)
         };
-        _value = Ui.Num("69", 13, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("69", 13, Theme.Brush("Eb.Text"));
         _value.HorizontalAlignment = HorizontalAlignment.Center;
         _value.TextAlignment = TextAlignment.Center;
         var inner = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -127,7 +127,7 @@ public sealed class RamWidget : WidgetBase
         {
             Text = "▤",
             FontSize = 6,
-            Foreground = Theme.Brush("Lb.Text2"),
+            Foreground = Theme.Brush("Eb.Text2"),
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(0, 0, 0, 0)
         });
@@ -163,11 +163,11 @@ public sealed class BatteryRingWidget : WidgetBase
         {
             Value = 86,
             Thickness = 2.8,
-            RingBrush = Theme.Brush("Lb.Green"),
+            RingBrush = Theme.Brush("Eb.Green"),
             TrackBrush = Ui.A(Colors.White, 0.10),
             Margin = new Thickness(2)
         };
-        _value = Ui.Num("86", 12, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("86", 12, Theme.Brush("Eb.Text"));
         _value.HorizontalAlignment = HorizontalAlignment.Center;
         _value.TextAlignment = TextAlignment.Center;
         _ring.Content = _value;
@@ -179,7 +179,7 @@ public sealed class BatteryRingWidget : WidgetBase
     {
         var b = rt.System.Battery;
         _ring.Value = b.Percent;
-        _ring.RingBrush = b.Percent <= 20 ? Theme.Brush("Lb.Red") : b.Charging ? Theme.Brush("Lb.Green") : Theme.Brush("Lb.Text");
+        _ring.RingBrush = b.Percent <= 20 ? Theme.Brush("Eb.Red") : b.Charging ? Theme.Brush("Eb.Green") : Theme.Brush("Eb.Text");
         _value.Text = (b.Charging ? "⚡" : "") + b.Percent;
     }
 }
@@ -212,9 +212,9 @@ public sealed class WeatherWidget : WidgetBase
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(7, 0, 6, 0)
         };
-        _temp = Ui.Num("36°", 15, Theme.Brush("Lb.Text"));
+        _temp = Ui.Num("36°", 15, Theme.Brush("Eb.Text"));
         _temp.FontFamily = Ui.NumFont;
-        _range = Ui.Text("H 41° L 29°", 6.2, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _range = Ui.Text("H 41° L 29°", 6.2, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         OnDockOrientationChanged(SettingsStore.Current.IsVertical);
     }
 
@@ -290,8 +290,8 @@ public sealed class NowPlayingWidget : WidgetBase
         root.Children.Add(_art);
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(7, 0, 4, 0) };
-        _title = Ui.Text("Nothing playing", 7.4, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-        _artist = Ui.Text("", 6.2, Theme.Brush("Lb.Text2"));
+        _title = Ui.Text("Nothing playing", 7.4, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+        _artist = Ui.Text("", 6.2, Theme.Brush("Eb.Text2"));
         text.Children.Add(_title);
         text.Children.Add(_artist);
         Grid.SetColumn(text, 1);
@@ -313,7 +313,7 @@ public sealed class NowPlayingWidget : WidgetBase
         {
             Text = glyph,
             FontSize = size,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(3, 0, 3, 0),
             Opacity = 0.9
@@ -346,8 +346,8 @@ public sealed class ScreenTimeWidget : WidgetBase
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        left.Children.Add(Ui.Text("Screen Time", 6.2, Theme.Brush("Lb.Text2"), FontWeights.Medium));
-        _value = Ui.Num("2h 20m", 11.5, Theme.Brush("Lb.Text"));
+        left.Children.Add(Ui.Text("Screen Time", 6.2, Theme.Brush("Eb.Text2"), FontWeights.Medium));
+        _value = Ui.Num("2h 20m", 11.5, Theme.Brush("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         left.Children.Add(_value);
         Grid.SetColumn(left, 0);
@@ -357,7 +357,7 @@ public sealed class ScreenTimeWidget : WidgetBase
         {
             Height = 16,
             Width = 30,
-            Brush = Theme.Brush("Lb.Blue"),
+            Brush = Theme.Brush("Eb.Blue"),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right,
             MinBar = 1.2,
@@ -443,7 +443,7 @@ public sealed class AiLimitsWidget : WidgetBase
             };
             _fill = new System.Windows.Shapes.Rectangle
             {
-                Fill = Theme.Brush("Lb.Green"),
+                Fill = Theme.Brush("Eb.Green"),
                 RadiusX = 2,
                 RadiusY = 2,
                 HorizontalAlignment = HorizontalAlignment.Left
@@ -452,14 +452,14 @@ public sealed class AiLimitsWidget : WidgetBase
             Grid.SetColumn(bar, 1);
             Children.Add(bar);
 
-            _time = Ui.Text("", 6.0, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+            _time = Ui.Text("", 6.0, Theme.Brush("Eb.Text2"), FontWeights.Medium);
             _time.TextAlignment = TextAlignment.Right;
             _time.MinWidth = 22;
             _time.Margin = new Thickness(0, 0, 5, 0);
             Grid.SetColumn(_time, 2);
             Children.Add(_time);
 
-            _pct = Ui.Num("", 7.4, Theme.Brush("Lb.Text"));
+            _pct = Ui.Num("", 7.4, Theme.Brush("Eb.Text"));
             _pct.TextAlignment = TextAlignment.Right;
             _pct.MinWidth = 16;
             Grid.SetColumn(_pct, 3);

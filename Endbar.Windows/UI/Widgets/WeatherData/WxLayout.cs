@@ -76,7 +76,7 @@ public static class WxText
             FontSize = size,
             FontWeight = w,
             FontFamily = f,
-            Foreground = brush ?? Theme.Brush("Lb.Text"),
+            Foreground = brush ?? Theme.Brush("Eb.Text"),
             TextTrimming = TextTrimming.None
         };
         double x = anchor, capOffset = size * 0.30;
@@ -149,11 +149,11 @@ public static class WxUi
         return KindFor(hour.Code, night);
     }
 
-    public static Brush Green => Theme.Brush("Lb.Green");
-    public static Brush Red => Theme.Brush("Lb.Red");
-    public static Brush Text => Theme.Brush("Lb.Text");
-    public static Brush Text2 => Theme.Brush("Lb.Text2");
-    public static Brush Text3 => Theme.Brush("Lb.Text3");
+    public static Brush Green => Theme.Brush("Eb.Green");
+    public static Brush Red => Theme.Brush("Eb.Red");
+    public static Brush Text => Theme.Brush("Eb.Text");
+    public static Brush Text2 => Theme.Brush("Eb.Text2");
+    public static Brush Text3 => Theme.Brush("Eb.Text3");
 
     public static Brush Change(double pct) => pct < 0 ? Red : Green;
 

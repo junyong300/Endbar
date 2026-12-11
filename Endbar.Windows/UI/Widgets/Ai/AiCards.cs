@@ -31,14 +31,14 @@ public static class AiCardUi
 
     public static TextBlock Label(string text, double size, Brush? brush = null, FontWeight? weight = null)
     {
-        var tb = Ui.Text(text, size, brush ?? Theme.Brush("Lb.Text2"), weight ?? FontWeights.Medium);
+        var tb = Ui.Text(text, size, brush ?? Theme.Brush("Eb.Text2"), weight ?? FontWeights.Medium);
         tb.FontFamily = TextFont;
         return tb;
     }
 
     public static TextBlock Value(string text, double size, Brush? brush = null)
     {
-        var tb = Ui.Num(text, size, brush ?? Theme.Brush("Lb.Text"));
+        var tb = Ui.Num(text, size, brush ?? Theme.Brush("Eb.Text"));
         tb.FontFamily = NumFont;
         return tb;
     }
@@ -46,7 +46,7 @@ public static class AiCardUi
     public static FrameworkElement Divider() => new Border
     {
         Height = 1,
-        Background = Theme.Brush("Lb.Line"),
+        Background = Theme.Brush("Eb.Line"),
         Margin = new Thickness(0, 12, 0, 12),
         HorizontalAlignment = HorizontalAlignment.Stretch
     };
@@ -54,12 +54,12 @@ public static class AiCardUi
     /// <summary>Rounded pill used for the plan tag, buttons and close control.</summary>
     public static Border Pill(string text, double size = 10.5, Brush? fill = null, Brush? ink = null, double padX = 8)
     {
-        var textBlock = Label(text, size, ink ?? Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        var textBlock = Label(text, size, ink ?? Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         textBlock.VerticalAlignment = VerticalAlignment.Center;
         return new Border
         {
             CornerRadius = new CornerRadius(999),
-            Background = fill ?? Theme.Brush("Lb.Card"),
+            Background = fill ?? Theme.Brush("Eb.Card"),
             Padding = new Thickness(padX, 2.5, padX, 2.5),
             VerticalAlignment = VerticalAlignment.Center,
             Child = textBlock
@@ -68,14 +68,14 @@ public static class AiCardUi
 
     public static Border Button(string text, Action onClick, bool primary = false)
     {
-        var textBlock = Label(text, 11.5, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        var textBlock = Label(text, 11.5, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         textBlock.VerticalAlignment = VerticalAlignment.Center;
         textBlock.HorizontalAlignment = HorizontalAlignment.Center;
         var border = new Border
         {
             CornerRadius = new CornerRadius(8),
-            Background = primary ? Theme.Brush("Lb.Hover") : Theme.Brush("Lb.Card"),
-            BorderBrush = Theme.Brush("Lb.Line"),
+            Background = primary ? Theme.Brush("Eb.Hover") : Theme.Brush("Eb.Card"),
+            BorderBrush = Theme.Brush("Eb.Line"),
             BorderThickness = new Thickness(0.8),
             Padding = new Thickness(12, 6, 12, 6),
             Child = textBlock,
@@ -93,7 +93,7 @@ public static class AiCardUi
 
     public static FrameworkElement CloseButton()
     {
-        var glyph = Label("✕", 12, Theme.Brush("Lb.Text2"), FontWeights.Normal);
+        var glyph = Label("✕", 12, Theme.Brush("Eb.Text2"), FontWeights.Normal);
         glyph.HorizontalAlignment = HorizontalAlignment.Center;
         glyph.VerticalAlignment = VerticalAlignment.Center;
         var border = new Border
@@ -106,7 +106,7 @@ public static class AiCardUi
             Cursor = Cursors.Hand,
             VerticalAlignment = VerticalAlignment.Center
         };
-        border.MouseEnter += (_, _) => border.Background = Theme.Brush("Lb.Hover");
+        border.MouseEnter += (_, _) => border.Background = Theme.Brush("Eb.Hover");
         border.MouseLeave += (_, _) => border.Background = Brushes.Transparent;
         border.MouseLeftButtonUp += (_, e) =>
         {
@@ -154,7 +154,7 @@ public static class AiCardUi
         FrameworkElement Cell(string label, string value, int column)
         {
             var col = new StackPanel();
-            var l = Label(label, 10, Theme.Brush("Lb.Text3"), FontWeights.SemiBold);
+            var l = Label(label, 10, Theme.Brush("Eb.Text3"), FontWeights.SemiBold);
             l.Margin = new Thickness(0, 0, 0, 2);
             col.Children.Add(l);
             col.Children.Add(Value(value, 12.5));
@@ -182,7 +182,7 @@ public static class AiCardUi
         Grid.SetColumn(name, 0);
         head.Children.Add(name);
 
-        var reset = Label("", 10.5, Theme.Brush("Lb.Text3"));
+        var reset = Label("", 10.5, Theme.Brush("Eb.Text3"));
         reset.VerticalAlignment = VerticalAlignment.Center;
         reset.HorizontalAlignment = HorizontalAlignment.Right;
         reset.Margin = new Thickness(8, 0, 10, 0);
@@ -215,7 +215,7 @@ public static class AiCardUi
     /// <summary>Small secondary line under a provider block ("1.2M session · 18M week · Opus 4.5").</summary>
     public static TextBlock Detail(string text, AiLivePanel? panel = null, Func<string>? read = null)
     {
-        var tb = Label(text, 10.5, Theme.Brush("Lb.Text3"));
+        var tb = Label(text, 10.5, Theme.Brush("Eb.Text3"));
         tb.TextTrimming = TextTrimming.CharacterEllipsis;
         if (panel != null && read != null)
         {
@@ -271,7 +271,7 @@ public static class AiCardUi
         Grid.SetColumn(title, 1);
         grid.Children.Add(title);
 
-        var tag = Label(tagline(), 10, Theme.Brush("Lb.Text3"));
+        var tag = Label(tagline(), 10, Theme.Brush("Eb.Text3"));
         tag.VerticalAlignment = VerticalAlignment.Center;
         tag.TextTrimming = TextTrimming.CharacterEllipsis;
         tag.Margin = new Thickness(8, 0, 0, 0);
@@ -336,7 +336,7 @@ public static class AiCards
         root.Children.Add(AiCardUi.Divider());
         var hint = AiCardUi.Label(Core.Accounts.ClaudeUsage.I.Snapshot.Source == "api"
             ? "Official Claude usage API · OpenCode Go usage endpoint."
-            : "Local Claude Code transcripts · sign in to Claude Code for the official limits · OpenCode Go live.", 10.5, Theme.Brush("Lb.Text3"));
+            : "Local Claude Code transcripts · sign in to Claude Code for the official limits · OpenCode Go live.", 10.5, Theme.Brush("Eb.Text3"));
         root.Children.Add(AiCardUi.Footer(hint, panel.Refresh));
         return root;
     }
@@ -379,7 +379,7 @@ public static class AiCards
         root.Children.Add(AiCardUi.ProviderHead("chatgpt", "Codex limits", ChatGptTagline, panel));
         root.Children.Add(ChatGptLines(panel));
         root.Children.Add(AiCardUi.Divider());
-        var hint = AiCardUi.Label("ChatGPT usage endpoint, using the Codex sign-in on this PC.", 10.5, Theme.Brush("Lb.Text3"));
+        var hint = AiCardUi.Label("ChatGPT usage endpoint, using the Codex sign-in on this PC.", 10.5, Theme.Brush("Eb.Text3"));
         root.Children.Add(AiCardUi.Footer(hint, () => { Core.Accounts.ChatGptUsage.I.Poll(true); panel.Refresh(); }));
         return root;
     }
@@ -405,7 +405,7 @@ public static class AiCards
             Content = body
         });
         root.Children.Add(AiCardUi.Divider());
-        var hint = AiCardUi.Label("", 10.5, Theme.Brush("Lb.Text3"));
+        var hint = AiCardUi.Label("", 10.5, Theme.Brush("Eb.Text3"));
         root.Children.Add(AiCardUi.Footer(hint, () => Core.Accounts.AntigravityUsage.I.Poll(true)));
 
         IReadOnlyList<Core.Accounts.AntigravityQuota>? shown = null;
@@ -425,7 +425,7 @@ public static class AiCards
                 lines.Children.Clear();
                 foreach (var group in usage.Rows.GroupBy(row => row.Group))
                 {
-                    var heading = AiCardUi.Label(group.Key, 11.5, Theme.Brush("Lb.Text2"), FontWeights.SemiBold);
+                    var heading = AiCardUi.Label(group.Key, 11.5, Theme.Brush("Eb.Text2"), FontWeights.SemiBold);
                     heading.Margin = new Thickness(0, 0, 0, 7);
                     lines.Children.Add(heading);
                     foreach (var quota in group)
@@ -471,7 +471,7 @@ public static class AiCards
         root.Children.Add(AiCardUi.Detail(ClaudeTokenLine(), panel, ClaudeTokenLine));
 
         root.Children.Add(AiCardUi.Divider());
-        var hint = AiCardUi.Label(ClaudeTagline(), 10.5, Theme.Brush("Lb.Text3"));
+        var hint = AiCardUi.Label(ClaudeTagline(), 10.5, Theme.Brush("Eb.Text3"));
         root.Children.Add(AiCardUi.Footer(hint, panel.Refresh));
         return root;
     }
@@ -509,12 +509,12 @@ public static class AiCards
         panel.OnRefresh(ApplyModel);
         root.Children.Add(modelRow);
 
-        var modelHint = AiCardUi.Label("tokens in the last 7 days", 10, Theme.Brush("Lb.Text3"));
+        var modelHint = AiCardUi.Label("tokens in the last 7 days", 10, Theme.Brush("Eb.Text3"));
         modelHint.Margin = new Thickness(0, 2, 0, 0);
         root.Children.Add(modelHint);
 
         root.Children.Add(AiCardUi.Divider());
-        var hint = AiCardUi.Label(ClaudeTagline(), 10.5, Theme.Brush("Lb.Text3"));
+        var hint = AiCardUi.Label(ClaudeTagline(), 10.5, Theme.Brush("Eb.Text3"));
         root.Children.Add(AiCardUi.Footer(hint, panel.Refresh));
         return root;
     }
@@ -538,7 +538,7 @@ public static class AiCards
             () => (AiLive.OpenCodeMonthlyReset, AiLive.Percent(AiLive.OpenCodeMonthlyPercent), AiLive.OpenCodeMonthlyPercent), panel));
 
         root.Children.Add(AiCardUi.Divider());
-        var hint = AiCardUi.Label("Read from opencode.ai/inference/go/v1/usage.", 10.5, Theme.Brush("Lb.Text3"));
+        var hint = AiCardUi.Label("Read from opencode.ai/inference/go/v1/usage.", 10.5, Theme.Brush("Eb.Text3"));
         root.Children.Add(AiCardUi.Footer(hint, panel.Refresh));
         return root;
     }

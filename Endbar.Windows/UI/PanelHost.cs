@@ -132,8 +132,8 @@ public sealed class PanelWindow : Window
             Opacity = 0,
             RenderTransform = new TranslateTransform(0, 10)
         };
-        border.SetResourceReference(Border.BackgroundProperty, "Lb.Panel");
-        border.SetResourceReference(Border.BorderBrushProperty, "Lb.DockBorder");
+        border.SetResourceReference(Border.BackgroundProperty, "Eb.Panel");
+        border.SetResourceReference(Border.BorderBrushProperty, "Eb.DockBorder");
         Content = border;
 
         Loaded += (_, _) =>

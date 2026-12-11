@@ -39,15 +39,15 @@ public sealed class SegmentClockTile : WidgetBase
         var pill = new Border
         {
             CornerRadius = new CornerRadius(999),
-            BorderBrush = Theme.Brush("Lb.Red"),
+            BorderBrush = Theme.Brush("Eb.Red"),
             BorderThickness = new Thickness(0.7),
             Padding = new Thickness(2.8, 0.8, 2.8, 0.8),
             VerticalAlignment = VerticalAlignment.Center
         };
-        _weekday = ProdKit.T("SUNDAY", 4.8, Theme.Brush("Lb.Red"), FontWeights.Bold, TextAlignment.Center);
+        _weekday = ProdKit.T("SUNDAY", 4.8, Theme.Brush("Eb.Red"), FontWeights.Bold, TextAlignment.Center);
         _weekday.HorizontalAlignment = HorizontalAlignment.Center;
         pill.Child = _weekday;
-        _date = ProdKit.T("11 OCT", 6.5, Theme.Brush("Lb.Text"), FontWeights.Bold);
+        _date = ProdKit.T("11 OCT", 6.5, Theme.Brush("Eb.Text"), FontWeights.Bold);
         _date.Margin = new Thickness(4.5, 0, 0, 0);
         header.Children.Add(pill);
         header.Children.Add(_date);
@@ -93,7 +93,7 @@ public sealed class SegmentFace : FrameworkElement
         if (ActualWidth < 8 || ActualHeight < 4) return;
         double s = Math.Min(ActualWidth / DesignWidth, ActualHeight / DigitHeight);
         bool light = Theme.IsLight(SettingsStore.Current.Style);
-        var on = Theme.Brush("Lb.Text");
+        var on = Theme.Brush("Eb.Text");
         var off = light ? (Brush)new SolidColorBrush(Color.FromArgb(0x08, 0, 0, 0)) : new SolidColorBrush(Color.FromArgb(0x0A, 255, 255, 255));
 
         double t = DigitHeight * 0.095 * s;

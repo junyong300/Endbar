@@ -19,9 +19,9 @@ public sealed class ClockWidget : MacWidget
 
     public ClockWidget()
     {
-        _time = MacUi.Number("--:--", 16.5, Res("Lb.Text"));
+        _time = MacUi.Number("--:--", 16.5, Res("Eb.Text"));
         _time.FontWeight = FontWeight.SemiBold;
-        _date = MacUi.Text("", 9.4, Res("Lb.Text3"));
+        _date = MacUi.Text("", 9.4, Res("Eb.Text3"));
 
         var stack = new StackPanel
         {

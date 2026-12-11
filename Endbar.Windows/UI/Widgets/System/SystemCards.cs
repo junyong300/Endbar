@@ -24,19 +24,19 @@ internal sealed class ToggleRow : Grid
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        _icon = Sys.Icon(glyph, glyphSize, Sys.Br("Lb.Text2"), 1.15);
+        _icon = Sys.Icon(glyph, glyphSize, Sys.Br("Eb.Text2"), 1.15);
         _iconBg = new Border
         {
             Width = 26,
             Height = 26,
             CornerRadius = new CornerRadius(7.5),
-            Background = Sys.AT("Lb.Text", 0.07),
+            Background = Sys.AT("Eb.Text", 0.07),
             VerticalAlignment = VerticalAlignment.Center,
             Child = _icon
         };
         Children.Add(_iconBg);
 
-        var tb = Sys.Txt(label, 12.5, Sys.Br("Lb.Text"), FontWeights.Medium);
+        var tb = Sys.Txt(label, 12.5, Sys.Br("Eb.Text"), FontWeights.Medium);
         tb.Margin = new Thickness(10, 0, 8, 0);
         Grid.SetColumn(tb, 1);
         Children.Add(tb);
@@ -56,9 +56,9 @@ internal sealed class ToggleRow : Grid
     private void UpdateColors()
     {
         bool on = _switch.IsOn;
-        var accent = Sys.C("Lb.Accent");
-        _iconBg.Background = on ? Ui.A(accent, 0.18) : Sys.AT("Lb.Text", 0.07);
-        _icon.Stroke = on ? Sys.Br("Lb.Accent") : Sys.Br("Lb.Text2");
+        var accent = Sys.C("Eb.Accent");
+        _iconBg.Background = on ? Ui.A(accent, 0.18) : Sys.AT("Eb.Text", 0.07);
+        _icon.Stroke = on ? Sys.Br("Eb.Accent") : Sys.Br("Eb.Text2");
     }
 }
 
@@ -146,19 +146,19 @@ internal sealed class ChipsRow : Grid
             Width = 26,
             Height = 26,
             CornerRadius = new CornerRadius(7.5),
-            Background = Sys.AT("Lb.Text", 0.07),
+            Background = Sys.AT("Eb.Text", 0.07),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = Sys.Icon(glyph, glyphSize, Sys.Br("Lb.Text2"), 1.15)
+            Child = Sys.Icon(glyph, glyphSize, Sys.Br("Eb.Text2"), 1.15)
         };
         Children.Add(iconBg);
 
-        var tb = Sys.Txt(label, 12.5, Sys.Br("Lb.Text"), FontWeights.Medium);
+        var tb = Sys.Txt(label, 12.5, Sys.Br("Eb.Text"), FontWeights.Medium);
         tb.Margin = new Thickness(10, 0, 8, 0);
         Grid.SetColumn(tb, 1);
         Children.Add(tb);
 
-        _at = Sys.Txt(options[0], 10.5, Sys.Br("Lb.Text2"), FontWeights.SemiBold);
-        _bt = Sys.Txt(options[1], 10.5, Sys.Br("Lb.Text2"), FontWeights.SemiBold);
+        _at = Sys.Txt(options[0], 10.5, Sys.Br("Eb.Text2"), FontWeights.SemiBold);
+        _bt = Sys.Txt(options[1], 10.5, Sys.Br("Eb.Text2"), FontWeights.SemiBold);
         _a = Chip(_at);
         _b = Chip(_bt);
         var chips = new StackPanel
@@ -194,10 +194,10 @@ internal sealed class ChipsRow : Grid
     private void Paint(int index)
     {
         bool onA = index == 0;
-        _a.Background = onA ? Sys.Br("Lb.Accent") : Sys.AT("Lb.Text", 0.08);
-        _b.Background = onA ? Sys.AT("Lb.Text", 0.08) : Sys.Br("Lb.Accent");
-        _at.Foreground = onA ? Brushes.White : Sys.Br("Lb.Text2");
-        _bt.Foreground = onA ? Sys.Br("Lb.Text2") : Brushes.White;
+        _a.Background = onA ? Sys.Br("Eb.Accent") : Sys.AT("Eb.Text", 0.08);
+        _b.Background = onA ? Sys.AT("Eb.Text", 0.08) : Sys.Br("Eb.Accent");
+        _at.Foreground = onA ? Brushes.White : Sys.Br("Eb.Text2");
+        _bt.Foreground = onA ? Sys.Br("Eb.Text2") : Brushes.White;
         _ = _label;
     }
 }
@@ -218,7 +218,7 @@ public sealed class SysQuickTogglesCard : StackPanel
         var rt = AppRuntime.I;
         var head = new StackPanel();
         head.Children.Add(CardUi.Title("Quick Toggles"));
-        head.Children.Add(Sys.Txt("Wi-Fi, devices, focus and power", 10.5, Sys.Br("Lb.Text3"), FontWeights.Medium));
+        head.Children.Add(Sys.Txt("Wi-Fi, devices, focus and power", 10.5, Sys.Br("Eb.Text3"), FontWeights.Medium));
         Children.Add(head);
 
         var card = CardUi.Card();
@@ -255,14 +255,14 @@ public sealed class SysQuickTogglesCard : StackPanel
     private void AddRow(string glyph, double size, string label, bool on, Action<bool> changed)
     {
         if (_list.Children.Count > 0)
-            _list.Children.Add(new Border { Height = 1, Background = Sys.Br("Lb.Line"), Margin = new Thickness(36, 0, 0, 0) });
+            _list.Children.Add(new Border { Height = 1, Background = Sys.Br("Eb.Line"), Margin = new Thickness(36, 0, 0, 0) });
         _list.Children.Add(new ToggleRow(glyph, size, label, on, changed));
     }
 
     private void AddChips(string glyph, double size, string label, string[] options, int selected, Action<int> changed)
     {
         if (_list.Children.Count > 0)
-            _list.Children.Add(new Border { Height = 1, Background = Sys.Br("Lb.Line"), Margin = new Thickness(36, 0, 0, 0) });
+            _list.Children.Add(new Border { Height = 1, Background = Sys.Br("Eb.Line"), Margin = new Thickness(36, 0, 0, 0) });
         _list.Children.Add(new ChipsRow(glyph, size, label, options, selected, changed));
     }
 }
@@ -285,7 +285,7 @@ public sealed class SysBluetoothCard : StackPanel
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var titles = new StackPanel();
         titles.Children.Add(CardUi.Title("Bluetooth"));
-        titles.Children.Add(Sys.Txt(SysSamples.Devices.Length + " paired devices", 10.5, Sys.Br("Lb.Text3"), FontWeights.Medium));
+        titles.Children.Add(Sys.Txt(SysSamples.Devices.Length + " paired devices", 10.5, Sys.Br("Eb.Text3"), FontWeights.Medium));
         head.Children.Add(titles);
         var toggle = new ToggleSwitch(SysStore.I.Bluetooth) { VerticalAlignment = VerticalAlignment.Center };
         toggle.Toggled += v =>
@@ -298,14 +298,14 @@ public sealed class SysBluetoothCard : StackPanel
         Children.Add(head);
 
         Children.Add(new Border { Height = 8 });
-        Children.Add(Sys.Txt("PAIRED DEVICES", 10, Sys.Br("Lb.Text3"), FontWeights.SemiBold));
+        Children.Add(Sys.Txt("PAIRED DEVICES", 10, Sys.Br("Eb.Text3"), FontWeights.SemiBold));
         Children.Add(new Border { Height = 4 });
 
         _devices.Orientation = Orientation.Vertical;
         foreach (var d in SysSamples.Devices)
         {
             if (_devices.Children.Count > 0)
-                _devices.Children.Add(new Border { Height = 1, Background = Sys.Br("Lb.Line"), Margin = new Thickness(38, 0, 0, 0) });
+                _devices.Children.Add(new Border { Height = 1, Background = Sys.Br("Eb.Line"), Margin = new Thickness(38, 0, 0, 0) });
             _devices.Children.Add(DeviceRow(d));
         }
         var card = CardUi.Card();
@@ -313,7 +313,7 @@ public sealed class SysBluetoothCard : StackPanel
         Children.Add(card);
 
         Children.Add(new Border { Height = 10 });
-        var footer = Sys.Txt("Bluetooth device settings…", 11.5, Sys.Br("Lb.Accent"), FontWeights.Medium);
+        var footer = Sys.Txt("Bluetooth device settings…", 11.5, Sys.Br("Eb.Accent"), FontWeights.Medium);
         footer.Margin = new Thickness(2, 0, 0, 0);
         Children.Add(footer);
     }
@@ -330,22 +330,22 @@ public sealed class SysBluetoothCard : StackPanel
             Width = 28,
             Height = 28,
             CornerRadius = new CornerRadius(8),
-            Background = Sys.AT("Lb.Text", 0.07),
+            Background = Sys.AT("Eb.Text", 0.07),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = Sys.Icon(SysIcons.Bluetooth, 13, Sys.Br("Lb.Text2"), 1.15)
+            Child = Sys.Icon(SysIcons.Bluetooth, 13, Sys.Br("Eb.Text2"), 1.15)
         };
         g.Children.Add(icon);
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 8, 0) };
-        var name = Sys.Txt(d.Name, 12.5, Sys.Br("Lb.Text"), FontWeights.Medium);
-        var kind = Sys.Txt((d.Connected ? "Connected · " : "") + d.Kind, 10.5, Sys.Br("Lb.Text3"), FontWeights.Medium);
+        var name = Sys.Txt(d.Name, 12.5, Sys.Br("Eb.Text"), FontWeights.Medium);
+        var kind = Sys.Txt((d.Connected ? "Connected · " : "") + d.Kind, 10.5, Sys.Br("Eb.Text3"), FontWeights.Medium);
         col.Children.Add(name);
         col.Children.Add(kind);
         Grid.SetColumn(col, 1);
         g.Children.Add(col);
 
         var battery = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-        var pct = Sys.Num(d.Battery + "%", 12, d.Battery <= 20 ? Sys.Br("Lb.Red") : Sys.Br("Lb.Text"), 14);
+        var pct = Sys.Num(d.Battery + "%", 12, d.Battery <= 20 ? Sys.Br("Eb.Red") : Sys.Br("Eb.Text"), 14);
         pct.TextAlignment = TextAlignment.Right;
         battery.Children.Add(pct);
         battery.Children.Add(new MiniBar
@@ -354,7 +354,7 @@ public sealed class SysBluetoothCard : StackPanel
             Height = 3.5,
             Value = d.Battery,
             Radius = 1.75,
-            FillBrush = d.Battery <= 20 ? Sys.Br("Lb.Red") : Sys.Br("Lb.Green"),
+            FillBrush = d.Battery <= 20 ? Sys.Br("Eb.Red") : Sys.Br("Eb.Green"),
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 2, 0, 0)
         });
@@ -391,20 +391,20 @@ public sealed class SysSliderCard : StackPanel
             Width = 30,
             Height = 30,
             CornerRadius = new CornerRadius(9),
-            Background = Sys.AT("Lb.Text", 0.07),
+            Background = Sys.AT("Eb.Text", 0.07),
             VerticalAlignment = VerticalAlignment.Center,
             Child = Sys.Icon(isBrightness ? SysIcons.Sun : SysIcons.Speaker, 15,
-                isBrightness ? Sys.Br("Lb.Text2") : Sys.Br("Lb.Text2"), 1.2)
+                isBrightness ? Sys.Br("Eb.Text2") : Sys.Br("Eb.Text2"), 1.2)
         };
         head.Children.Add(glyph);
 
         var titles = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
         titles.Children.Add(CardUi.Title(title));
-        titles.Children.Add(Sys.Txt(isBrightness ? "Display brightness" : "Output volume", 10.5, Sys.Br("Lb.Text3"), FontWeights.Medium));
+        titles.Children.Add(Sys.Txt(isBrightness ? "Display brightness" : "Output volume", 10.5, Sys.Br("Eb.Text3"), FontWeights.Medium));
         Grid.SetColumn(titles, 1);
         head.Children.Add(titles);
 
-        _value = Sys.Num(initial + "%", 20, Sys.Br("Lb.Text"), 22);
+        _value = Sys.Num(initial + "%", 20, Sys.Br("Eb.Text"), 22);
         _value.TextAlignment = TextAlignment.Right;
         _value.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(_value, 2);
@@ -416,8 +416,8 @@ public sealed class SysSliderCard : StackPanel
         var slider = new SliderBar
         {
             Value = initial,
-            Fill = Sys.Br("Lb.Text"),
-            Track = Sys.Br("Lb.Track"),
+            Fill = Sys.Br("Eb.Text"),
+            Track = Sys.Br("Eb.Track"),
             Radius = 23
         };
         slider.Changed += v =>
@@ -453,7 +453,7 @@ public sealed class SysSliderCard : StackPanel
 
         Children.Add(new Border { Height = 10 });
         Children.Add(Sys.Txt(isBrightness ? "Drag to change display brightness." : "Drag to change the output volume.",
-            10.5, Sys.Br("Lb.Text3"), FontWeights.Medium));
+            10.5, Sys.Br("Eb.Text3"), FontWeights.Medium));
     }
 }
 
@@ -475,10 +475,10 @@ public sealed class SysNotificationsCard : StackPanel
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var titles = new StackPanel();
         titles.Children.Add(CardUi.Title("Notifications"));
-        titles.Children.Add(Sys.Txt("Today", 10.5, Sys.Br("Lb.Text3"), FontWeights.Medium));
+        titles.Children.Add(Sys.Txt("Today", 10.5, Sys.Br("Eb.Text3"), FontWeights.Medium));
         head.Children.Add(titles);
 
-        var clear = Sys.Txt("Clear all", 11.5, Sys.Br("Lb.Accent"), FontWeights.Medium);
+        var clear = Sys.Txt("Clear all", 11.5, Sys.Br("Eb.Accent"), FontWeights.Medium);
         clear.Cursor = Cursors.Hand;
         clear.VerticalAlignment = VerticalAlignment.Center;
         clear.MouseLeftButtonUp += (_, _) =>
@@ -489,7 +489,7 @@ public sealed class SysNotificationsCard : StackPanel
                 Text = "You're all caught up.",
                 FontSize = 12,
                 Margin = new Thickness(8, 16, 8, 16),
-                Foreground = Sys.Br("Lb.Text3")
+                Foreground = Sys.Br("Eb.Text3")
             });
         };
         Grid.SetColumn(clear, 1);
@@ -502,7 +502,7 @@ public sealed class SysNotificationsCard : StackPanel
         foreach (var n in SysSamples.Notices)
         {
             if (_list.Children.Count > 0)
-                _list.Children.Add(new Border { Height = 1, Background = Sys.Br("Lb.Line"), Margin = new Thickness(44, 0, 0, 0) });
+                _list.Children.Add(new Border { Height = 1, Background = Sys.Br("Eb.Line"), Margin = new Thickness(44, 0, 0, 0) });
             _list.Children.Add(NoticeRow(n));
         }
         var card = CardUi.Card();
@@ -510,7 +510,7 @@ public sealed class SysNotificationsCard : StackPanel
         Children.Add(card);
 
         Children.Add(new Border { Height = 10 });
-        Children.Add(Sys.Txt("Notification settings…", 11.5, Sys.Br("Lb.Accent"), FontWeights.Medium));
+        Children.Add(Sys.Txt("Notification settings…", 11.5, Sys.Br("Eb.Accent"), FontWeights.Medium));
     }
 
     private static FrameworkElement NoticeRow(SysNotice n)
@@ -542,17 +542,17 @@ public sealed class SysNotificationsCard : StackPanel
 
         var col = new StackPanel { Margin = new Thickness(10, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
         var top = new StackPanel { Orientation = Orientation.Horizontal };
-        top.Children.Add(Sys.Txt(n.App, 10.5, Sys.Br("Lb.Text3"), FontWeights.SemiBold));
+        top.Children.Add(Sys.Txt(n.App, 10.5, Sys.Br("Eb.Text3"), FontWeights.SemiBold));
         col.Children.Add(top);
-        col.Children.Add(Sys.Txt(n.Title, 12.5, Sys.Br("Lb.Text"), FontWeights.Medium));
-        var body = Sys.Txt(n.Body, 11.5, Sys.Br("Lb.Text2"), FontWeights.Normal);
+        col.Children.Add(Sys.Txt(n.Title, 12.5, Sys.Br("Eb.Text"), FontWeights.Medium));
+        var body = Sys.Txt(n.Body, 11.5, Sys.Br("Eb.Text2"), FontWeights.Normal);
         body.TextTrimming = TextTrimming.CharacterEllipsis;
         body.MaxWidth = 210;
         col.Children.Add(body);
         Grid.SetColumn(col, 1);
         g.Children.Add(col);
 
-        var time = Sys.Txt(n.Time, 10.5, Sys.Br("Lb.Text3"), FontWeights.Medium);
+        var time = Sys.Txt(n.Time, 10.5, Sys.Br("Eb.Text3"), FontWeights.Medium);
         time.VerticalAlignment = VerticalAlignment.Top;
         time.Margin = new Thickness(0, 3, 0, 0);
         Grid.SetColumn(time, 2);
@@ -577,7 +577,7 @@ public sealed class SysProcessUsageCard : StackPanel
         Margin = new Thickness(14);
         Children.Add(CardUi.Title(useCpu ? "Top CPU processes" : "Top memory processes"));
         Children.Add(Sys.Txt(useCpu ? "Current processor load" : "Working set", 10.5,
-            Sys.Br("Lb.Text3"), FontWeights.Medium));
+            Sys.Br("Eb.Text3"), FontWeights.Medium));
         Children.Add(CardUi.Divider());
 
         for (int i = 0; i < _names.Length; i++)
@@ -585,10 +585,10 @@ public sealed class SysProcessUsageCard : StackPanel
             var row = new Grid { Height = 28 };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            _names[i] = Sys.Txt("Sampling…", 11, Sys.Br("Lb.Text"), FontWeights.Medium);
+            _names[i] = Sys.Txt("Sampling…", 11, Sys.Br("Eb.Text"), FontWeights.Medium);
             _names[i].TextTrimming = TextTrimming.CharacterEllipsis;
             row.Children.Add(_names[i]);
-            _values[i] = Sys.Num("", 10.5, Sys.Br("Lb.Text2"), 12);
+            _values[i] = Sys.Num("", 10.5, Sys.Br("Eb.Text2"), 12);
             _values[i].TextAlignment = TextAlignment.Right;
             Grid.SetColumn(_values[i], 1);
             row.Children.Add(_values[i]);

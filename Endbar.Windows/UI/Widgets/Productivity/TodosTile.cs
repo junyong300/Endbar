@@ -21,7 +21,7 @@ public sealed class TodosTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Todos";
     public override double Aspect => 3.57;
-    public override Color? Tint => Theme.ColorOf("Lb.Blue");
+    public override Color? Tint => Theme.ColorOf("Eb.Blue");
     public override double CardWidth => 360;
 
     public TodosTile()
@@ -37,11 +37,11 @@ public sealed class TodosTile : WidgetBase
         {
             Value = 30,
             Thickness = 2.4,
-            RingBrush = Theme.Brush("Lb.Blue"),
+            RingBrush = Theme.Brush("Eb.Blue"),
             TrackBrush = Ui.A(Colors.White, 0.13),
             Margin = new Thickness(0)
         });
-        _count = ProdKit.Num("1", 9.5, Theme.Brush("Lb.Text"));
+        _count = ProdKit.Num("1", 9.5, Theme.Brush("Eb.Text"));
         _count.FontFamily = Ui.NumFont;
         _count.HorizontalAlignment = HorizontalAlignment.Center;
         _count.VerticalAlignment = VerticalAlignment.Center;
@@ -68,7 +68,7 @@ public sealed class TodosTile : WidgetBase
         root.Children.Add(_radio);
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6.6, 0, 4, 0) };
-        _task = ProdKit.T("Ship the 0.1.11 update", 8.2, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _task = ProdKit.T("Ship the 0.1.11 update", 8.2, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         col.Children.Add(_task);
         Grid.SetColumn(col, 2);
         root.Children.Add(col);
@@ -96,7 +96,7 @@ public sealed class TodosTile : WidgetBase
             {
                 _next = next;
                 _task.Text = next?.Text ?? "All done";
-                _task.Foreground = next == null ? Theme.Brush("Lb.Text2") : Theme.Brush("Lb.Text");
+                _task.Foreground = next == null ? Theme.Brush("Eb.Text2") : Theme.Brush("Eb.Text");
             }
             int open = todos.OpenCount;
             _count.Text = open.ToString();
@@ -107,8 +107,8 @@ public sealed class TodosTile : WidgetBase
             {
                 _doneState = done;
                 _radio.Child = done ? _done : null;
-                _radio.Background = done ? Theme.Brush("Lb.Blue") : Brushes.Transparent;
-                _radio.BorderBrush = done ? Theme.Brush("Lb.Blue") : Ui.A(Colors.White, 0.42);
+                _radio.Background = done ? Theme.Brush("Eb.Blue") : Brushes.Transparent;
+                _radio.BorderBrush = done ? Theme.Brush("Eb.Blue") : Ui.A(Colors.White, 0.42);
             }
         }
         catch { }
@@ -134,7 +134,7 @@ public sealed class TodosCard : Border
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.Children.Add(ProdKit.CardTitle("Todos"));
-        _summary = ProdKit.T("", 11, Theme.Brush("Lb.Text2"), FontWeights.Medium, TextAlignment.Right);
+        _summary = ProdKit.T("", 11, Theme.Brush("Eb.Text2"), FontWeights.Medium, TextAlignment.Right);
         Grid.SetColumn(_summary, 1);
         header.Children.Add(_summary);
         root.Children.Add(header);
@@ -144,8 +144,8 @@ public sealed class TodosCard : Border
             Margin = new Thickness(0, 12, 0, 0),
             Height = 34,
             FontSize = 12.5,
-            Foreground = Theme.Brush("Lb.Text"),
-            CaretBrush = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
+            CaretBrush = Theme.Brush("Eb.Text"),
             Background = Ui.A(Colors.White, 0.06),
             BorderThickness = new Thickness(0),
             Padding = new Thickness(10, 8, 10, 8),
@@ -168,7 +168,7 @@ public sealed class TodosCard : Border
         {
             Text = "Press Enter to add a task",
             FontSize = 9.5,
-            Foreground = Theme.Brush("Lb.Text3"),
+            Foreground = Theme.Brush("Eb.Text3"),
             Margin = new Thickness(2, 4, 0, 0)
         });
 
@@ -211,7 +211,7 @@ public sealed class TodosCard : Border
                     if (g.Children[1] is TextBlock t)
                     {
                         t.Text = todos.Items[i].Text;
-                        t.Foreground = todos.Items[i].Done ? Theme.Brush("Lb.Text3") : Theme.Brush("Lb.Text");
+                        t.Foreground = todos.Items[i].Done ? Theme.Brush("Eb.Text3") : Theme.Brush("Eb.Text");
                         t.TextDecorations = todos.Items[i].Done ? TextDecorations.Strikethrough : null;
                     }
                 }
@@ -222,8 +222,8 @@ public sealed class TodosCard : Border
 
     private static void PaintBox(Border box, bool done)
     {
-        box.Background = done ? Theme.Brush("Lb.Blue") : Brushes.Transparent;
-        box.BorderBrush = done ? Theme.Brush("Lb.Blue") : Ui.A(Colors.White, 0.42);
+        box.Background = done ? Theme.Brush("Eb.Blue") : Brushes.Transparent;
+        box.BorderBrush = done ? Theme.Brush("Eb.Blue") : Ui.A(Colors.White, 0.42);
         box.Child = done ? ProdKit.Shape(ProdKit.CheckData, 9, 9, Brushes.White) : null;
     }
 
@@ -254,10 +254,10 @@ public sealed class TodosCard : Border
         };
         g.Children.Add(box);
 
-        var t = ProdKit.T(item.Text, 12.5, Theme.Brush("Lb.Text"));
+        var t = ProdKit.T(item.Text, 12.5, Theme.Brush("Eb.Text"));
         if (item.Done)
         {
-            t.Foreground = Theme.Brush("Lb.Text3");
+            t.Foreground = Theme.Brush("Eb.Text3");
             t.TextDecorations = TextDecorations.Strikethrough;
         }
         Grid.SetColumn(t, 1);
@@ -270,7 +270,7 @@ public sealed class TodosCard : Border
             CornerRadius = new CornerRadius(6),
             Background = Brushes.Transparent,
             Cursor = System.Windows.Input.Cursors.Hand,
-            Child = ProdKit.T("✕", 11, Theme.Brush("Lb.Text3"), FontWeights.Medium, TextAlignment.Center)
+            Child = ProdKit.T("✕", 11, Theme.Brush("Eb.Text3"), FontWeights.Medium, TextAlignment.Center)
         };
         ((TextBlock)del.Child).HorizontalAlignment = HorizontalAlignment.Center;
         del.MouseLeftButtonUp += (_, e) =>

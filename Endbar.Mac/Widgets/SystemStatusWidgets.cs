@@ -36,7 +36,7 @@ public sealed class CpuWidget : MacWidget
     public override Control? CreateCompact()
     {
         var ring = new Ring { ArcBrush = MacUi.FromHex("#0A84FF") };
-        var caption = MacUi.Text("CPU", 7.4, MacTheme.Brush("Lb.Text3"), align: TextAlignment.Center);
+        var caption = MacUi.Text("CPU", 7.4, MacTheme.Brush("Eb.Text3"), align: TextAlignment.Center);
         var column = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
         column.Children.Add(new Border { Child = ring, Width = 34, Height = 34 });
         column.Children.Add(caption);
@@ -80,7 +80,7 @@ public sealed class RamWidget : MacWidget
     public override Control? CreateCompact()
     {
         var ring = new Ring { ArcBrush = MacUi.FromHex("#BF5AF2") };
-        var caption = MacUi.Text("RAM", 7.4, MacTheme.Brush("Lb.Text3"), align: TextAlignment.Center);
+        var caption = MacUi.Text("RAM", 7.4, MacTheme.Brush("Eb.Text3"), align: TextAlignment.Center);
         var column = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
         column.Children.Add(new Border { Child = ring, Width = 34, Height = 34 });
         column.Children.Add(caption);
@@ -108,9 +108,9 @@ public sealed class BatteryWidget : MacWidget
 
     public BatteryWidget()
     {
-        _glyph = MacUi.Text("●", 12, Res("Lb.Text3"));
-        _value = MacUi.Number("--%", 13, Res("Lb.Text"));
-        _sub = MacUi.Text("", 8.2, Res("Lb.Text3"));
+        _glyph = MacUi.Text("●", 12, Res("Eb.Text3"));
+        _value = MacUi.Number("--%", 13, Res("Eb.Text"));
+        _sub = MacUi.Text("", 8.2, Res("Eb.Text3"));
         _meter = new Meter { Height = 3, Radius = 1.5, FillBrush = MacUi.FromHex("#30D158") };
 
         var text = new StackPanel { Orientation = Orientation.Vertical, Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
@@ -144,9 +144,9 @@ public sealed class BatteryWidget : MacWidget
         _meter.FillBrush = percent <= 10 ? MacUi.FromHex("#FF453A")
             : percent <= 25 ? MacUi.FromHex("#FF9F0A")
             : sys.BatteryCharging ? MacUi.FromHex("#30D158")
-            : Res("Lb.Text");
+            : Res("Eb.Text");
         _glyph.Text = sys.BatteryCharging ? "⚡" : percent <= 10 ? "○" : "●";
-        _glyph.Foreground = sys.BatteryCharging ? MacUi.FromHex("#30D158") : Res("Lb.Text3");
+        _glyph.Foreground = sys.BatteryCharging ? MacUi.FromHex("#30D158") : Res("Eb.Text3");
         _sub.Text = sys.BatteryTime.Length > 0 ? sys.BatteryTime : sys.BatteryOnAc ? "on power" : "";
     }
 
@@ -180,8 +180,8 @@ public sealed class NetworkWidget : MacWidget
 
     public NetworkWidget()
     {
-        _down = MacUi.Number("↓ 0", 11.5, Res("Lb.Text"));
-        _up = MacUi.Number("↑ 0", 11.5, Res("Lb.Text2"));
+        _down = MacUi.Number("↓ 0", 11.5, Res("Eb.Text"));
+        _up = MacUi.Number("↑ 0", 11.5, Res("Eb.Text2"));
         var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(_down);
         stack.Children.Add(_up);
@@ -220,10 +220,10 @@ public sealed class NowPlayingWidget : MacWidget
 
     public NowPlayingWidget()
     {
-        _glyph = MacUi.Text("♪", 16, Res("Lb.Text3"));
-        _title = MacUi.Text("Nothing playing", 10.5, Res("Lb.Text"), FontWeight.Medium);
+        _glyph = MacUi.Text("♪", 16, Res("Eb.Text3"));
+        _title = MacUi.Text("Nothing playing", 10.5, Res("Eb.Text"), FontWeight.Medium);
         _title.MaxWidth = 150;
-        _sub = MacUi.Text("", 8.6, Res("Lb.Text3"));
+        _sub = MacUi.Text("", 8.6, Res("Eb.Text3"));
         _sub.MaxWidth = 150;
 
         var text = new StackPanel { Orientation = Orientation.Vertical, Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
@@ -243,7 +243,7 @@ public sealed class NowPlayingWidget : MacWidget
         if (now is null)
         {
             _glyph.Text = "♪";
-            _glyph.Foreground = Res("Lb.Text3");
+            _glyph.Foreground = Res("Eb.Text3");
             _title.Text = "Nothing playing";
             _sub.Text = media.Status == "Nothing playing" ? "" : media.Status;
             return;
@@ -274,24 +274,24 @@ public sealed class NowPlayingWidget : MacWidget
     {
         var now = MacMediaService.I.Current;
         var root = new StackPanel { Spacing = 10, Width = 280 };
-        root.Children.Add(MacUi.Text("Now playing", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("Now playing", 14, Res("Eb.Text"), FontWeight.SemiBold));
         if (now is null)
         {
-            root.Children.Add(MacUi.Text(MacMediaService.I.Status, 11, Res("Lb.Text3")));
+            root.Children.Add(MacUi.Text(MacMediaService.I.Status, 11, Res("Eb.Text3")));
         }
         else
         {
-            root.Children.Add(MacUi.Text(now.Title, 13, Res("Lb.Text"), FontWeight.SemiBold));
-            if (now.Artist.Length > 0) root.Children.Add(MacUi.Text(now.Artist, 11, Res("Lb.Text2")));
-            if (now.Album.Length > 0) root.Children.Add(MacUi.Text(now.Album, 10, Res("Lb.Text3")));
-            root.Children.Add(MacUi.Text(now.App + (now.Playing ? " · playing" : " · paused"), 9.5, Res("Lb.Text3")));
+            root.Children.Add(MacUi.Text(now.Title, 13, Res("Eb.Text"), FontWeight.SemiBold));
+            if (now.Artist.Length > 0) root.Children.Add(MacUi.Text(now.Artist, 11, Res("Eb.Text2")));
+            if (now.Album.Length > 0) root.Children.Add(MacUi.Text(now.Album, 10, Res("Eb.Text3")));
+            root.Children.Add(MacUi.Text(now.App + (now.Playing ? " · playing" : " · paused"), 9.5, Res("Eb.Text3")));
         }
         return new Border
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };

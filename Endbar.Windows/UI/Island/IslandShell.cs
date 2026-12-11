@@ -357,7 +357,7 @@ public sealed class IslandShell : Grid, IIslandActions
     {
         var style = SettingsStore.Current.Style;
         bool glass = style is DockStyle.Liquid or DockStyle.Ios or DockStyle.Clear;
-        var baseColour = Theme.ColorOf("Lb.Dock");
+        var baseColour = Theme.ColorOf("Eb.Dock");
         double alpha = style switch
         {
             DockStyle.Liquid => 0xB8,

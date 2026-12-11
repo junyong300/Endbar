@@ -107,7 +107,7 @@ internal static class Program
             Width = width,
             Height = settings.TileHeight,
             CornerRadius = new CornerRadius(8),
-            Background = MacTheme.Brush("Lb.Dock"),
+            Background = MacTheme.Brush("Eb.Dock"),
             Child = widget
         };
         var scaler = new Viewbox
@@ -123,7 +123,7 @@ internal static class Program
             Width = width * scale + 40,
             Height = settings.TileHeight * scale + 40,
             CanResize = false,
-            Background = MacTheme.Brush("Lb.Panel"),
+            Background = MacTheme.Brush("Eb.Panel"),
             Content = new Border { Padding = new Thickness(20), Child = scaler }
         };
 
@@ -164,7 +164,7 @@ internal static class Program
                     Text = id,
                     Width = 150,
                     FontSize = 11,
-                    Foreground = MacTheme.Brush("Lb.Text3"),
+                    Foreground = MacTheme.Brush("Eb.Text3"),
                     VerticalAlignment = VerticalAlignment.Top,
                     Margin = new Thickness(0, 6, 0, 0)
                 });
@@ -233,7 +233,7 @@ internal static class Program
                 Width = width,
                 Height = tile,
                 CornerRadius = new CornerRadius(8),
-                Background = MacTheme.Brush("Lb.Dock"),
+                Background = MacTheme.Brush("Eb.Dock"),
                 Child = widget
             };
 
@@ -243,7 +243,7 @@ internal static class Program
                 Text = id,
                 Width = 150,
                 FontSize = 11,
-                Foreground = MacTheme.Brush("Lb.Text3"),
+                Foreground = MacTheme.Brush("Eb.Text3"),
                 VerticalAlignment = VerticalAlignment.Center
             });
             row.Children.Add(cell);

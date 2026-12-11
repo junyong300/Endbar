@@ -12,32 +12,32 @@ public static class Theme
 {
     public static readonly (string Key, Color Base)[] SemanticKeys =
     {
-        ("Lb.Text", Color.FromRgb(0xF5, 0xF5, 0xF7)),
-        ("Lb.Text2", Color.FromRgb(0xA1, 0xA1, 0xA8)),
-        ("Lb.Text3", Color.FromRgb(0x6E, 0x6E, 0x76)),
-        ("Lb.Dock", Color.FromRgb(0x0D, 0x0D, 0x0E)),
-        ("Lb.DockBorder", Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF)),
-        ("Lb.Card", Color.FromArgb(0x0F, 0xFF, 0xFF, 0xFF)),
-        ("Lb.CardSolid", Color.FromRgb(0x16, 0x16, 0x17)),
-        ("Lb.Line", Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)),
-        ("Lb.Track", Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF)),
-        ("Lb.Hover", Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF)),
-        ("Lb.Panel", Color.FromRgb(0x1C, 0x1C, 0x1E)),
-        ("Lb.Menu", Color.FromRgb(0x20, 0x20, 0x22))
+        ("Eb.Text", Color.FromRgb(0xF5, 0xF5, 0xF7)),
+        ("Eb.Text2", Color.FromRgb(0xA1, 0xA1, 0xA8)),
+        ("Eb.Text3", Color.FromRgb(0x6E, 0x6E, 0x76)),
+        ("Eb.Dock", Color.FromRgb(0x0D, 0x0D, 0x0E)),
+        ("Eb.DockBorder", Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF)),
+        ("Eb.Card", Color.FromArgb(0x0F, 0xFF, 0xFF, 0xFF)),
+        ("Eb.CardSolid", Color.FromRgb(0x16, 0x16, 0x17)),
+        ("Eb.Line", Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)),
+        ("Eb.Track", Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF)),
+        ("Eb.Hover", Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF)),
+        ("Eb.Panel", Color.FromRgb(0x1C, 0x1C, 0x1E)),
+        ("Eb.Menu", Color.FromRgb(0x20, 0x20, 0x22))
     };
 
     // Widget accent colours (constant everywhere).
     public static readonly (string Key, Color Color)[] Accents =
     {
-        ("Lb.Green", Color.FromRgb(0x30, 0xD1, 0x58)),
-        ("Lb.Red", Color.FromRgb(0xFF, 0x45, 0x3A)),
-        ("Lb.Orange", Color.FromRgb(0xFF, 0x9F, 0x0A)),
-        ("Lb.Yellow", Color.FromRgb(0xFF, 0xD6, 0x0A)),
-        ("Lb.Blue", Color.FromRgb(0x0A, 0x84, 0xFF)),
-        ("Lb.Pink", Color.FromRgb(0xFF, 0x37, 0x5F)),
-        ("Lb.Purple", Color.FromRgb(0xBF, 0x5A, 0xF2)),
-        ("Lb.Teal", Color.FromRgb(0x64, 0xD2, 0xFF)),
-        ("Lb.Indigo", Color.FromRgb(0x5E, 0x5C, 0xE6))
+        ("Eb.Green", Color.FromRgb(0x30, 0xD1, 0x58)),
+        ("Eb.Red", Color.FromRgb(0xFF, 0x45, 0x3A)),
+        ("Eb.Orange", Color.FromRgb(0xFF, 0x9F, 0x0A)),
+        ("Eb.Yellow", Color.FromRgb(0xFF, 0xD6, 0x0A)),
+        ("Eb.Blue", Color.FromRgb(0x0A, 0x84, 0xFF)),
+        ("Eb.Pink", Color.FromRgb(0xFF, 0x37, 0x5F)),
+        ("Eb.Purple", Color.FromRgb(0xBF, 0x5A, 0xF2)),
+        ("Eb.Teal", Color.FromRgb(0x64, 0xD2, 0xFF)),
+        ("Eb.Indigo", Color.FromRgb(0x5E, 0x5C, 0xE6))
     };
 
     public static Color Accent { get; private set; } = Color.FromRgb(0x0A, 0x84, 0xFF);
@@ -105,27 +105,27 @@ public static class Theme
 
         void Set(string key, Color c) => res[key] = new SolidColorBrush(c);
 
-        Set("Lb.Text", p.Text);
-        Set("Lb.Text2", p.Text2);
-        Set("Lb.Text3", p.Text3);
-        Set("Lb.Dock", p.Dock);
-        Set("Lb.DockBorder", p.DockBorder);
-        Set("Lb.Card", p.Card);
-        Set("Lb.CardSolid", p.CardSolid);
-        Set("Lb.Line", p.Line);
-        Set("Lb.Track", p.Track);
-        Set("Lb.Hover", p.Hover);
-        Set("Lb.Panel", p.Panel);
-        Set("Lb.Menu", p.Menu);
+        Set("Eb.Text", p.Text);
+        Set("Eb.Text2", p.Text2);
+        Set("Eb.Text3", p.Text3);
+        Set("Eb.Dock", p.Dock);
+        Set("Eb.DockBorder", p.DockBorder);
+        Set("Eb.Card", p.Card);
+        Set("Eb.CardSolid", p.CardSolid);
+        Set("Eb.Line", p.Line);
+        Set("Eb.Track", p.Track);
+        Set("Eb.Hover", p.Hover);
+        Set("Eb.Panel", p.Panel);
+        Set("Eb.Menu", p.Menu);
 
         Accent = ParseColor(settings.Accent, Color.FromRgb(0x0A, 0x84, 0xFF));
-        Set("Lb.Accent", Accent);
+        Set("Eb.Accent", Accent);
 
         foreach (var (key, color) in Accents) Set(key, color);
 
-        res["Lb.GlassStyle"] = settings.Style is DockStyle.Liquid or DockStyle.Ios or DockStyle.Clear;
-        res["Lb.Style"] = settings.Style.ToString();
-        res["Lb.IsLight"] = IsLight(settings.Style);
+        res["Eb.GlassStyle"] = settings.Style is DockStyle.Liquid or DockStyle.Ios or DockStyle.Clear;
+        res["Eb.Style"] = settings.Style.ToString();
+        res["Eb.IsLight"] = IsLight(settings.Style);
     }
 
     public static Color ParseColor(string? hex, Color fallback)

@@ -57,7 +57,7 @@ public sealed class AppTile : Grid
             _iconHost.Child = new TextBlock
             {
                 Text = string.IsNullOrEmpty(app.Name) ? "?" : app.Name[..1].ToUpperInvariant(),
-                Foreground = Theme.Brush("Lb.Text"),
+                Foreground = Theme.Brush("Eb.Text"),
                 FontSize = tileSize * 0.42,
                 FontWeight = FontWeights.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -71,7 +71,7 @@ public sealed class AppTile : Grid
         {
             Width = Math.Max(3, tileSize * 0.075),
             Height = Math.Max(3, tileSize * 0.075),
-            Fill = Theme.Brush("Lb.Text"),
+            Fill = Theme.Brush("Eb.Text"),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Bottom,
             Margin = new Thickness(0, 0, 0, Math.Max(1, tileSize * 0.02)),
@@ -148,14 +148,14 @@ public sealed class AppTile : Grid
         var text = new TextBlock
         {
             Text = _app.Name,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             FontSize = 12.5,
             FontWeight = FontWeights.Medium
         };
         var border = new Border
         {
-            Background = Theme.Brush("Lb.Menu"),
-            BorderBrush = Theme.Brush("Lb.Line"),
+            Background = Theme.Brush("Eb.Menu"),
+            BorderBrush = Theme.Brush("Eb.Line"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(9, 4, 9, 5),

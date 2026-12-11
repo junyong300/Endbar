@@ -9,7 +9,7 @@ namespace Endbar.UI;
 /// "Update and restart" prompt and the patch notes for each version. Shown when a newer
 /// release is published, and once after Endbar itself has been updated.
 /// </summary>
-public sealed class UpdateWindow : LbWindow
+public sealed class UpdateWindow : EbWindow
 {
     private static UpdateWindow? _open;
     private readonly StackPanel _bodyPanel = new();
@@ -30,12 +30,12 @@ public sealed class UpdateWindow : LbWindow
     private UpdateWindow() : base("Updates", 460, 520)
     {
         var updates = UpdateService.I;
-        var current = Lb.Text($"Endbar {updates.Current}", 12.5, Lb.Txt2);
+        var current = Eb.Text($"Endbar {updates.Current}", 12.5, Eb.Txt2);
 
-        _primary = Lb.AccentButton("Check for updates", () => _primaryAction?.Invoke());
+        _primary = Eb.AccentButton("Check for updates", () => _primaryAction?.Invoke());
 
         var header = new StackPanel();
-        header.Children.Add(Lb.Text("Endbar updates", 16, Lb.Txt, FontWeights.SemiBold));
+        header.Children.Add(Eb.Text("Endbar updates", 16, Eb.Txt, FontWeights.SemiBold));
         header.Children.Add(current);
         header.Margin = new Thickness(0, 0, 0, 10);
 
@@ -70,7 +70,7 @@ public sealed class UpdateWindow : LbWindow
             _ => updates.Error ?? "No update source configured yet."
         };
 
-        var statusText = Lb.Text(status, 12, Lb.Txt2);
+        var statusText = Eb.Text(status, 12, Eb.Txt2);
         statusText.TextWrapping = TextWrapping.Wrap;
         _bodyPanel.Children.Add(statusText);
 
@@ -78,10 +78,10 @@ public sealed class UpdateWindow : LbWindow
         if (release is not null && release.Notes.Count > 0)
         {
             _bodyPanel.Children.Add(new Border { Height = 10 });
-            _bodyPanel.Children.Add(Lb.Text($"What's new in {release.Version}", 13, Lb.Txt, FontWeights.SemiBold));
+            _bodyPanel.Children.Add(Eb.Text($"What's new in {release.Version}", 13, Eb.Txt, FontWeights.SemiBold));
             foreach (var note in release.Notes)
             {
-                var bullet = Lb.Text("•  " + note, 11.5, Lb.Txt2);
+                var bullet = Eb.Text("•  " + note, 11.5, Eb.Txt2);
                 bullet.TextWrapping = TextWrapping.Wrap;
                 bullet.Margin = new Thickness(0, 4, 0, 0);
                 _bodyPanel.Children.Add(bullet);
@@ -114,7 +114,7 @@ public sealed class UpdateWindow : LbWindow
 
     private void SetPrimary(string text, Action? action)
     {
-        _primary.Child = Lb.Text(text, 12, Lb.Txt, FontWeights.SemiBold);
+        _primary.Child = Eb.Text(text, 12, Eb.Txt, FontWeights.SemiBold);
         _primary.IsEnabled = action is not null;
         _primary.Opacity = action is null ? 0.6 : 1;
         _primary.Cursor = action is null ? Cursors.Arrow : Cursors.Hand;

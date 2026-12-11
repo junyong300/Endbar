@@ -44,7 +44,7 @@ public static class FinanceCards
     private static FrameworkElement StatCell(string label, string value)
     {
         var col = new StackPanel();
-        var l = AiCardUi.Label(label, 10, Theme.Brush("Lb.Text3"), FontWeights.SemiBold);
+        var l = AiCardUi.Label(label, 10, Theme.Brush("Eb.Text3"), FontWeights.SemiBold);
         l.Margin = new Thickness(0, 0, 0, 3);
         col.Children.Add(l);
         col.Children.Add(AiCardUi.Value(value, 13));
@@ -70,22 +70,22 @@ public static class FinanceCards
         return new System.Windows.Controls.TextBox
         {
             Text = text,
-            Background = Theme.Brush("Lb.Card"),
-            Foreground = Theme.Brush("Lb.Text"),
-            BorderBrush = Theme.Brush("Lb.Line"),
+            Background = Theme.Brush("Eb.Card"),
+            Foreground = Theme.Brush("Eb.Text"),
+            BorderBrush = Theme.Brush("Eb.Line"),
             BorderThickness = new Thickness(0.8),
-            CaretBrush = Theme.Brush("Lb.Text"),
+            CaretBrush = Theme.Brush("Eb.Text"),
             Padding = new Thickness(8, 5, 8, 5),
             FontFamily = AiCardUi.TextFont,
             FontSize = 12,
             VerticalContentAlignment = VerticalAlignment.Center,
-            SelectionBrush = Theme.Brush("Lb.Accent")
+            SelectionBrush = Theme.Brush("Eb.Accent")
         };
     }
 
     private static FrameworkElement SectionLabel(string text)
     {
-        var label = AiCardUi.Label(text, 10, Theme.Brush("Lb.Text3"), FontWeights.SemiBold);
+        var label = AiCardUi.Label(text, 10, Theme.Brush("Eb.Text3"), FontWeights.SemiBold);
         return label;
     }
 
@@ -104,7 +104,7 @@ public static class FinanceCards
         big.Margin = new Thickness(0, 0, 6, 0);
         Grid.SetColumn(big, 0);
         headline.Children.Add(big);
-        var goalText = AiCardUi.Label($"of {Fmt.Money(store.Goal)} goal", 11.5, Theme.Brush("Lb.Text2"));
+        var goalText = AiCardUi.Label($"of {Fmt.Money(store.Goal)} goal", 11.5, Theme.Brush("Eb.Text2"));
         goalText.VerticalAlignment = VerticalAlignment.Bottom;
         goalText.Margin = new Thickness(0, 0, 0, 5);
         Grid.SetColumn(goalText, 1);
@@ -118,10 +118,10 @@ public static class FinanceCards
         var pctRow = new Grid();
         pctRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         pctRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var pct = AiCardUi.Label(store.GoalPercent.ToString("0") + "% of goal", 10.5, Theme.Brush("Lb.Green"), FontWeights.SemiBold);
+        var pct = AiCardUi.Label(store.GoalPercent.ToString("0") + "% of goal", 10.5, Theme.Brush("Eb.Green"), FontWeights.SemiBold);
         Grid.SetColumn(pct, 0);
         pctRow.Children.Add(pct);
-        var left = AiCardUi.Label(Fmt.Money(Math.Round(store.Remaining)) + " to go", 10.5, Theme.Brush("Lb.Text3"));
+        var left = AiCardUi.Label(Fmt.Money(Math.Round(store.Remaining)) + " to go", 10.5, Theme.Brush("Eb.Text3"));
         left.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(left, 1);
         pctRow.Children.Add(left);
@@ -137,7 +137,7 @@ public static class FinanceCards
         Grid.SetColumn(goalField, 0);
         goalRow.Children.Add(goalField);
 
-        var hint = AiCardUi.Label("", 10, Theme.Brush("Lb.Text3"));
+        var hint = AiCardUi.Label("", 10, Theme.Brush("Eb.Text3"));
         hint.VerticalAlignment = VerticalAlignment.Center;
         hint.Margin = new Thickness(0, 7, 0, 0);
 
@@ -180,7 +180,7 @@ public static class FinanceCards
             Grid.SetColumn(badge, 0);
             row.Children.Add(badge);
 
-            var name = AiCardUi.Label(brand.Name, 12, Theme.Brush("Lb.Text"), FontWeights.Medium);
+            var name = AiCardUi.Label(brand.Name, 12, Theme.Brush("Eb.Text"), FontWeights.Medium);
             name.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(name, 1);
             row.Children.Add(name);
@@ -201,7 +201,7 @@ public static class FinanceCards
 
         root.Children.Add(AiCardUi.Divider());
         root.Children.Add(AiCardUi.Footer(
-            AiCardUi.Label("Read from your payment providers.", 10.5, Theme.Brush("Lb.Text3")),
+            AiCardUi.Label("Read from your payment providers.", 10.5, Theme.Brush("Eb.Text3")),
             null));
         return root;
     }
@@ -229,17 +229,17 @@ public static class FinanceCards
         chartHead.Children.Add(chartLabel);
         var delta = AiCardUi.Label(
             ((brand?.Delta ?? 0) < 0 ? "▼ " : "▲ ") + Math.Abs(brand?.Delta ?? 0).ToString("0") + "%",
-            10.5, (brand?.Delta ?? 0) < 0 ? Theme.Brush("Lb.Red") : Theme.Brush("Lb.Green"), FontWeights.SemiBold);
+            10.5, (brand?.Delta ?? 0) < 0 ? Theme.Brush("Eb.Red") : Theme.Brush("Eb.Green"), FontWeights.SemiBold);
         delta.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(delta, 1);
         chartHead.Children.Add(delta);
         root.Children.Add(chartHead);
 
-        var green = Theme.ColorOf("Lb.Green");
+        var green = Theme.ColorOf("Eb.Green");
         var chart = new RevenueSpark
         {
             Values = brand?.Series,
-            Stroke = Theme.Brush("Lb.Green"),
+            Stroke = Theme.Brush("Eb.Green"),
             Fill = Ui.Grad(FinanceBrands.Alpha(green, 0.22), FinanceBrands.Alpha(green, 0.01)),
             Thickness = 1.8,
             Amplitude = 0.55,
@@ -250,7 +250,7 @@ public static class FinanceCards
 
         root.Children.Add(AiCardUi.Divider());
         root.Children.Add(SectionLabel("Connection"));
-        var keyHint = AiCardUi.Label("Paste a read-only API key to sync this account.", 10, Theme.Brush("Lb.Text3"));
+        var keyHint = AiCardUi.Label("Paste a read-only API key to sync this account.", 10, Theme.Brush("Eb.Text3"));
         keyHint.Margin = new Thickness(0, 5, 0, 7);
         root.Children.Add(keyHint);
 
@@ -264,13 +264,13 @@ public static class FinanceCards
         Grid.SetColumn(keyField, 0);
         keyRow.Children.Add(keyField);
 
-        var status = AiCardUi.Label("Demo key - nothing is sent anywhere.", 10, Theme.Brush("Lb.Text3"));
+        var status = AiCardUi.Label("Demo key - nothing is sent anywhere.", 10, Theme.Brush("Eb.Text3"));
         status.Margin = new Thickness(0, 8, 0, 0);
 
         var save = AiCardUi.Button("Save key", () =>
         {
             status.Text = "Key stored locally · refreshed just now";
-            status.Foreground = Theme.Brush("Lb.Green");
+            status.Foreground = Theme.Brush("Eb.Green");
         }, primary: true);
         save.Margin = new Thickness(8, 0, 0, 0);
         Grid.SetColumn(save, 1);
@@ -280,11 +280,11 @@ public static class FinanceCards
 
         root.Children.Add(AiCardUi.Divider());
         root.Children.Add(AiCardUi.Footer(
-            AiCardUi.Label("Updated just now", 10.5, Theme.Brush("Lb.Text3")),
+            AiCardUi.Label("Updated just now", 10.5, Theme.Brush("Eb.Text3")),
             () =>
             {
                 status.Text = "Refreshed just now · " + DateTime.Now.ToString("HH:mm");
-                status.Foreground = Theme.Brush("Lb.Green");
+                status.Foreground = Theme.Brush("Eb.Green");
             }));
         return root;
     }

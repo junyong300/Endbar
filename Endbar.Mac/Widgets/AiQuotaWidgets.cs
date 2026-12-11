@@ -39,7 +39,7 @@ public abstract class AiQuotaWidgetBase : MacWidget
         get
         {
             var c = Col(Brand);
-            return c.R > 200 && c.G > 200 && c.B > 200 ? Res("Lb.Text") : MacUi.A(c, 1);
+            return c.R > 200 && c.G > 200 && c.B > 200 ? Res("Eb.Text") : MacUi.A(c, 1);
         }
     }
 
@@ -92,7 +92,7 @@ public abstract class AiQuotaWidgetBase : MacWidget
             {
                 Text = "-",
                 FontSize = 10,
-                Foreground = Res("Lb.Text3"),
+                Foreground = Res("Eb.Text3"),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
             });
             return;
@@ -105,7 +105,7 @@ public abstract class AiQuotaWidgetBase : MacWidget
             grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
             grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(29)));
 
-            var label = MacUi.Text(row.Label, 7.2, Res("Lb.Text3"));
+            var label = MacUi.Text(row.Label, 7.2, Res("Eb.Text3"));
             Grid.SetColumn(label, 0);
 
             var meter = new Meter
@@ -125,7 +125,7 @@ public abstract class AiQuotaWidgetBase : MacWidget
                 Text = row.Percent < 0 ? "-" : row.Value,
                 FontSize = 7.6,
                 FontFamily = MacUi.NumFont,
-                Foreground = row.Percent < 0 ? Res("Lb.Text3") : Res("Lb.Text"),
+                Foreground = row.Percent < 0 ? Res("Eb.Text3") : Res("Eb.Text"),
                 TextAlignment = TextAlignment.Right,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
             };
@@ -140,8 +140,8 @@ public abstract class AiQuotaWidgetBase : MacWidget
     public override Control CreateCard()
     {        var root = new StackPanel { Spacing = 12, Width = 330 };
 
-        var title = MacUi.Text(Title, 15, Res("Lb.Text"), FontWeight.SemiBold);
-        var status = MacUi.Text(Status, 10.5, Res("Lb.Text3"));
+        var title = MacUi.Text(Title, 15, Res("Eb.Text"), FontWeight.SemiBold);
+        var status = MacUi.Text(Status, 10.5, Res("Eb.Text3"));
         status.TextWrapping = TextWrapping.Wrap;
         status.MaxWidth = 300;
         root.Children.Add(new StackPanel { Spacing = 2, Children = { title, status } });
@@ -161,7 +161,7 @@ public abstract class AiQuotaWidgetBase : MacWidget
 
         var footer = new StackPanel { Spacing = 8 };
         var refresh = MacUi.Flat("Refresh", () => { Refresh(); Build(); });
-        footer.Children.Add(MacUi.Row(8, refresh, MacUi.Text(Hint, 10, Res("Lb.Text3"))));
+        footer.Children.Add(MacUi.Row(8, refresh, MacUi.Text(Hint, 10, Res("Eb.Text3"))));
         root.Children.Add(footer);
 
         Build();
@@ -170,8 +170,8 @@ public abstract class AiQuotaWidgetBase : MacWidget
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };
@@ -182,7 +182,7 @@ public abstract class AiQuotaWidgetBase : MacWidget
             var data = Rows();
             if (data.Count == 0)
             {
-                var hint = MacUi.Text(EmptyHint, 11, Res("Lb.Text3"));
+                var hint = MacUi.Text(EmptyHint, 11, Res("Eb.Text3"));
                 hint.TextWrapping = TextWrapping.Wrap;
                 hint.MaxWidth = 300;
                 rows.Children.Add(hint);
@@ -210,7 +210,7 @@ public abstract class AiQuotaWidgetBase : MacWidget
     {
         var button = new Button
         {
-            Content = MacUi.Text(text, 10.5, Res("Lb.Text2")),
+            Content = MacUi.Text(text, 10.5, Res("Eb.Text2")),
             Padding = new Thickness(10, 4, 10, 4),
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(7),
@@ -228,11 +228,11 @@ public abstract class AiQuotaWidgetBase : MacWidget
     private static void StyleMeasureButton(Button button, string text, Core.AiUsageMeasure mode)
     {
         var active = Core.AiMeasure.Mode == mode;
-        button.Background = active ? MacUi.Accent(0.85) : Res("Lb.Hover");
+        button.Background = active ? MacUi.Accent(0.85) : Res("Eb.Hover");
         if (button.Content is TextBlock label)
         {
             label.Text = text;
-            label.Foreground = active ? Brushes.White : Res("Lb.Text2");
+            label.Foreground = active ? Brushes.White : Res("Eb.Text2");
         }
     }
 
@@ -310,9 +310,9 @@ public abstract class AiQuotaWidgetBase : MacWidget
     }
     private Control RowView(QuotaRow row)
     {
-        var label = MacUi.Text(row.Label, 10.5, Res("Lb.Text2"));
-        var value = MacUi.Text(row.Percent < 0 ? "-" : row.Value + " " + Core.AiMeasure.Word, 11, Res("Lb.Text"), FontWeight.Medium);
-        var reset = MacUi.Text(row.Reset, 9.5, Res("Lb.Text3"), align: TextAlignment.Right);
+        var label = MacUi.Text(row.Label, 10.5, Res("Eb.Text2"));
+        var value = MacUi.Text(row.Percent < 0 ? "-" : row.Value + " " + Core.AiMeasure.Word, 11, Res("Eb.Text"), FontWeight.Medium);
+        var reset = MacUi.Text(row.Reset, 9.5, Res("Eb.Text3"), align: TextAlignment.Right);
         var meter = new Meter { Height = 4, Value = Math.Max(0, row.Percent), FillBrush = BrandFill, Radius = 2 };
 
         var head = new Grid();

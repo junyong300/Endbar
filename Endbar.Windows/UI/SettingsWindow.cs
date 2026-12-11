@@ -12,7 +12,7 @@ namespace Endbar.UI;
 /// content pane on the right. Every control writes straight through to SettingsStore and
 /// asks the dock to refresh.
 /// </summary>
-public sealed partial class SettingsWindow : LbWindow
+public sealed partial class SettingsWindow : EbWindow
 {
     private const double SidebarWidth = 240;
     private const double PanelW = 920;
@@ -70,7 +70,7 @@ public sealed partial class SettingsWindow : LbWindow
     private readonly List<(TextBlock Header, List<NavRow> Rows)> _navGroups = new();
     private string _current = "about";
     private string _navQuery = "";
-    private LbTextField _search = null!;
+    private EbTextField _search = null!;
     private StackPanel _navHost = null!;
     private StackPanel _pageHost = null!;
     private ScrollViewer _pageScroll = null!;
@@ -153,7 +153,7 @@ public sealed partial class SettingsWindow : LbWindow
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        _search = new LbTextField("", "Search")
+        _search = new EbTextField("", "Search")
         {
             Margin = new Thickness(12, 12, 12, 10),
             VerticalAlignment = VerticalAlignment.Top
@@ -182,7 +182,7 @@ public sealed partial class SettingsWindow : LbWindow
         {
             Width = 1,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Background = Lb.B(Lb.LineKey)
+            Background = Eb.B(Eb.LineKey)
         };
         Grid.SetRowSpan(edge, 2);
         g.Children.Add(edge);
@@ -194,7 +194,7 @@ public sealed partial class SettingsWindow : LbWindow
     {
         var g = new Grid();
         var wash = new Border();
-        Lb.Bg(wash, Lb.HoverKey);
+        Eb.Bg(wash, Eb.HoverKey);
         g.Children.Add(wash);
 
         _pageHost = new StackPanel();
@@ -216,15 +216,15 @@ public sealed partial class SettingsWindow : LbWindow
         _navHost.Children.Clear();
         foreach (var (group, items) in NavSpec)
         {
-            var header = Lb.Text(group, 11.5, Lb.Txt3, FontWeights.SemiBold);
+            var header = Eb.Text(group, 11.5, Eb.Txt3, FontWeights.SemiBold);
             header.Margin = new Thickness(16, 14, 12, 4);
             _navHost.Children.Add(header);
             var rows = new List<NavRow>();
 
             foreach (var item in items)
             {
-                var icon = LbIcons.Mini(item.Kind, Brushes.White, 12);
-                var iconSel = LbIcons.Mini(item.Kind, Brushes.White, 12);
+                var icon = EbIcons.Mini(item.Kind, Brushes.White, 12);
+                var iconSel = EbIcons.Mini(item.Kind, Brushes.White, 12);
                 iconSel.Visibility = Visibility.Collapsed;
 
                 var square = new Border
@@ -232,15 +232,15 @@ public sealed partial class SettingsWindow : LbWindow
                     Width = 20,
                     Height = 20,
                     CornerRadius = new CornerRadius(6),
-                    Background = Lb.Hex(item.Color),
+                    Background = Eb.Hex(item.Color),
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 var squareHost = new Grid { Width = 24, Height = 20 };
-                squareHost.Children.Add(Lb.Centered(square));
-                squareHost.Children.Add(Lb.Centered(icon));
-                squareHost.Children.Add(Lb.Centered(iconSel));
+                squareHost.Children.Add(Eb.Centered(square));
+                squareHost.Children.Add(Eb.Centered(icon));
+                squareHost.Children.Add(Eb.Centered(iconSel));
 
-                var label = Lb.Text(item.Label, 12.5, Lb.Txt);
+                var label = Eb.Text(item.Label, 12.5, Eb.Txt);
                 label.Margin = new Thickness(2, 0, 8, 0);
 
                 var row = new Border
@@ -271,7 +271,7 @@ public sealed partial class SettingsWindow : LbWindow
                 row.MouseEnter += (_, _) =>
                 {
                     if (!string.Equals(item.Key, _current, StringComparison.OrdinalIgnoreCase))
-                        row.SetResourceReference(Border.BackgroundProperty, Lb.HoverKey);
+                        row.SetResourceReference(Border.BackgroundProperty, Eb.HoverKey);
                 };
                 row.MouseLeave += (_, _) =>
                 {
@@ -319,8 +319,8 @@ public sealed partial class SettingsWindow : LbWindow
         foreach (var row in _navRows)
         {
             bool selected = string.Equals(row.Item.Key, key, StringComparison.OrdinalIgnoreCase);
-            row.Root.Background = selected ? Lb.AccentBrush : Brushes.Transparent;
-            row.Label.Foreground = selected ? Brushes.White : Lb.B(Lb.Txt);
+            row.Root.Background = selected ? Eb.AccentBrush : Brushes.Transparent;
+            row.Label.Foreground = selected ? Brushes.White : Eb.B(Eb.Txt);
             row.Icon.Visibility = selected ? Visibility.Collapsed : Visibility.Visible;
             row.IconSelected.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -329,14 +329,14 @@ public sealed partial class SettingsWindow : LbWindow
         {
             _pageHost.Children.Clear();
             var (title, subtitle) = HeaderFor(key);
-            _pageHost.Children.Add(Lb.PageHeader(title, subtitle));
+            _pageHost.Children.Add(Eb.PageHeader(title, subtitle));
             var body = BuildPageBody(key);
             if (body != null) _pageHost.Children.Add(body);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine("settings page failed: " + ex);
-            var fail = Lb.Caption("This page could not be loaded.", 12.5, Lb.Txt2);
+            var fail = Eb.Caption("This page could not be loaded.", 12.5, Eb.Txt2);
             _pageHost.Children.Add(fail);
         }
 

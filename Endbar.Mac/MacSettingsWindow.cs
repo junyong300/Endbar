@@ -41,7 +41,7 @@ public sealed class MacSettingsWindow : Window
         Height = 660;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Background = MacTheme.Brush("Lb.Panel");
+        Background = MacTheme.Brush("Eb.Panel");
 
         _pages.Add(("dock", DockPage));
         _pages.Add(("island", IslandPage));
@@ -87,11 +87,11 @@ public sealed class MacSettingsWindow : Window
     {
         var button = new Button
         {
-            Content = MacUi.Text(char.ToUpperInvariant(key[0]) + key[1..], 12, MacTheme.Brush("Lb.Text2"), FontWeight.Medium),
+            Content = MacUi.Text(char.ToUpperInvariant(key[0]) + key[1..], 12, MacTheme.Brush("Eb.Text2"), FontWeight.Medium),
             Padding = new Thickness(12, 6, 12, 6),
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(7),
-            Background = MacTheme.Brush("Lb.Hover")
+            Background = MacTheme.Brush("Eb.Hover")
         };
         button.Click += (_, _) => Show(key);
         return button;
@@ -112,9 +112,9 @@ public sealed class MacSettingsWindow : Window
             foreach (var child in nav.Children.OfType<Button>())
             {
                 var active = child.Tag as string == key;
-                child.Background = active ? MacUi.Accent(0.9) : MacTheme.Brush("Lb.Hover");
+                child.Background = active ? MacUi.Accent(0.9) : MacTheme.Brush("Eb.Hover");
                 if (child.Content is TextBlock label)
-                    label.Foreground = active ? Brushes.White : MacTheme.Brush("Lb.Text2");
+                    label.Foreground = active ? Brushes.White : MacTheme.Brush("Eb.Text2");
             }
         }
     }
@@ -193,7 +193,7 @@ public sealed class MacSettingsWindow : Window
         })));
 
         panel.Children.Add(MacUi.Text("The island is the Dynamic-Island panel at the top of the screen; the dock bar is the classic edge dock.",
-            10.5, MacTheme.Brush("Lb.Text3")));
+            10.5, MacTheme.Brush("Eb.Text3")));
 
         panel.Children.Add(SliderRow("Distance from the top", 0, 24, s.IslandGap, value =>
         {
@@ -262,14 +262,14 @@ public sealed class MacSettingsWindow : Window
         var s = SettingsStore.Current;
         var panel = new StackPanel { Spacing = 12 };
 
-        panel.Children.Add(MacUi.Text("Show AI quota as consumed or as still available:", 11, MacTheme.Brush("Lb.Text3")));
+        panel.Children.Add(MacUi.Text("Show AI quota as consumed or as still available:", 11, MacTheme.Brush("Eb.Text3")));
         panel.Children.Add(MacUi.Row(6,
             MeasureOption("Used", AiUsageMeasure.Used, s),
             MeasureOption("Left", AiUsageMeasure.Remaining, s)));
 
         var updates = UpdateService.I;
         panel.Children.Add(new Border { Height = 6 });
-        panel.Children.Add(MacUi.Text("Updates", 13, MacTheme.Brush("Lb.Text"), FontWeight.SemiBold));
+        panel.Children.Add(MacUi.Text("Updates", 13, MacTheme.Brush("Eb.Text"), FontWeight.SemiBold));
         panel.Children.Add(MacUi.Text("Endbar " + updates.Current + " · " + updates.Current.ToString() switch
         {
             _ => updates.State switch
@@ -279,7 +279,7 @@ public sealed class MacSettingsWindow : Window
                 UpdateState.Failed => "check failed",
                 _ => "not checked yet"
             }
-        }, 11, MacTheme.Brush("Lb.Text3")));
+        }, 11, MacTheme.Brush("Eb.Text3")));
 
         var source = new TextBox
         {
@@ -328,8 +328,8 @@ public sealed class MacSettingsWindow : Window
                 Spacing = 0,
                 Children =
                 {
-                    MacUi.Text(catalog[id].Name, 12, MacTheme.Brush("Lb.Text")),
-                    MacUi.Text(catalog[id].Category, 10, MacTheme.Brush("Lb.Text3"))
+                    MacUi.Text(catalog[id].Name, 12, MacTheme.Brush("Eb.Text")),
+                    MacUi.Text(catalog[id].Category, 10, MacTheme.Brush("Eb.Text3"))
                 }
             };
             Grid.SetColumn(labels, 0);
@@ -352,7 +352,7 @@ public sealed class MacSettingsWindow : Window
         if (available.Count > 0)
         {
             host.Children.Add(new Border { Height = 8 });
-            host.Children.Add(MacUi.Text("Add a widget", 11, MacTheme.Brush("Lb.Text3")));
+            host.Children.Add(MacUi.Text("Add a widget", 11, MacTheme.Brush("Eb.Text3")));
             foreach (var id in available)
             {
                 var add = MacUi.Flat("+  " + catalog[id].Name, () =>
@@ -383,11 +383,11 @@ public sealed class MacSettingsWindow : Window
         var active = settings.AiUsage == mode;
         var button = new Button
         {
-            Content = MacUi.Text(text, 11.5, active ? Brushes.White : MacTheme.Brush("Lb.Text2")),
+            Content = MacUi.Text(text, 11.5, active ? Brushes.White : MacTheme.Brush("Eb.Text2")),
             Padding = new Thickness(12, 5, 12, 5),
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(7),
-            Background = active ? MacUi.Accent(0.9) : MacTheme.Brush("Lb.Hover")
+            Background = active ? MacUi.Accent(0.9) : MacTheme.Brush("Eb.Hover")
         };
         button.Click += (_, _) =>
         {
@@ -402,11 +402,11 @@ public sealed class MacSettingsWindow : Window
     {
         var button = new Button
         {
-            Content = MacUi.Text(glyph, 10.5, MacTheme.Brush("Lb.Text2")),
+            Content = MacUi.Text(glyph, 10.5, MacTheme.Brush("Eb.Text2")),
             Width = 24,
             Height = 22,
             Padding = new Thickness(0),
-            Background = MacTheme.Brush("Lb.Hover"),
+            Background = MacTheme.Brush("Eb.Hover"),
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(6)
         };
@@ -426,7 +426,7 @@ public sealed class MacSettingsWindow : Window
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(140)));
         row.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
-        var text = MacUi.Text(label, 12, MacTheme.Brush("Lb.Text2"));
+        var text = MacUi.Text(label, 12, MacTheme.Brush("Eb.Text2"));
         Grid.SetColumn(text, 0);
         Grid.SetColumn(control, 1);
         row.Children.Add(text);
@@ -437,7 +437,7 @@ public sealed class MacSettingsWindow : Window
     private static Control SliderRow(string label, double min, double max, double value, Action<double> changed)
     {
         var slider = new Slider { Minimum = min, Maximum = max, Value = value, Width = 200 };
-        var readout = MacUi.Number(value.ToString("0.#"), 11, MacTheme.Brush("Lb.Text2"));
+        var readout = MacUi.Number(value.ToString("0.#"), 11, MacTheme.Brush("Eb.Text2"));
         slider.PropertyChanged += (_, e) =>
         {
             if (e.Property != Slider.ValueProperty) return;
@@ -450,7 +450,7 @@ public sealed class MacSettingsWindow : Window
 
     private static CheckBox Toggle(string label, bool value, Action<bool> changed)
     {
-        var box = new CheckBox { Content = MacUi.Text(label, 12, MacTheme.Brush("Lb.Text")), IsChecked = value };
+        var box = new CheckBox { Content = MacUi.Text(label, 12, MacTheme.Brush("Eb.Text")), IsChecked = value };
         box.IsCheckedChanged += (_, _) => changed(box.IsChecked == true);
         return box;
     }

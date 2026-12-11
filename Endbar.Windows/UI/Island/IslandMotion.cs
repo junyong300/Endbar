@@ -14,7 +14,7 @@ public sealed class Spring
     public double Target;
     public double Velocity;
 
-    /// <summary>Higher = snappier. 260-420 feels like the iOS Dynamic Island.</summary>
+    /// <summary>Higher = snappier. 260-420 feels like a phone-class island.</summary>
     public double Stiffness = 340;
 
     /// <summary>Critical damping is 2*sqrt(Stiffness); slightly below gives a soft overshoot.</summary>

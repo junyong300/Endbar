@@ -24,11 +24,11 @@ public sealed class StockTile : MarketTileBase
 
     public StockTile()
     {
-        _sym = WxText.Add(Board, "TSLA", 8.4, 12.2, 3.7, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-        _name = WxText.Add(Board, "Tesla Inc", 6.6, 36.1, 4.8, Theme.Brush("Lb.Text2"), FontWeights.Medium);
-        _price = WxText.Add(Board, "354.81", 19.8, 12.7, 15.9, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _sym = WxText.Add(Board, "TSLA", 8.4, 12.2, 3.7, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+        _name = WxText.Add(Board, "Tesla Inc", 6.6, 36.1, 4.8, Theme.Brush("Eb.Text2"), FontWeights.Medium);
+        _price = WxText.Add(Board, "354.81", 19.8, 12.7, 15.9, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Left, Ui.NumFont);
-        _change = WxText.Add(Board, "+0.56%", 7.9, 12.5, 34.0, Theme.Brush("Lb.Green"), FontWeights.SemiBold);
+        _change = WxText.Add(Board, "+0.56%", 7.9, 12.5, 34.0, Theme.Brush("Eb.Green"), FontWeights.SemiBold);
     }
 
     public override void Configure(IReadOnlyDictionary<string, string> settings)
@@ -74,10 +74,10 @@ public sealed class StockChartTile : MarketTileBase
 
     public StockChartTile()
     {
-        _sym = WxText.Add(Board, "TSLA", 8.7, 12.2, 6.0, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-        _price = WxText.Add(Board, "354.81", 9.6, 121.7, 6.1, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _sym = WxText.Add(Board, "TSLA", 8.7, 12.2, 6.0, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+        _price = WxText.Add(Board, "354.81", 9.6, 121.7, 6.1, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Right, Ui.NumFont);
-        _change = WxText.Add(Board, "+0.56%", 7.2, 121.5, 15.7, Theme.Brush("Lb.Green"), FontWeights.SemiBold,
+        _change = WxText.Add(Board, "+0.56%", 7.2, 121.5, 15.7, Theme.Brush("Eb.Green"), FontWeights.SemiBold,
             WxAlign.Right);
 
         _chart = new MarketChart { LineThickness = 2.2 };
@@ -134,11 +134,11 @@ public sealed class StockWatchlistTile : MarketTileBase
     {
         for (int i = 0; i < 3; i++)
         {
-            _sym[i] = WxText.Add(Board, Symbols[i], 8.8, 12.3, Tops[i], Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-            _price[i] = WxText.Add(Board, "229.57", 8.8, 54.6, Tops[i], Theme.Brush("Lb.Text"), FontWeights.Medium,
+            _sym[i] = WxText.Add(Board, Symbols[i], 8.8, 12.3, Tops[i], Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+            _price[i] = WxText.Add(Board, "229.57", 8.8, 54.6, Tops[i], Theme.Brush("Eb.Text"), FontWeights.Medium,
                 WxAlign.Left, Ui.NumFont);
             _change[i] = WxText.Add(Board, "+1.89%", 8.2, 173.9, Tops[i] + 0.5,
-                Theme.Brush("Lb.Green"), FontWeights.SemiBold, WxAlign.Right);
+                Theme.Brush("Eb.Green"), FontWeights.SemiBold, WxAlign.Right);
         }
     }
 
@@ -188,14 +188,14 @@ public sealed class CryptoTile : MarketTileBase
         var mark = new WxMark(WxMarkKind.Bitcoin, 9.8, 9.8, Brushes.White);
         Place(Board, mark, 11.7, 3.9);
 
-        _pair = WxText.Add(Board, "BTC/USDT", 9.2, 25.7, 5.3, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
-        _price = WxText.Add(Board, "80,852.40", 11.6, 146.3, 4.8, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _pair = WxText.Add(Board, "BTC/USDT", 9.2, 25.7, 5.3, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
+        _price = WxText.Add(Board, "80,852.40", 11.6, 146.3, 4.8, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Right, Ui.NumFont);
-        _arrow = new WxMark(WxMarkKind.TriangleUp, 6.0, 4.4, Theme.Brush("Lb.Green"));
+        _arrow = new WxMark(WxMarkKind.TriangleUp, 6.0, 4.4, Theme.Brush("Eb.Green"));
         _arrow.Height = 4.4;
         _arrow.Width = 6.0;
         Place(Board, _arrow, 113.2, 16.6);
-        _change = WxText.Add(Board, "2.41%", 8.8, 146.3, 15.0, Theme.Brush("Lb.Green"), FontWeights.SemiBold,
+        _change = WxText.Add(Board, "2.41%", 8.8, 146.3, 15.0, Theme.Brush("Eb.Green"), FontWeights.SemiBold,
             WxAlign.Right);
 
         _chart = new MarketChart { LineThickness = 2.2 };
@@ -260,8 +260,8 @@ public sealed class MetricTile : MarketTileBase
         var mark = new WxMark(WxMarkKind.Bitcoin, 14.0, 16.6, Brushes.White);
         Place(Board, mark, 15.7, 13.6);
 
-        _label = WxText.Add(Board, "BTC / USD", 7.2, 44.1, 11.0, Theme.Brush("Lb.Text2"), FontWeights.SemiBold);
-        _value = WxText.Add(Board, "$83,951", 16.8, 44.0, 23.8, Theme.Brush("Lb.Text"), FontWeights.SemiBold,
+        _label = WxText.Add(Board, "BTC / USD", 7.2, 44.1, 11.0, Theme.Brush("Eb.Text2"), FontWeights.SemiBold);
+        _value = WxText.Add(Board, "$83,951", 16.8, 44.0, 23.8, Theme.Brush("Eb.Text"), FontWeights.SemiBold,
             WxAlign.Left, Ui.NumFont);
 
         _pill = new Border
@@ -269,12 +269,12 @@ public sealed class MetricTile : MarketTileBase
             Width = 32.6,
             Height = 8.4,
             CornerRadius = new CornerRadius(4.2),
-            Background = Ui.A(Theme.ColorOf("Lb.Green"), 0.16)
+            Background = Ui.A(Theme.ColorOf("Eb.Green"), 0.16)
         };
         Place(Board, _pill, 97.7, 10.0);
-        _arrow = new WxMark(WxMarkKind.TriangleUp, 4.6, 3.4, Theme.Brush("Lb.Green"));
+        _arrow = new WxMark(WxMarkKind.TriangleUp, 4.6, 3.4, Theme.Brush("Eb.Green"));
         Place(Board, _arrow, 102.0, 12.5);
-        _pct = WxText.Add(Board, "0.00%", 7.0, 107.6, 11.9, Theme.Brush("Lb.Green"), FontWeights.SemiBold);
+        _pct = WxText.Add(Board, "0.00%", 7.0, 107.6, 11.9, Theme.Brush("Eb.Green"), FontWeights.SemiBold);
     }
 
     public override void OnTick(AppRuntime rt)

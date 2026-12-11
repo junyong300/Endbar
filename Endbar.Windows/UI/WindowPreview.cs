@@ -161,7 +161,7 @@ internal sealed class PreviewWindow : Window
         {
             Padding = new Thickness(Pad - Gap / 2),
             BorderThickness = new Thickness(1),
-            BorderBrush = Theme.Brush("Lb.Line"),
+            BorderBrush = Theme.Brush("Eb.Line"),
             Child = panel
         };
 
@@ -197,7 +197,7 @@ internal sealed class PreviewWindow : Window
         {
             Text = win.Title,
             FontSize = 12,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(7, 0, 4, 0)
@@ -207,7 +207,7 @@ internal sealed class PreviewWindow : Window
             Text = "",
             FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
             FontSize = 10,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -229,7 +229,7 @@ internal sealed class PreviewWindow : Window
         close.MouseLeave += (_, _) =>
         {
             close.Background = Brushes.Transparent;
-            closeGlyph.Foreground = Theme.Brush("Lb.Text");
+            closeGlyph.Foreground = Theme.Brush("Eb.Text");
         };
 
         var head = new Grid { Height = 24 };

@@ -19,7 +19,7 @@ public static class MacUi
         {
             Text = text,
             FontSize = size,
-            Foreground = brush ?? MacTheme.Brush("Lb.Text"),
+            Foreground = brush ?? MacTheme.Brush("Eb.Text"),
             FontWeight = weight ?? FontWeight.Normal,
             TextAlignment = align,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -124,9 +124,9 @@ public static class MacUi
     {
         var b = new Button
         {
-            Content = Text(text, size, MacTheme.Brush("Lb.Text"), FontWeight.Medium),
+            Content = Text(text, size, MacTheme.Brush("Eb.Text"), FontWeight.Medium),
             Padding = new Thickness(10, 5, 10, 5),
-            Background = MacTheme.Brush("Lb.Hover"),
+            Background = MacTheme.Brush("Eb.Hover"),
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(7),
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)

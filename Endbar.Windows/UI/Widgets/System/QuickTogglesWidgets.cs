@@ -27,8 +27,8 @@ public sealed class SysQuickTogglesWidget : WidgetBase
     {
         var root = new Grid { Margin = new Thickness(6.3, 7.5, 7.9, 7.5) };
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        var accent = Sys.Br("Lb.Accent");
-        var text = Sys.Br("Lb.Text");
+        var accent = Sys.Br("Eb.Accent");
+        var text = Sys.Br("Eb.Text");
 
         var wifi = new Canvas { Width = 53.4, Height = 27.2 };
         _wifiIcon = Sys.Icon(SysIcons.Wifi, 10.5, accent, 1.15);
@@ -45,8 +45,8 @@ public sealed class SysQuickTogglesWidget : WidgetBase
             Width = 54.3,
             Height = 29,
             CornerRadius = new CornerRadius(14.5),
-            Background = Ui.A(Sys.C("Lb.Accent"), 0.16),
-            BorderBrush = Ui.A(Sys.C("Lb.Accent"), 0.92),
+            Background = Ui.A(Sys.C("Eb.Accent"), 0.16),
+            BorderBrush = Ui.A(Sys.C("Eb.Accent"), 0.92),
             BorderThickness = new Thickness(0.9),
             Child = wifi,
             Margin = new Thickness(0, 0, 5.1, 0),
@@ -69,7 +69,7 @@ public sealed class SysQuickTogglesWidget : WidgetBase
             Width = 51.4,
             Height = 29,
             CornerRadius = new CornerRadius(14.5),
-            Background = Sys.AT("Lb.Text", 0.13),
+            Background = Sys.AT("Eb.Text", 0.13),
             Child = bt,
             Margin = new Thickness(0, 0, 7.2, 0),
             VerticalAlignment = VerticalAlignment.Center
@@ -81,7 +81,7 @@ public sealed class SysQuickTogglesWidget : WidgetBase
             Width = 25.7,
             Height = 25.7,
             CornerRadius = new CornerRadius(12.9),
-            Background = Sys.AT("Lb.Text", 0.13),
+            Background = Sys.AT("Eb.Text", 0.13),
             Margin = new Thickness(0, 0, 6.6, 0),
             VerticalAlignment = VerticalAlignment.Center,
             Child = Sys.Icon(SysIcons.Link, 12, text, 1.2, null, 7)
@@ -91,7 +91,7 @@ public sealed class SysQuickTogglesWidget : WidgetBase
             Width = 26.5,
             Height = 26.5,
             CornerRadius = new CornerRadius(13.3),
-            Background = Sys.AT("Lb.Text", 0.13),
+            Background = Sys.AT("Eb.Text", 0.13),
             VerticalAlignment = VerticalAlignment.Center,
             Child = Sys.IconRot(SysIcons.Plane, 11, text, 1.05, 42)
         });
@@ -120,13 +120,13 @@ public sealed class SysQuickTogglesWidget : WidgetBase
         {
             bool wifiOn = SysStore.I.Wifi;
             bool btOn = SysStore.I.Bluetooth;
-            _wifiPill.Background = wifiOn ? Ui.A(Sys.C("Lb.Accent"), 0.18) : Sys.AT("Lb.Text", 0.08);
-            _wifiPill.BorderBrush = wifiOn ? Ui.A(Sys.C("Lb.Accent"), 0.92) : Sys.AT("Lb.Text", 0.12);
+            _wifiPill.Background = wifiOn ? Ui.A(Sys.C("Eb.Accent"), 0.18) : Sys.AT("Eb.Text", 0.08);
+            _wifiPill.BorderBrush = wifiOn ? Ui.A(Sys.C("Eb.Accent"), 0.92) : Sys.AT("Eb.Text", 0.12);
             if (_wifiIcon != null)
-                _wifiIcon.Stroke = wifiOn ? Sys.Br("Lb.Accent") : Sys.Br("Lb.Text2");
+                _wifiIcon.Stroke = wifiOn ? Sys.Br("Eb.Accent") : Sys.Br("Eb.Text2");
             if (_btIcon != null)
-                _btIcon.Stroke = btOn ? Sys.Br("Lb.Text") : Sys.Br("Lb.Text2");
-            _btPill.Background = btOn ? Sys.AT("Lb.Text", 0.13) : Sys.AT("Lb.Text", 0.07);
+                _btIcon.Stroke = btOn ? Sys.Br("Eb.Text") : Sys.Br("Eb.Text2");
+            _btPill.Background = btOn ? Sys.AT("Eb.Text", 0.13) : Sys.AT("Eb.Text", 0.07);
         }
         catch { }
     }
@@ -147,7 +147,7 @@ public sealed class SysTrayWidget : WidgetBase
     {
         Content = new Grid
         {
-            Children = { Sys.Icon(SysIcons.ChevronUp, 8.4, Sys.Br("Lb.Text"), 1.4) }
+            Children = { Sys.Icon(SysIcons.ChevronUp, 8.4, Sys.Br("Eb.Text"), 1.4) }
         };
         // opens Windows' real hidden-icons tray panel
         MouseLeftButtonUp += (_, _) => TrayOverflow.Open();
@@ -167,7 +167,7 @@ public sealed class SysLanguageWidget : WidgetBase
 
     public SysLanguageWidget()
     {
-        _label = Sys.Num("ENG", 10.2, Sys.Br("Lb.Text"), 12);
+        _label = Sys.Num("ENG", 10.2, Sys.Br("Eb.Text"), 12);
         _label.TextAlignment = TextAlignment.Center;
         _label.HorizontalAlignment = HorizontalAlignment.Center;
         _label.VerticalAlignment = VerticalAlignment.Center;
@@ -215,7 +215,7 @@ public sealed class SysThemeToggleWidget : WidgetBase
             Width = 36.6,
             Height = 19.4,
             CornerRadius = new CornerRadius(9.7),
-            Background = Sys.AT("Lb.Text", 0.09),
+            Background = Sys.AT("Eb.Text", 0.09),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -229,7 +229,7 @@ public sealed class SysThemeToggleWidget : WidgetBase
             Width = 16.6,
             Height = 16.6,
             CornerRadius = new CornerRadius(8.3),
-            Background = Sys.AT("Lb.Text", 0.17),
+            Background = Sys.AT("Eb.Text", 0.17),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(1.4, 0, 0, 0)
@@ -237,13 +237,13 @@ public sealed class SysThemeToggleWidget : WidgetBase
         Grid.SetColumn(_active, 0);
         _seg.Children.Add(_active);
 
-        _sun = Sys.Icon(SysIcons.Sun, 10, Sys.Br("Lb.Text"), 1.2);
+        _sun = Sys.Icon(SysIcons.Sun, 10, Sys.Br("Eb.Text"), 1.2);
         _sun.HorizontalAlignment = HorizontalAlignment.Center;
         _sun.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(_sun, 0);
         _seg.Children.Add(_sun);
 
-        _moon = Sys.Icon(SysIcons.Moon, 10.6, Sys.Br("Lb.Text2"), 1.2);
+        _moon = Sys.Icon(SysIcons.Moon, 10.6, Sys.Br("Eb.Text2"), 1.2);
         _moon.HorizontalAlignment = HorizontalAlignment.Center;
         _moon.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(_moon, 1);
@@ -264,8 +264,8 @@ public sealed class SysThemeToggleWidget : WidgetBase
             Grid.SetColumn(_active, dark ? 1 : 0);
             _active.HorizontalAlignment = dark ? HorizontalAlignment.Right : HorizontalAlignment.Left;
             _active.Margin = dark ? new Thickness(0, 0, 1.4, 0) : new Thickness(1.4, 0, 0, 0);
-            _sun.Stroke = dark ? Sys.Br("Lb.Text2") : Sys.Br("Lb.Text");
-            _moon.Stroke = dark ? Sys.Br("Lb.Text") : Sys.Br("Lb.Text2");
+            _sun.Stroke = dark ? Sys.Br("Eb.Text2") : Sys.Br("Eb.Text");
+            _moon.Stroke = dark ? Sys.Br("Eb.Text") : Sys.Br("Eb.Text2");
         }
         catch { }
     }
@@ -292,14 +292,14 @@ public sealed class SysBrightnessWidget : WidgetBase
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var sun = Sys.Icon(SysIcons.Sun, 8.8, Sys.Br("Lb.Text2"), 1.15);
-        var label = Sys.Txt("Brightness", 7.9, Sys.Br("Lb.Text"), FontWeights.Bold, 10);
+        var sun = Sys.Icon(SysIcons.Sun, 8.8, Sys.Br("Eb.Text2"), 1.15);
+        var label = Sys.Txt("Brightness", 7.9, Sys.Br("Eb.Text"), FontWeights.Bold, 10);
         label.Margin = new Thickness(3.5, 0, 0, 0);
         var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         left.Children.Add(sun);
         left.Children.Add(label);
         head.Children.Add(left);
-        _value = Sys.Num("70%", 9.8, Sys.Br("Lb.Text2"), 11.6);
+        _value = Sys.Num("70%", 9.8, Sys.Br("Eb.Text2"), 11.6);
         _value.TextAlignment = TextAlignment.Right;
         Grid.SetColumn(_value, 2);
         head.Children.Add(_value);
@@ -311,7 +311,7 @@ public sealed class SysBrightnessWidget : WidgetBase
             Height = 15.2,
             Radius = 7.6,
             Value = 70,
-            FillBrush = Sys.Br("Lb.Text"),
+            FillBrush = Sys.Br("Eb.Text"),
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetRow(_slider, 1);
@@ -348,13 +348,13 @@ public sealed class SysDndWidget : WidgetBase
 
     public SysDndWidget()
     {
-        _icon = Sys.Icon(SysIcons.Moon, 10.6, Sys.Br("Lb.Text2"), 1.2);
+        _icon = Sys.Icon(SysIcons.Moon, 10.6, Sys.Br("Eb.Text2"), 1.2);
         _circle = new Border
         {
             Width = 27,
             Height = 27,
             CornerRadius = new CornerRadius(13.5),
-            Background = Sys.AT("Lb.Text", 0.08),
+            Background = Sys.AT("Eb.Text", 0.08),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Child = _icon
@@ -367,8 +367,8 @@ public sealed class SysDndWidget : WidgetBase
         try
         {
             bool on = rt.Toggles.Dnd;
-            _circle.Background = on ? Ui.A(Sys.C("Lb.Accent"), 0.2) : Sys.AT("Lb.Text", 0.08);
-            _icon.Stroke = on ? Sys.Br("Lb.Accent") : Sys.Br("Lb.Text2");
+            _circle.Background = on ? Ui.A(Sys.C("Eb.Accent"), 0.2) : Sys.AT("Eb.Text", 0.08);
+            _icon.Stroke = on ? Sys.Br("Eb.Accent") : Sys.Br("Eb.Text2");
         }
         catch { }
     }
@@ -396,10 +396,10 @@ public sealed class SysNotificationsWidget : WidgetBase
                     Width = 27,
                     Height = 27,
                     CornerRadius = new CornerRadius(13.5),
-                    Background = Sys.AT("Lb.Text", 0.13),
+                    Background = Sys.AT("Eb.Text", 0.13),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                    Child = Sys.Icon(SysIcons.Bell, 11, Sys.Br("Lb.Text"), 1.25)
+                    Child = Sys.Icon(SysIcons.Bell, 11, Sys.Br("Eb.Text"), 1.25)
                 }
             }
         };
@@ -428,10 +428,10 @@ public sealed class SysShowDesktopWidget : WidgetBase
                     Width = 27,
                     Height = 27,
                     CornerRadius = new CornerRadius(13.5),
-                    Background = Sys.AT("Lb.Text", 0.13),
+                    Background = Sys.AT("Eb.Text", 0.13),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                    Child = Sys.Icon(SysIcons.Monitor, 12.4, Sys.Br("Lb.Text"), 1.25)
+                    Child = Sys.Icon(SysIcons.Monitor, 12.4, Sys.Br("Eb.Text"), 1.25)
                 }
             }
         };
@@ -462,10 +462,10 @@ public sealed class SysKeyboardWidget : WidgetBase
                     Width = 27,
                     Height = 27,
                     CornerRadius = new CornerRadius(13.5),
-                    Background = Sys.AT("Lb.Text", 0.13),
+                    Background = Sys.AT("Eb.Text", 0.13),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                    Child = Sys.Icon(SysIcons.Keyboard, 12.6, Sys.Br("Lb.Text"), 1.2)
+                    Child = Sys.Icon(SysIcons.Keyboard, 12.6, Sys.Br("Eb.Text"), 1.2)
                 }
             }
         };

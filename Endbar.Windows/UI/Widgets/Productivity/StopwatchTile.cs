@@ -15,19 +15,19 @@ public sealed class StopwatchTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Stopwatch";
     public override double Aspect => 3.14;
-    public override Color? Tint => Theme.ColorOf("Lb.Orange");
+    public override Color? Tint => Theme.ColorOf("Eb.Orange");
     public override double CardWidth => 340;
 
     public StopwatchTile()
     {
-        var orange = Theme.Brush("Lb.Orange");
+        var orange = Theme.Brush("Eb.Orange");
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
         left.Children.Add(ProdKit.T("Stopwatch", 8.4, orange, FontWeights.SemiBold));
-        _time = ProdKit.Num("0:00", 18, Theme.Brush("Lb.Text"));
+        _time = ProdKit.Num("0:00", 18, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
         left.Children.Add(_time);
         Grid.SetColumn(left, 0);
@@ -74,7 +74,7 @@ public sealed class StopwatchCard : Border
         var row = new Grid { Margin = new Thickness(0, 12, 0, 0) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _time = ProdKit.Num("0:00.0", 40, Theme.Brush("Lb.Text"));
+        _time = ProdKit.Num("0:00.0", 40, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
         row.Children.Add(_time);
         _startLabel = ProdKit.T("Start", 11.5, Brushes.White, FontWeights.SemiBold, TextAlignment.Center);
@@ -82,7 +82,7 @@ public sealed class StopwatchCard : Border
         {
             CornerRadius = new CornerRadius(7),
             Padding = new Thickness(18, 7, 18, 7),
-            Background = Theme.Brush("Lb.Orange"),
+            Background = Theme.Brush("Eb.Orange"),
             Child = _startLabel,
             Cursor = System.Windows.Input.Cursors.Hand,
             VerticalAlignment = VerticalAlignment.Center
@@ -107,7 +107,7 @@ public sealed class StopwatchCard : Border
 
         root.Children.Add(ProdKit.Line());
         root.Children.Add(ProdKit.SectionLabel("Laps"));
-        _empty = ProdKit.T("No laps yet — press Lap while running.", 11, Theme.Brush("Lb.Text3"));
+        _empty = ProdKit.T("No laps yet — press Lap while running.", 11, Theme.Brush("Eb.Text3"));
         root.Children.Add(_empty);
         _laps = new StackPanel();
         root.Children.Add(_laps);
@@ -124,7 +124,7 @@ public sealed class StopwatchCard : Border
             var now = AppRuntime.I.Now;
             _time.Text = TimeHub.StopwatchText(TimeHub.SwElapsed(now).TotalSeconds, TimeHub.SwRunning);
             _startLabel.Text = TimeHub.SwRunning ? "Pause" : "Start";
-            _start.Background = TimeHub.SwRunning ? Ui.A(Colors.White, 0.14) : Theme.Brush("Lb.Orange");
+            _start.Background = TimeHub.SwRunning ? Ui.A(Colors.White, 0.14) : Theme.Brush("Eb.Orange");
 
             var laps = TimeHub.Laps;
             _empty.Visibility = laps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -143,13 +143,13 @@ public sealed class StopwatchCard : Border
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var name = ProdKit.T($"Lap {laps.Count - i}", 12, Theme.Brush("Lb.Text2"));
+            var name = ProdKit.T($"Lap {laps.Count - i}", 12, Theme.Brush("Eb.Text2"));
             g.Children.Add(name);
-            var split = ProdKit.T("", 12, Theme.Brush("Lb.Text3"), null, TextAlignment.Right);
+            var split = ProdKit.T("", 12, Theme.Brush("Eb.Text3"), null, TextAlignment.Right);
             split.MinWidth = 52;
             Grid.SetColumn(split, 1);
             g.Children.Add(split);
-            var total = ProdKit.Num("", 12, Theme.Brush("Lb.Text"));
+            var total = ProdKit.Num("", 12, Theme.Brush("Eb.Text"));
             total.MinWidth = 58;
             total.TextAlignment = TextAlignment.Right;
             total.Margin = new Thickness(10, 0, 0, 0);

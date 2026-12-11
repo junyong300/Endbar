@@ -32,7 +32,7 @@ public sealed class DockClockTile : WidgetBase
             LineHeight = 24,
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight
         };
-        _date = ProdKit.T("Sun 11 Oct", 6.6, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _date = ProdKit.T("Sun 11 Oct", 6.6, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _date.Margin = new Thickness(0, 0.6, 0, 0);
         col.Children.Add(_time);
         col.Children.Add(_date);
@@ -53,8 +53,8 @@ public sealed class DockClockTile : WidgetBase
         {
             var s = rt.Settings;
             var now = rt.Now;
-            var white = Theme.Brush("Lb.Text");
-            var dim = Ui.A(Theme.ColorOf("Lb.Text"), 0.45);
+            var white = Theme.Brush("Eb.Text");
+            var dim = Ui.A(Theme.ColorOf("Eb.Text"), 0.45);
             double mainSize = _vertical ? 13.5 : 22;
             double detailSize = _vertical ? 8 : 11.5;
             _time.Inlines.Clear();
@@ -106,8 +106,8 @@ public sealed class DockDateTile : WidgetBase
     public DockDateTile()
     {
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10.5, 0, 8, 0) };
-        _dayName = ProdKit.T("Thursday", 7.8, Theme.Brush("Lb.Text2"), FontWeights.Medium);
-        _date = ProdKit.T("October 1", 12.0, Theme.Brush("Lb.Text"), FontWeights.Bold);
+        _dayName = ProdKit.T("Thursday", 7.8, Theme.Brush("Eb.Text2"), FontWeights.Medium);
+        _date = ProdKit.T("October 1", 12.0, Theme.Brush("Eb.Text"), FontWeights.Bold);
         _date.Margin = new Thickness(0, -0.5, 0, 0);
         col.Children.Add(_dayName);
         col.Children.Add(_date);
@@ -164,26 +164,26 @@ public sealed class DockTodayTile : WidgetBase
         _horizontalRoot.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         _left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(9, 0, 4, 0) };
-        _weekday = ProdKit.T("THURSDAY", 8.2, Theme.Brush("Lb.Red"), FontWeights.Bold);
-        _date = ProdKit.T("Oct 1", 10.4, Theme.Brush("Lb.Text"), FontWeights.Bold);
+        _weekday = ProdKit.T("THURSDAY", 8.2, Theme.Brush("Eb.Red"), FontWeights.Bold);
+        _date = ProdKit.T("Oct 1", 10.4, Theme.Brush("Eb.Text"), FontWeights.Bold);
         _date.Margin = new Thickness(0, 0.6, 0, 0);
         _left.Children.Add(_weekday);
         _left.Children.Add(_date);
 
-        _divider = new Border { Width = 0.8, Background = Theme.Brush("Lb.Line"), Margin = new Thickness(0, 9, 0, 9) };
+        _divider = new Border { Width = 0.8, Background = Theme.Brush("Eb.Line"), Margin = new Thickness(0, 9, 0, 9) };
 
         _right = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 12, 0) };
         var timeRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-        _time = ProdKit.Num("5:04", 12.4, Theme.Brush("Lb.Text"));
+        _time = ProdKit.Num("5:04", 12.4, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
-        _ampm = ProdKit.T("PM", 6.8, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _ampm = ProdKit.T("PM", 6.8, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         _ampm.Margin = new Thickness(2.5, 3.2, 0, 0);
         timeRow.Children.Add(_time);
         timeRow.Children.Add(_ampm);
         var weatherRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
         var sun = ProdKit.Sun(8.4, Color.FromRgb(0xFF, 0xC8, 0x3C));
         sun.Margin = new Thickness(0, 0, 3, 0);
-        _weather = ProdKit.T("36°", 7.8, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _weather = ProdKit.T("36°", 7.8, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         weatherRow.Children.Add(sun);
         weatherRow.Children.Add(_weather);
         _right.Children.Add(timeRow);
@@ -259,9 +259,9 @@ public sealed class DayNumberTile : WidgetBase
     public DayNumberTile()
     {
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        _dow = ProdKit.T("THU", 5.6, Theme.Brush("Lb.Red"), FontWeights.Bold, TextAlignment.Center);
+        _dow = ProdKit.T("THU", 5.6, Theme.Brush("Eb.Red"), FontWeights.Bold, TextAlignment.Center);
         _dow.HorizontalAlignment = HorizontalAlignment.Center;
-        _day = ProdKit.T("1", 16.5, Theme.Brush("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center);
+        _day = ProdKit.T("1", 16.5, Theme.Brush("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center);
         _day.FontFamily = Ui.NumFont;
         _day.HorizontalAlignment = HorizontalAlignment.Center;
         _day.Margin = new Thickness(0, -2.5, 0, 0);
@@ -297,11 +297,11 @@ public sealed class WorldTimeTile : WidgetBase
 
     private static readonly (string City, string Zone, string Dot)[] Cities =
     {
-        ("Paris", "Romance Standard Time", "Lb.Yellow"),
-        ("New York", "Eastern Standard Time", "Lb.Blue"),
-        ("London", "GMT Standard Time", "Lb.Green"),
-        ("Tokyo", "Tokyo Standard Time", "Lb.Pink"),
-        ("Sydney", "AUS Eastern Standard Time", "Lb.Purple")
+        ("Paris", "Romance Standard Time", "Eb.Yellow"),
+        ("New York", "Eastern Standard Time", "Eb.Blue"),
+        ("London", "GMT Standard Time", "Eb.Green"),
+        ("Tokyo", "Tokyo Standard Time", "Eb.Pink"),
+        ("Sydney", "AUS Eastern Standard Time", "Eb.Purple")
     };
 
     private static int _cityIndex;
@@ -321,14 +321,14 @@ public sealed class WorldTimeTile : WidgetBase
             Width = 6,
             Height = 6,
             CornerRadius = new CornerRadius(3),
-            Background = Theme.Brush("Lb.Yellow"),
+            Background = Theme.Brush("Eb.Yellow"),
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 5.5, 0)
         };
-        _city = ProdKit.T("Paris", 8.8, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _city = ProdKit.T("Paris", 8.8, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         cityRow.Children.Add(_dot);
         cityRow.Children.Add(_city);
-        _sub = ProdKit.T("Today, −3h", 7.2, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _sub = ProdKit.T("Today, −3h", 7.2, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _sub.Margin = new Thickness(0, 1, 0, 0);
         left.Children.Add(cityRow);
         left.Children.Add(_sub);
@@ -336,10 +336,10 @@ public sealed class WorldTimeTile : WidgetBase
         root.Children.Add(left);
 
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
-        _time = ProdKit.Num("2:04", 18, Theme.Brush("Lb.Text"));
+        _time = ProdKit.Num("2:04", 18, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
         _time.Margin = new Thickness(0, -1.5, 0, 0);
-        _ampm = ProdKit.T("PM", 8, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _ampm = ProdKit.T("PM", 8, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         _ampm.Margin = new Thickness(2.5, 4, 0, 0);
         right.Children.Add(_time);
         right.Children.Add(_ampm);

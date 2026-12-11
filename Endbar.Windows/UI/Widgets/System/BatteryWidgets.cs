@@ -31,7 +31,7 @@ internal static class SysBattery
         return false;
     }
 
-    public static Color Accent(int pct) => pct <= 20 ? Sys.C("Lb.Red") : pct <= 40 ? Sys.C("Lb.Orange") : Sys.C("Lb.Green");
+    public static Color Accent(int pct) => pct <= 20 ? Sys.C("Eb.Red") : pct <= 40 ? Sys.C("Eb.Orange") : Sys.C("Eb.Green");
 }
 
 // ---------------------------------------------------------------- liquid tile
@@ -170,10 +170,10 @@ public sealed class SysBatteryRingWidget : WidgetBase
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false
         };
-        var bolt = Sys.Icon(SysIcons.Bolt, 10.4, null, 0, Sys.Br("Lb.Text"));
+        var bolt = Sys.Icon(SysIcons.Bolt, 10.4, null, 0, Sys.Br("Eb.Text"));
         bolt.Margin = new Thickness(0, 0, 1.2, 0);
         row.Children.Add(bolt);
-        _value = Sys.Num("—", 13.8, Sys.Br("Lb.Text"), 11.6);
+        _value = Sys.Num("—", 13.8, Sys.Br("Eb.Text"), 11.6);
         row.Children.Add(_value);
         grid.Children.Add(row);
         Content = grid;
@@ -202,9 +202,9 @@ public sealed class SysBatteryRingWidget : WidgetBase
             double thick = 3.4;
             double r = Math.Min(w, h) / 2 - thick / 2 - 5.75;
             double pct = Sys.Clamp(Value, 0, 100);
-            Color green = Value <= 20 ? Sys.C("Lb.Red") : Value <= 40 ? Sys.C("Lb.Orange") : Sys.C("Lb.Green");
+            Color green = Value <= 20 ? Sys.C("Eb.Red") : Value <= 40 ? Sys.C("Eb.Orange") : Sys.C("Eb.Green");
 
-            dc.DrawEllipse(null, new Pen(Sys.Br("Lb.Track"), thick), c, r, r);
+            dc.DrawEllipse(null, new Pen(Sys.Br("Eb.Track"), thick), c, r, r);
 
             double sweep = pct * 3.6;
             Sys.Arc(dc, c, r, -90, sweep, new SolidColorBrush(green), thick);
@@ -283,7 +283,7 @@ public sealed class SysBatteryCoreWidget : WidgetBase
             var c = new Point(w / 2, h / 2);
             dc.PushClip(new RectangleGeometry(new Rect(0.5, 0.5, w - 1, h - 1), 9.6, 9.6));
 
-            Color green = Value <= 20 ? Sys.C("Lb.Red") : Value <= 40 ? Sys.C("Lb.Orange") : Sys.C("Lb.Green");
+            Color green = Value <= 20 ? Sys.C("Eb.Red") : Value <= 40 ? Sys.C("Eb.Orange") : Sys.C("Eb.Green");
             // soft energy glow
             var glow = Sys.Radial(green, 0.17, 0.0, 0.5);
             dc.DrawEllipse(glow, null, c, 14.6, 14.6);
@@ -292,7 +292,7 @@ public sealed class SysBatteryCoreWidget : WidgetBase
             for (int i = 0; i < 12; i++)
             {
                 double a0 = -94 + i * 30;
-                var brush = i < filled ? new SolidColorBrush(green) : Sys.AT("Lb.Text", 0.16);
+                var brush = i < filled ? new SolidColorBrush(green) : Sys.AT("Eb.Text", 0.16);
                 Sys.Arc(dc, c, 16.4, a0, 22, brush, 3.5);
             }
 
@@ -358,9 +358,9 @@ public sealed class SysBatteryDotsWidget : WidgetBase
         {
             double w = size.Width;
             if (w < 8) return;
-            Color green = Value <= 20 ? Sys.C("Lb.Red") : Value <= 40 ? Sys.C("Lb.Orange") : Sys.C("Lb.Green");
+            Color green = Value <= 20 ? Sys.C("Eb.Red") : Value <= 40 ? Sys.C("Eb.Orange") : Sys.C("Eb.Green");
             var fill = new SolidColorBrush(green);
-            var empty = Sys.AT("Lb.Text", 0.16);
+            var empty = Sys.AT("Eb.Text", 0.16);
 
             // small dot-matrix percentage at the top
             string text = ((int)Math.Round(Value)).ToString();
@@ -421,9 +421,9 @@ public sealed class SysBatteryGaugeWidget : WidgetBase
         grid.Children.Add(_draw);
 
         var canvas = new Canvas { IsHitTestVisible = false };
-        _value = Sys.Cv(canvas, "86", 7.8, Sys.Br("Lb.Text"), FontWeights.Bold, 0, 30.8, 44, TextAlignment.Center);
-        Sys.Cv(canvas, "E", 4.9, Sys.Br("Lb.Text2"), FontWeights.Bold, 7.5, 20.3, 12, TextAlignment.Center);
-        Sys.Cv(canvas, "F", 4.9, Sys.Br("Lb.Text2"), FontWeights.Bold, 24.5, 20.3, 12, TextAlignment.Center);
+        _value = Sys.Cv(canvas, "86", 7.8, Sys.Br("Eb.Text"), FontWeights.Bold, 0, 30.8, 44, TextAlignment.Center);
+        Sys.Cv(canvas, "E", 4.9, Sys.Br("Eb.Text2"), FontWeights.Bold, 7.5, 20.3, 12, TextAlignment.Center);
+        Sys.Cv(canvas, "F", 4.9, Sys.Br("Eb.Text2"), FontWeights.Bold, 24.5, 20.3, 12, TextAlignment.Center);
         grid.Children.Add(canvas);
         Content = grid;
     }
@@ -451,7 +451,7 @@ public sealed class SysBatteryGaugeWidget : WidgetBase
             var c = new Point(w / 2, 23.6);
             double pct = Sys.Clamp(Value, 0, 100);
 
-            var tickBrush = Sys.AT("Lb.Text2", 0.8);
+            var tickBrush = Sys.AT("Eb.Text2", 0.8);
             for (int i = 0; i <= 8; i++)
             {
                 double a = 180 + i * 22.5;
@@ -465,7 +465,7 @@ public sealed class SysBatteryGaugeWidget : WidgetBase
             }
 
             // red reserve zone at the E end
-            Sys.Arc(dc, c, 14.5, 178.5, 30, Sys.Br("Lb.Red"), 2.2);
+            Sys.Arc(dc, c, 14.5, 178.5, 30, Sys.Br("Eb.Red"), 2.2);
 
             // needle (starts at the hub ring so the hub interior stays clean)
             double na = (180 + pct * 1.8) * Math.PI / 180;
@@ -482,14 +482,14 @@ public sealed class SysBatteryGaugeWidget : WidgetBase
                 g.LineTo(base1, true, true);
             }
             geo.Freeze();
-            dc.DrawGeometry(Sys.Br("Lb.Orange"), null, geo);
+            dc.DrawGeometry(Sys.Br("Eb.Orange"), null, geo);
             Sys.Dot(dc, tip.X, tip.Y, 0.85, Ui.A(Colors.White, 0.75));
 
             // hub
-            dc.DrawEllipse(Sys.Br("Lb.Card"), new Pen(Sys.AT("Lb.Text2", 0.75), 1.1), c, 2.2, 2.2);
+            dc.DrawEllipse(Sys.Br("Eb.Card"), new Pen(Sys.AT("Eb.Text2", 0.75), 1.1), c, 2.2, 2.2);
 
             // ready dot
-            Sys.Dot(dc, 34.6, 35.2, 1.55, Sys.Br("Lb.Green"));
+            Sys.Dot(dc, 34.6, 35.2, 1.55, Sys.Br("Eb.Green"));
         }
     }
 }

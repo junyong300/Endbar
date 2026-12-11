@@ -27,7 +27,7 @@ internal sealed class NowPlayingPortrait : StackPanel
         _art.HorizontalAlignment = HorizontalAlignment.Center;
         Children.Add(_art);
 
-        _title = Med.Txt("Nothing playing", 6.6, Med.Br("Lb.Text"), FontWeights.SemiBold, 8.4);
+        _title = Med.Txt("Nothing playing", 6.6, Med.Br("Eb.Text"), FontWeights.SemiBold, 8.4);
         _title.TextAlignment = TextAlignment.Center;
         _title.TextWrapping = TextWrapping.Wrap;
         _title.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -35,14 +35,14 @@ internal sealed class NowPlayingPortrait : StackPanel
         _title.Margin = new Thickness(0, 4, 0, 0);
         Children.Add(_title);
 
-        _artist = Med.Txt("", 5.5, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 5.5, Med.Br("Eb.Text2"), FontWeights.Medium);
         _artist.TextAlignment = TextAlignment.Center;
         _artist.TextTrimming = TextTrimming.CharacterEllipsis;
         _artist.Margin = new Thickness(0, 1, 0, 0);
         Children.Add(_artist);
 
         _glyph = new Grid();
-        _glyph.Children.Add(Med.Transport("pause", 8, Med.Br("Lb.Text")));
+        _glyph.Children.Add(Med.Transport("pause", 8, Med.Br("Eb.Text")));
         var play = Med.Circle(18, Med.Ovl(0.095), _glyph);
         play.HorizontalAlignment = HorizontalAlignment.Center;
         play.Margin = new Thickness(0, 4, 0, 0);
@@ -61,7 +61,7 @@ internal sealed class NowPlayingPortrait : StackPanel
         _artist.Text = m.Artist;
         Med.ApplyArt(_art, m.Artwork);
         _glyph.Children.Clear();
-        _glyph.Children.Add(Med.Transport(m.Playing ? "pause" : "play", 8, Med.Br("Lb.Text")));
+        _glyph.Children.Add(Med.Transport(m.Playing ? "pause" : "play", 8, Med.Br("Eb.Text")));
     }
 }
 
@@ -105,10 +105,10 @@ public sealed class NowPlayingLarge : WidgetBase
         var text = new Grid { Margin = new Thickness(7, 3.6, 4, 3.6) };
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _title = Med.Txt("Nothing playing", 7.9, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Nothing playing", 7.9, Med.Br("Eb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Bottom;
         _title.Margin = new Thickness(0, 0, 0, 0.1);
-        _artist = Med.Txt("", 7.75, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 7.75, Med.Br("Eb.Text2"), FontWeights.Medium);
         _artist.VerticalAlignment = VerticalAlignment.Top;
         _artist.Margin = new Thickness(0, 1.2, 0, 0);
         text.Children.Add(_title);
@@ -124,12 +124,12 @@ public sealed class NowPlayingLarge : WidgetBase
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0)
         };
-        var prev = Med.Circle(14, Brushes.Transparent, Med.Transport("prev", 7, Med.Br("Lb.Text")));
+        var prev = Med.Circle(14, Brushes.Transparent, Med.Transport("prev", 7, Med.Br("Eb.Text")));
         prev.Background = Brushes.Transparent;
         prev.Opacity = 0;
         prev.Margin = new Thickness(0, 0, 2, 0);
         prev.MouseLeftButtonUp += (_, e) => { Med.Fire(AppRuntime.I.Media.PreviousAsync); e.Handled = true; };
-        var next = Med.Circle(14, Brushes.Transparent, Med.Transport("next", 7, Med.Br("Lb.Text")));
+        var next = Med.Circle(14, Brushes.Transparent, Med.Transport("next", 7, Med.Br("Eb.Text")));
         next.Opacity = 0;
         next.Margin = new Thickness(0, 0, 3, 0);
         next.MouseLeftButtonUp += (_, e) => { Med.Fire(AppRuntime.I.Media.NextAsync); e.Handled = true; };
@@ -138,7 +138,7 @@ public sealed class NowPlayingLarge : WidgetBase
         _skips.Children.Add(next);
 
         _glyph = new Grid();
-        _glyph.Children.Add(Med.Transport("pause", 10, Med.Br("Lb.Text")));
+        _glyph.Children.Add(Med.Transport("pause", 10, Med.Br("Eb.Text")));
         _play = Med.Circle(22, Med.Ovl(0.095), _glyph);
         _play.MouseLeftButtonUp += (_, e) =>
         {
@@ -174,7 +174,7 @@ public sealed class NowPlayingLarge : WidgetBase
             _artist.Text = m.Artist;
             Med.ApplyArt(_art, m.Artwork);
             _glyph.Children.Clear();
-            _glyph.Children.Add(Med.Transport(m.Playing ? "pause" : "play", 10, Med.Br("Lb.Text")));
+            _glyph.Children.Add(Med.Transport(m.Playing ? "pause" : "play", 10, Med.Br("Eb.Text")));
             _portrait.Update(m);
         }
         catch { }
@@ -222,10 +222,10 @@ public sealed class NowPlayingCompact : WidgetBase
         var text = new Grid { Margin = new Thickness(8, 4.4, 3, 2.4) };
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         text.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _title = Med.Txt("Nothing playing", 7.7, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Nothing playing", 7.7, Med.Br("Eb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Bottom;
         _title.Margin = new Thickness(0, 0, 0, 1.2);
-        _artist = Med.Txt("", 6.5, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 6.5, Med.Br("Eb.Text2"), FontWeights.Medium);
         _artist.VerticalAlignment = VerticalAlignment.Top;
         _artist.Margin = new Thickness(0, 2.7, 0, 0);
         text.Children.Add(_title);
@@ -235,7 +235,7 @@ public sealed class NowPlayingCompact : WidgetBase
         root.Children.Add(text);
 
         _glyph = new Grid();
-        _glyph.Children.Add(Med.Transport("play", 5.8, Med.Br("Lb.Text")));
+        _glyph.Children.Add(Med.Transport("play", 5.8, Med.Br("Eb.Text")));
         _play = Med.Circle(21, Med.Ovl(0.095), _glyph);
         _play.VerticalAlignment = VerticalAlignment.Center;
         _play.Margin = new Thickness(0, 0, 8, 0);
@@ -266,7 +266,7 @@ public sealed class NowPlayingCompact : WidgetBase
             _artist.Text = m.Artist;
             Med.ApplyArt(_art, m.Artwork);
             _glyph.Children.Clear();
-            _glyph.Children.Add(Med.Transport(m.Playing ? "pause" : "play", 5.8, Med.Br("Lb.Text")));
+            _glyph.Children.Add(Med.Transport(m.Playing ? "pause" : "play", 5.8, Med.Br("Eb.Text")));
             _portrait.Update(m);
         }
         catch { }
@@ -294,12 +294,12 @@ public sealed class NowPlayingMini : WidgetBase
         {
             Value = 36,
             Thickness = 2.6,
-            RingBrush = Med.Br("Lb.Text"),
+            RingBrush = Med.Br("Eb.Text"),
             TrackBrush = Ui.A(Colors.White, 0.11),
             Margin = new Thickness(9)
         };
         _glyph = new Grid();
-        _glyph.Children.Add(Med.Transport("play", 6.4, Med.Br("Lb.Text")));
+        _glyph.Children.Add(Med.Transport("play", 6.4, Med.Br("Eb.Text")));
         _ring.Content = _glyph;
         _ring.MouseLeftButtonUp += (_, e) =>
         {
@@ -321,11 +321,11 @@ public sealed class NowPlayingMini : WidgetBase
             var m = MedStore.I;
             m.Poll(rt);
             _ring.Value = Math.Clamp(m.Progress * 100, 0, 100);
-            _ring.RingBrush = Med.Br("Lb.Text");
+            _ring.RingBrush = Med.Br("Eb.Text");
             _ring.TrackBrush = Med.Ovl(0.11);
             bool playing = m.HasReal ? m.Playing : false;
             _glyph.Children.Clear();
-            _glyph.Children.Add(Med.Transport(playing ? "pause" : "play", 6.4, Med.Br("Lb.Text")));
+            _glyph.Children.Add(Med.Transport(playing ? "pause" : "play", 6.4, Med.Br("Eb.Text")));
         }
         catch { }
     }
@@ -370,10 +370,10 @@ public sealed class NowPlayingBar : WidgetBase
         root.Children.Add(_art);
 
         var mid = new Grid { Margin = new Thickness(8, 0, 8, 0) };
-        _title = Med.Txt("Nothing playing", 7.5, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Nothing playing", 7.5, Med.Br("Eb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Top;
         _title.Margin = new Thickness(0, 10.4, 0, 0);
-        _artist = Med.Txt("", 6.6, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 6.6, Med.Br("Eb.Text2"), FontWeights.Medium);
         _artist.VerticalAlignment = VerticalAlignment.Top;
         _artist.Margin = new Thickness(0, 20.4, 0, 0);
         _bar = new VolSlider
@@ -381,7 +381,7 @@ public sealed class NowPlayingBar : WidgetBase
             Value = 34,
             TrackHeight = 2.6,
             TrackBrush = Med.Ovl(0.11),
-            FillBrush = Med.Br("Lb.Text"),
+            FillBrush = Med.Br("Eb.Text"),
             Cursor = Cursors.Arrow,
             VerticalAlignment = VerticalAlignment.Bottom,
             Margin = new Thickness(0, 0, 0, 10.8)
@@ -409,7 +409,7 @@ public sealed class NowPlayingBar : WidgetBase
             Margin = new Thickness(0, 0, 11.5, 0)
         };
         _glyph = new Grid();
-        _glyph.Children.Add(Med.Transport("pause", 10, Med.Br("Lb.Text")));
+        _glyph.Children.Add(Med.Transport("pause", 10, Med.Br("Eb.Text")));
         var play = Med.Circle(21, Med.Ovl(0.095), _glyph);
         play.Margin = new Thickness(0, 0, 4.7, 0);
         play.MouseLeftButtonUp += (_, e) =>
@@ -418,7 +418,7 @@ public sealed class NowPlayingBar : WidgetBase
             Refresh(AppRuntime.I);
             e.Handled = true;
         };
-        var skip = Med.Circle(16, Brushes.Transparent, Med.Transport("next", 7, Med.Br("Lb.Text")));
+        var skip = Med.Circle(16, Brushes.Transparent, Med.Transport("next", 7, Med.Br("Eb.Text")));
         skip.Background = Brushes.Transparent;
         skip.MouseLeftButtonUp += (_, e) => { Med.Fire(AppRuntime.I.Media.NextAsync); e.Handled = true; };
         right.Children.Add(play);
@@ -445,7 +445,7 @@ public sealed class NowPlayingBar : WidgetBase
             Med.ApplyArt(_art, m.Artwork);
             _bar.Value = m.Progress * 100;
             _glyph.Children.Clear();
-            _glyph.Children.Add(Med.Transport(m.Playing ? "pause" : "play", 10, Med.Br("Lb.Text")));
+            _glyph.Children.Add(Med.Transport(m.Playing ? "pause" : "play", 10, Med.Br("Eb.Text")));
             _portrait.Update(m);
         }
         catch { }
@@ -488,13 +488,13 @@ public sealed class NowPlayingCard : StackPanel
         info.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         info.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         info.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _title = Med.Txt("Nothing playing", 15.5, Med.Br("Lb.Text"), FontWeights.SemiBold);
+        _title = Med.Txt("Nothing playing", 15.5, Med.Br("Eb.Text"), FontWeights.SemiBold);
         _title.VerticalAlignment = VerticalAlignment.Bottom;
-        _artist = Med.Txt("", 12, Med.Br("Lb.Text2"), FontWeights.Medium);
+        _artist = Med.Txt("", 12, Med.Br("Eb.Text2"), FontWeights.Medium);
         _artist.VerticalAlignment = VerticalAlignment.Center;
-        _album = Med.Txt("", 10.5, Med.Br("Lb.Text3"), FontWeights.Medium);
+        _album = Med.Txt("", 10.5, Med.Br("Eb.Text3"), FontWeights.Medium);
         _album.VerticalAlignment = VerticalAlignment.Center;
-        _app = Med.Txt("", 9.5, Med.Br("Lb.Text3"), FontWeights.Medium);
+        _app = Med.Txt("", 9.5, Med.Br("Eb.Text3"), FontWeights.Medium);
         _app.VerticalAlignment = VerticalAlignment.Top;
         info.Children.Add(_title);
         Grid.SetRow(_artist, 1);
@@ -507,7 +507,7 @@ public sealed class NowPlayingCard : StackPanel
         head.Children.Add(info);
         Children.Add(head);
 
-        Children.Add(new Border { Height = 1, Background = Med.Br("Lb.Line"), Margin = new Thickness(0, 14, 0, 14) });
+        Children.Add(new Border { Height = 1, Background = Med.Br("Eb.Line"), Margin = new Thickness(0, 14, 0, 14) });
 
         var seekRow = new Grid();
         seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -517,7 +517,7 @@ public sealed class NowPlayingCard : StackPanel
             Value = 34,
             TrackHeight = 3,
             TrackBrush = Med.Ovl(0.14),
-            FillBrush = Med.Br("Lb.Text"),
+            FillBrush = Med.Br("Eb.Text"),
             ShowThumb = true,
             ThumbSize = 9,
             VerticalAlignment = VerticalAlignment.Center
@@ -540,9 +540,9 @@ public sealed class NowPlayingCard : StackPanel
         seekRow.Children.Add(_seek);
 
         var times = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        _left = Med.Num("1:07", 10, Med.Br("Lb.Text2"));
-        var dash = Med.Txt(" / ", 10, Med.Br("Lb.Text3"));
-        _right = Med.Num("3:18", 10, Med.Br("Lb.Text3"));
+        _left = Med.Num("1:07", 10, Med.Br("Eb.Text2"));
+        var dash = Med.Txt(" / ", 10, Med.Br("Eb.Text3"));
+        _right = Med.Num("3:18", 10, Med.Br("Eb.Text3"));
         times.Children.Add(_left);
         times.Children.Add(dash);
         times.Children.Add(_right);
@@ -556,12 +556,12 @@ public sealed class NowPlayingCard : StackPanel
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(0, 16, 0, 4)
         };
-        var prev = Med.Circle(34, Med.Ovl(0.08), Med.Transport("prev", 14, Med.Br("Lb.Text")));
+        var prev = Med.Circle(34, Med.Ovl(0.08), Med.Transport("prev", 14, Med.Br("Eb.Text")));
         prev.Margin = new Thickness(0, 0, 14, 0);
         prev.MouseLeftButtonUp += (_, e) => { Med.Fire(AppRuntime.I.Media.PreviousAsync); e.Handled = true; };
         _glyph = new Grid();
         _glyph.Children.Add(Med.Transport("pause", 17, Brushes.White));
-        var play = Med.Circle(46, Med.Br("Lb.Accent"), _glyph);
+        var play = Med.Circle(46, Med.Br("Eb.Accent"), _glyph);
         play.Margin = new Thickness(0, 0, 14, 0);
         play.MouseLeftButtonUp += (_, e) =>
         {
@@ -569,7 +569,7 @@ public sealed class NowPlayingCard : StackPanel
             Refresh();
             e.Handled = true;
         };
-        var next = Med.Circle(34, Med.Ovl(0.08), Med.Transport("next", 14, Med.Br("Lb.Text")));
+        var next = Med.Circle(34, Med.Ovl(0.08), Med.Transport("next", 14, Med.Br("Eb.Text")));
         next.MouseLeftButtonUp += (_, e) => { Med.Fire(AppRuntime.I.Media.NextAsync); e.Handled = true; };
         transport.Children.Add(prev);
         transport.Children.Add(play);

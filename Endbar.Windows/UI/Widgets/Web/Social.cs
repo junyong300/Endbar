@@ -15,7 +15,7 @@ internal static class SocialStat
     /// <summary>Shared 3-column social tile: brand squircle / value + handle.</summary>
     public static Grid Tile(Border brand, string value, string sub, bool delta = false)
     {
-        var v = WebKit.Num(value, WebKit.ValueSize, WebKit.B("Lb.Text"));
+        var v = WebKit.Num(value, WebKit.ValueSize, WebKit.B("Eb.Text"));
         v.FontFamily = Ui.NumFont;
         var s = WebKit.Label(sub, 6.6);
         var text = WebKit.Lines(v, s);
@@ -35,7 +35,7 @@ internal sealed class XProfileWidget : WidgetBase
     public XProfileWidget()
     {
         var tile = WebKit.Brand(WebKit.HexB("#000000"), WebIcons.XMark(18.0), 33, 7.8);
-        _value = WebKit.Num("2.4K", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("2.4K", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         var text = WebKit.Lines(_value, WebKit.Label("followers", 6.6));
         Content = WebKit.StatRow(tile, text);
@@ -66,7 +66,7 @@ internal sealed class TiktokWidget : WidgetBase
     public TiktokWidget()
     {
         var tile = WebKit.Brand(WebKit.HexB("#000000"), WebIcons.TikTok(17.8), 33, 7.8);
-        _value = WebKit.Num("8.9K", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("8.9K", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _sub = WebKit.Label("@yourname", 6.8);
         var text = WebKit.Lines(_value, _sub);
@@ -105,7 +105,7 @@ internal sealed class YouTubeWidget : WidgetBase
     public YouTubeWidget()
     {
         var tile = WebKit.Brand(WebKit.HexB("#FF0000"), WebIcons.YouTube(18.9, 13.4), 33, 7.8);
-        _value = WebKit.Num("12.4K", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("12.4K", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _sub = WebKit.Label("@yourchannel", 6.8);
         var text = WebKit.Lines(_value, _sub);
@@ -144,7 +144,7 @@ internal sealed class InstagramWidget : WidgetBase
     public InstagramWidget()
     {
         var tile = WebKit.Brand(WebIcons.InstagramBrush(), WebIcons.Instagram(19.1), 33, 7.8);
-        _value = WebKit.Num("21.7K", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("21.7K", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _sub = WebKit.Label("@northwind.studio", 6.8);
         var text = WebKit.Lines(_value, _sub);
@@ -183,7 +183,7 @@ internal sealed class GmailWidget : WidgetBase
     public GmailWidget()
     {
         var tile = WebKit.Brand(WebIcons.GmailBrush(), WebIcons.Gmail(23.0), 33, 7.8);
-        _value = WebKit.Num("12", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("12", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _sub = WebKit.Label("Unread · +4 today", 6.8);
         var text = WebKit.Lines(_value, _sub);
@@ -229,7 +229,7 @@ internal sealed class SocialCard : Border
         var brand = WebKit.Brand(brandFill, WebKit.Box(mark, 15), 24, 6.2);
         brand.Margin = new Thickness(0, 0, 9, 0);
         var nameCol = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        nameCol.Children.Add(WebKit.T(name, 12.5, WebKit.B("Lb.Text"), FontWeights.SemiBold));
+        nameCol.Children.Add(WebKit.T(name, 12.5, WebKit.B("Eb.Text"), FontWeights.SemiBold));
         nameCol.Children.Add(WebKit.Label(handle, 10.5));
         var head = new StackPanel { Orientation = Orientation.Horizontal };
         head.Children.Add(brand);
@@ -239,10 +239,10 @@ internal sealed class SocialCard : Border
         col.Children.Add(WebKit.Header(title, WebKit.Pill("+" + WebStatsStore.Comma(gained) + " this week", WebKit.W(0.08), null, 10.5)));
         col.Children.Add(WebKit.Line(10, 10));
 
-        var big = WebKit.Num(countText, 26, WebKit.B("Lb.Text"));
+        var big = WebKit.Num(countText, 26, WebKit.B("Eb.Text"));
         big.FontFamily = Ui.NumFont;
         col.Children.Add(big);
-        col.Children.Add(WebKit.Inline(WebKit.T(unit, 10.5, WebKit.B("Lb.Text2"), FontWeights.Medium),
+        col.Children.Add(WebKit.Inline(WebKit.T(unit, 10.5, WebKit.B("Eb.Text2"), FontWeights.Medium),
             WebKit.DeltaGap(WebKit.Delta("+" + WebStatsStore.Comma(gained), true, 10.5), 7),
             WebKit.Gap(WebKit.Label("this week · " + handle, 10.5), 6)));
 
@@ -259,7 +259,7 @@ internal sealed class SocialCard : Border
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            mid.Children.Add(WebKit.T(p.Title, 11.5, WebKit.B("Lb.Text"), FontWeights.Medium));
+            mid.Children.Add(WebKit.T(p.Title, 11.5, WebKit.B("Eb.Text"), FontWeights.Medium));
             mid.Children.Add(WebKit.Label(p.Meta + " · " + p.Time, 9.8));
             Grid.SetColumn(mid, 0);
             row.Children.Add(mid);
@@ -277,7 +277,7 @@ internal sealed class SocialCard : Border
         var note = WebKit.Label("Connected · sample data", 9.8);
         Grid.SetColumn(note, 0);
         footer.Children.Add(note);
-        var pill = WebKit.Pill("Open profile", WebKit.W(0.09), WebKit.B("Lb.Text"), 10.5);
+        var pill = WebKit.Pill("Open profile", WebKit.W(0.09), WebKit.B("Eb.Text"), 10.5);
         Grid.SetColumn(pill, 1);
         footer.Children.Add(pill);
         col.Children.Add(footer);
@@ -327,7 +327,7 @@ internal sealed class GmailCard : Border
 
             var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 8, 0) };
             var topLine = new StackPanel { Orientation = Orientation.Horizontal };
-            var sender = WebKit.T(m.Sender, 11.5, WebKit.B("Lb.Text"), m.Unread ? FontWeights.SemiBold : FontWeights.Medium);
+            var sender = WebKit.T(m.Sender, 11.5, WebKit.B("Eb.Text"), m.Unread ? FontWeights.SemiBold : FontWeights.Medium);
             topLine.Children.Add(sender);
             if (m.Unread)
             {
@@ -335,14 +335,14 @@ internal sealed class GmailCard : Border
                 {
                     Width = 5,
                     Height = 5,
-                    Fill = WebKit.B("Lb.Blue"),
+                    Fill = WebKit.B("Eb.Blue"),
                     Margin = new Thickness(5, 0, 0, 0),
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 topLine.Children.Add(dot);
             }
             mid.Children.Add(topLine);
-            mid.Children.Add(WebKit.T(m.Subject, 11.5, m.Unread ? WebKit.B("Lb.Text") : WebKit.B("Lb.Text2"), m.Unread ? FontWeights.Medium : FontWeights.Normal));
+            mid.Children.Add(WebKit.T(m.Subject, 11.5, m.Unread ? WebKit.B("Eb.Text") : WebKit.B("Eb.Text2"), m.Unread ? FontWeights.Medium : FontWeights.Normal));
             var snippet = WebKit.Label(m.Snippet, 9.8);
             snippet.Margin = new Thickness(0, 1, 0, 0);
             mid.Children.Add(snippet);
@@ -364,7 +364,7 @@ internal sealed class GmailCard : Border
         var note = WebKit.Label(s.GmailToday + " new since midnight", 9.8);
         Grid.SetColumn(note, 0);
         footer.Children.Add(note);
-        var pill = WebKit.Pill("Open Gmail", WebKit.W(0.09), WebKit.B("Lb.Text"), 10.5);
+        var pill = WebKit.Pill("Open Gmail", WebKit.W(0.09), WebKit.B("Eb.Text"), 10.5);
         Grid.SetColumn(pill, 1);
         footer.Children.Add(pill);
         col.Children.Add(footer);

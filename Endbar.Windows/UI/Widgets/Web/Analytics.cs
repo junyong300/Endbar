@@ -28,7 +28,7 @@ internal sealed class SearchConsoleWidget : WidgetBase
         mark.Children.Add(WebIcons.SearchConsole(15.4));
         var brand = WebKit.Brand(Brushes.White, mark, 33, 7.8, WebKit.W(0.10), 0.6);
 
-        _value = WebKit.Num("834", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("834", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
 
         var clicks = WebKit.Label("clicks", 7.0);
@@ -73,10 +73,10 @@ internal sealed class DatafastChartWidget : WidgetBase
         var orange = WebKit.HexB("#FF6A20");
 
         var circle = WebIcons.DataFast(9.4);
-        var visitors = WebKit.T("Visitors", 7.7, WebKit.B("Lb.Text"), FontWeights.Bold);
+        var visitors = WebKit.T("Visitors", 7.7, WebKit.B("Eb.Text"), FontWeights.Bold);
         visitors.Margin = new Thickness(4.4, 0, 0, 0);
 
-        _value = WebKit.Num("4,049", 10.7, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("4,049", 10.7, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _value.HorizontalAlignment = HorizontalAlignment.Right;
         _value.TextAlignment = TextAlignment.Right;
@@ -155,7 +155,7 @@ internal sealed class PlausibleWidget : WidgetBase
     {
         var tile = WebKit.Brand(WebKit.HexB("#5750EB"), WebIcons.Plausible(19.1), 33, 7.8);
 
-        _value = WebKit.Num("8,214", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("8,214", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         var delta = WebKit.Delta("16%", true, 7.0);
         _delta = (TextBlock)((StackPanel)delta).Children[1];
@@ -163,7 +163,7 @@ internal sealed class PlausibleWidget : WidgetBase
         var second = WebKit.Label("visitors · 7 days", 6.6);
         var text = WebKit.Lines(first, second);
 
-        var spark = WebKit.Spark(WebStatsStore.PlausibleVisitors, WebKit.B("Lb.Green"));
+        var spark = WebKit.Spark(WebStatsStore.PlausibleVisitors, WebKit.B("Eb.Green"));
         Content = WebKit.StatRow(tile, text, spark);
     }
 
@@ -196,7 +196,7 @@ internal sealed class DubWidget : WidgetBase
     {
         var tile = WebKit.Brand(WebKit.HexB("#0A0A0A"), WebIcons.Dub(19.1), 33, 7.8);
 
-        _value = WebKit.Num("3,906", WebKit.ValueSize, WebKit.B("Lb.Text"));
+        _value = WebKit.Num("3,906", WebKit.ValueSize, WebKit.B("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         var delta = WebKit.Delta("9%", true, 7.0);
         _delta = (TextBlock)((StackPanel)delta).Children[1];
@@ -204,7 +204,7 @@ internal sealed class DubWidget : WidgetBase
         var second = WebKit.Label("clicks · 7 days", 6.6);
         var text = WebKit.Lines(first, second);
 
-        var spark = WebKit.Spark(WebStatsStore.DubClicks, WebKit.B("Lb.Green"));
+        var spark = WebKit.Spark(WebStatsStore.DubClicks, WebKit.B("Eb.Green"));
         Content = WebKit.StatRow(tile, text, spark);
     }
 
@@ -237,14 +237,14 @@ internal sealed class SearchConsoleCard : Border
         col.Children.Add(WebKit.Header("Search Console", WebKit.Pill("Last 7 days")));
         col.Children.Add(WebKit.Line(12, 12));
 
-        var big = WebKit.Num(s.SearchClicksText, 26, WebKit.B("Lb.Text"));
+        var big = WebKit.Num(s.SearchClicksText, 26, WebKit.B("Eb.Text"));
         big.FontFamily = Ui.NumFont;
         var stats = new Grid();
         stats.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         stats.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var left = new StackPanel();
         left.Children.Add(big);
-        var sub = WebKit.Inline(WebKit.T("Clicks", 10.5, WebKit.B("Lb.Text2"), FontWeights.Medium),
+        var sub = WebKit.Inline(WebKit.T("Clicks", 10.5, WebKit.B("Eb.Text2"), FontWeights.Medium),
             WebKit.DeltaGap(WebKit.Delta(s.SearchClicksDelta + "%", true, 10.5), 7));
         left.Children.Add(sub);
         Grid.SetColumn(left, 0);
@@ -252,11 +252,11 @@ internal sealed class SearchConsoleCard : Border
 
         var right = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right };
         var impr = WebKit.Inline(
-            WebKit.Num(s.SearchImpressionsText, 15, WebKit.B("Lb.Text")),
+            WebKit.Num(s.SearchImpressionsText, 15, WebKit.B("Eb.Text")),
             WebKit.Gap(WebKit.Label("impressions", 10.5), 6));
         impr.HorizontalAlignment = HorizontalAlignment.Right;
         var ctr = WebKit.Inline(
-            WebKit.Num(s.SearchCtr.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "%", 11.5, WebKit.B("Lb.Text2")),
+            WebKit.Num(s.SearchCtr.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "%", 11.5, WebKit.B("Eb.Text2")),
             WebKit.Gap(WebKit.Label("CTR", 10.5), 5));
         ctr.HorizontalAlignment = HorizontalAlignment.Right;
         ctr.Margin = new Thickness(0, 2, 0, 0);
@@ -287,9 +287,9 @@ internal sealed class SearchConsoleCard : Border
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
-            var name = WebKit.T(q.Query, 11.5, WebKit.B("Lb.Text"), FontWeights.Medium);
-            var clicks = WebKit.T(WebStatsStore.Comma(q.Clicks), 11.5, WebKit.B("Lb.Text"), FontWeights.Medium, TextAlignment.Right);
-            var pos = WebKit.T(q.Position.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " pos", 10, WebKit.B("Lb.Text3"), null, TextAlignment.Right);
+            var name = WebKit.T(q.Query, 11.5, WebKit.B("Eb.Text"), FontWeights.Medium);
+            var clicks = WebKit.T(WebStatsStore.Comma(q.Clicks), 11.5, WebKit.B("Eb.Text"), FontWeights.Medium, TextAlignment.Right);
+            var pos = WebKit.T(q.Position.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " pos", 10, WebKit.B("Eb.Text3"), null, TextAlignment.Right);
             Grid.SetColumn(name, 0);
             Grid.SetColumn(clicks, 1);
             Grid.SetColumn(pos, 2);
@@ -340,21 +340,21 @@ internal sealed class DatafastCard : Border
         col.Children.Add(WebKit.Header("DataFast", WebKit.Pill("14 days")));
         col.Children.Add(WebKit.Line(12, 12));
 
-        var big = WebKit.Num(s.DataFastText, 26, WebKit.B("Lb.Text"));
+        var big = WebKit.Num(s.DataFastText, 26, WebKit.B("Eb.Text"));
         big.FontFamily = Ui.NumFont;
         var stats = new Grid();
         stats.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         stats.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var left = new StackPanel();
         left.Children.Add(big);
-        var sub = WebKit.Inline(WebKit.T("Visitors", 10.5, WebKit.B("Lb.Text2"), FontWeights.Medium),
+        var sub = WebKit.Inline(WebKit.T("Visitors", 10.5, WebKit.B("Eb.Text2"), FontWeights.Medium),
             WebKit.DeltaGap(WebKit.Delta(s.DataFastDelta + "%", true, 10.5), 7));
         left.Children.Add(sub);
         Grid.SetColumn(left, 0);
         stats.Children.Add(left);
 
         var bounce = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right };
-        bounce.Children.Add(WebKit.Num("38.2%", 15, WebKit.B("Lb.Text")));
+        bounce.Children.Add(WebKit.Num("38.2%", 15, WebKit.B("Eb.Text")));
         var bl = WebKit.Label("bounce rate", 10.5);
         bl.HorizontalAlignment = HorizontalAlignment.Right;
         bounce.Children.Add(bl);
@@ -377,7 +377,7 @@ internal sealed class DatafastCard : Border
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
             var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            stack.Children.Add(WebKit.T(p.Page, 11.5, WebKit.B("Lb.Text"), FontWeights.Medium));
+            stack.Children.Add(WebKit.T(p.Page, 11.5, WebKit.B("Eb.Text"), FontWeights.Medium));
             var bar = new Border
             {
                 Height = 2.6,
@@ -399,9 +399,9 @@ internal sealed class DatafastCard : Border
             barHost.Children.Add(fill);
             stack.Children.Add(barHost);
             Grid.SetColumn(stack, 0);
-            var val = WebKit.T(WebStatsStore.Comma(p.Value), 11.5, WebKit.B("Lb.Text"), FontWeights.Medium, TextAlignment.Right);
+            var val = WebKit.T(WebStatsStore.Comma(p.Value), 11.5, WebKit.B("Eb.Text"), FontWeights.Medium, TextAlignment.Right);
             Grid.SetColumn(val, 2);
-            var share = WebKit.T((p.Share * 100).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "%", 10, WebKit.B("Lb.Text3"), null, TextAlignment.Right);
+            var share = WebKit.T((p.Share * 100).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "%", 10, WebKit.B("Eb.Text3"), null, TextAlignment.Right);
             Grid.SetColumn(share, 3);
             row.Children.Add(stack);
             row.Children.Add(val);
@@ -419,9 +419,9 @@ internal sealed class DatafastCard : Border
             var row = new Grid { Height = 22 };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.Children.Add(WebKit.T(src.Name, 11, WebKit.B("Lb.Text2"), FontWeights.Medium));
+            row.Children.Add(WebKit.T(src.Name, 11, WebKit.B("Eb.Text2"), FontWeights.Medium));
             Grid.SetColumn(row.Children[0], 0);
-            var v = WebKit.T(src.Value, 11, WebKit.B("Lb.Text"), FontWeights.Medium, TextAlignment.Right);
+            var v = WebKit.T(src.Value, 11, WebKit.B("Eb.Text"), FontWeights.Medium, TextAlignment.Right);
             Grid.SetColumn(v, 1);
             row.Children.Add(v);
             col.Children.Add(row);
@@ -444,10 +444,10 @@ internal sealed class PlausibleCard : Border
         col.Children.Add(WebKit.Header("Plausible", WebKit.Pill("Last 7 days")));
         col.Children.Add(WebKit.Line(12, 12));
 
-        var big = WebKit.Num(s.PlausibleText, 26, WebKit.B("Lb.Text"));
+        var big = WebKit.Num(s.PlausibleText, 26, WebKit.B("Eb.Text"));
         big.FontFamily = Ui.NumFont;
         col.Children.Add(big);
-        col.Children.Add(WebKit.Inline(WebKit.T("Visitors", 10.5, WebKit.B("Lb.Text2"), FontWeights.Medium),
+        col.Children.Add(WebKit.Inline(WebKit.T("Visitors", 10.5, WebKit.B("Eb.Text2"), FontWeights.Medium),
             WebKit.DeltaGap(WebKit.Delta(s.PlausibleDelta + "%", true, 10.5), 7)));
 
         var chart = WebKit.Chart(WebStatsStore.PlausibleVisitors, Color.FromRgb(0x57, 0x50, 0xEB), 86, null, null, true,
@@ -466,9 +466,9 @@ internal sealed class PlausibleCard : Border
             var row = new Grid { Height = 24 };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(56) });
-            row.Children.Add(WebKit.T(src.Name, 11.5, WebKit.B("Lb.Text"), FontWeights.Medium));
+            row.Children.Add(WebKit.T(src.Name, 11.5, WebKit.B("Eb.Text"), FontWeights.Medium));
             Grid.SetColumn(row.Children[0], 0);
-            var v = WebKit.T(src.Value, 11.5, WebKit.B("Lb.Text"), FontWeights.Medium, TextAlignment.Right);
+            var v = WebKit.T(src.Value, 11.5, WebKit.B("Eb.Text"), FontWeights.Medium, TextAlignment.Right);
             Grid.SetColumn(v, 1);
             row.Children.Add(v);
             col.Children.Add(row);
@@ -496,10 +496,10 @@ internal sealed class DubCard : Border
         col.Children.Add(WebKit.Header("Dub", WebKit.Pill("Last 7 days")));
         col.Children.Add(WebKit.Line(12, 12));
 
-        var big = WebKit.Num(s.DubText, 26, WebKit.B("Lb.Text"));
+        var big = WebKit.Num(s.DubText, 26, WebKit.B("Eb.Text"));
         big.FontFamily = Ui.NumFont;
         col.Children.Add(big);
-        col.Children.Add(WebKit.Inline(WebKit.T("Clicks", 10.5, WebKit.B("Lb.Text2"), FontWeights.Medium),
+        col.Children.Add(WebKit.Inline(WebKit.T("Clicks", 10.5, WebKit.B("Eb.Text2"), FontWeights.Medium),
             WebKit.DeltaGap(WebKit.Delta(s.DubDelta + "%", true, 10.5), 7)));
 
         var chart = WebKit.Chart(WebStatsStore.DubClicks, Color.FromRgb(0x30, 0xD1, 0x58), 84, null, null, true,

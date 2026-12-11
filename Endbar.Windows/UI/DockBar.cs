@@ -64,7 +64,7 @@ public sealed class DockBar : Grid
         _glass = new Border
         {
             CornerRadius = radius,
-            BorderBrush = (Brush)Application.Current.FindResource("Lb.DockBorder"),
+            BorderBrush = (Brush)Application.Current.FindResource("Eb.DockBorder"),
             BorderThickness = new Thickness(1),
             Effect = new DropShadowEffect
             {
@@ -258,7 +258,7 @@ public sealed class DockBar : Grid
         {
             _doneButton = new Border
             {
-                Background = Theme.Brush("Lb.Accent"),
+                Background = Theme.Brush("Eb.Accent"),
                 Cursor = Cursors.Hand,
                 ToolTip = "Lock widgets",
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -510,7 +510,7 @@ public sealed class DockBar : Grid
     {
         var divider = new Border
         {
-            Background = (Brush)Application.Current.FindResource("Lb.Line"),
+            Background = (Brush)Application.Current.FindResource("Eb.Line"),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -578,14 +578,14 @@ public sealed class DockBar : Grid
         if (isGlass)
         {
             if (_glass.Background is not ImageBrush) _glass.Background = Brushes.Transparent;
-            _tint.Background = new SolidColorBrush(Theme.ColorOf("Lb.Dock"));
+            _tint.Background = new SolidColorBrush(Theme.ColorOf("Eb.Dock"));
         }
         else
         {
             _tint.Background = null;
-            _glass.Background = new SolidColorBrush(Theme.ColorOf("Lb.Dock"));
+            _glass.Background = new SolidColorBrush(Theme.ColorOf("Eb.Dock"));
         }
-        _glass.BorderBrush = (Brush)Application.Current.FindResource("Lb.DockBorder");
+        _glass.BorderBrush = (Brush)Application.Current.FindResource("Eb.DockBorder");
     }
 
     public void Build()
@@ -758,7 +758,7 @@ public sealed class StartTile : Grid
             Width = size,
             Height = size,
             ClipToBounds = true,
-            BorderBrush = (Brush)Application.Current.FindResource("Lb.Line"),
+            BorderBrush = (Brush)Application.Current.FindResource("Eb.Line"),
             BorderThickness = new Thickness(1)
         };
         try
@@ -781,7 +781,7 @@ public sealed class StartTile : Grid
             logo.Background = new SolidColorBrush(Color.FromRgb(0x19, 0x19, 0x1D));
             logo.Child = new TextBlock
             {
-                Text = "luma",
+                Text = "Endbar",
                 Foreground = Brushes.White,
                 FontSize = size * 0.24,
                 HorizontalAlignment = HorizontalAlignment.Center,

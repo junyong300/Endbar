@@ -2,13 +2,13 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!-- ============ context menu ============ -->
-  <Style x:Key="LbContextMenu" TargetType="ContextMenu">
+  <Style x:Key="EbContextMenu" TargetType="ContextMenu">
     <Setter Property="SnapsToDevicePixels" Value="True"/>
     <Setter Property="HasDropShadow" Value="False"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Border x:Name="Bd" Background="{DynamicResource Lb.Menu}" BorderBrush="{DynamicResource Lb.DockBorder}"
+          <Border x:Name="Bd" Background="{DynamicResource Eb.Menu}" BorderBrush="{DynamicResource Eb.DockBorder}"
                   BorderThickness="1" CornerRadius="11" Padding="5" Margin="8">
             <Border.Effect>
               <DropShadowEffect BlurRadius="26" ShadowDepth="6" Direction="270" Opacity="0.45" Color="Black"/>
@@ -20,8 +20,8 @@
     </Setter>
   </Style>
 
-  <Style x:Key="LbMenuItem" TargetType="MenuItem">
-    <Setter Property="Foreground" Value="{DynamicResource Lb.Text}"/>
+  <Style x:Key="EbMenuItem" TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource Eb.Text}"/>
     <Setter Property="FontSize" Value="12.5"/>
     <Setter Property="Template">
       <Setter.Value>
@@ -40,7 +40,7 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsHighlighted" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Lb.Hover}"/>
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Eb.Hover}"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45"/>
@@ -51,18 +51,18 @@
     </Setter>
   </Style>
 
-  <Style x:Key="LbSeparator" TargetType="Separator">
+  <Style x:Key="EbSeparator" TargetType="Separator">
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Separator">
-          <Border Height="1" Background="{DynamicResource Lb.Line}" Margin="6,4"/>
+          <Border Height="1" Background="{DynamicResource Eb.Line}" Margin="6,4"/>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
   <!-- ============ toggle switch ============ -->
-  <Style x:Key="LbSwitch" TargetType="ToggleButton">
+  <Style x:Key="EbSwitch" TargetType="ToggleButton">
     <Setter Property="Width" Value="38"/>
     <Setter Property="Height" Value="22"/>
     <Setter Property="Cursor" Value="Hand"/>
@@ -70,7 +70,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
           <Grid>
-            <Border x:Name="Track" CornerRadius="11" Background="{DynamicResource Lb.Track}"/>
+            <Border x:Name="Track" CornerRadius="11" Background="{DynamicResource Eb.Track}"/>
             <Border x:Name="Thumb" Width="18" Height="18" CornerRadius="9" Background="White"
                     HorizontalAlignment="Left" Margin="2,0,0,0">
               <Border.Effect>
@@ -80,7 +80,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Track" Property="Background" Value="{DynamicResource Lb.Accent}"/>
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource Eb.Accent}"/>
               <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
               <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0"/>
             </Trigger>
@@ -91,14 +91,14 @@
   </Style>
 
   <!-- ============ pill button ============ -->
-  <Style x:Key="LbButton" TargetType="Button">
+  <Style x:Key="EbButton" TargetType="Button">
     <Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="Foreground" Value="{DynamicResource Lb.Text}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Eb.Text}"/>
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" CornerRadius="7" Background="{DynamicResource Lb.Hover}" Padding="10,5">
+          <Border x:Name="Bd" CornerRadius="7" Background="{DynamicResource Eb.Hover}" Padding="10,5">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
@@ -115,13 +115,13 @@
   </Style>
 
   <!-- ============ accent button ============ -->
-  <Style x:Key="LbAccentButton" TargetType="Button" BasedOn="{StaticResource LbButton}">
+  <Style x:Key="EbAccentButton" TargetType="Button" BasedOn="{StaticResource EbButton}">
     <Setter Property="Foreground" Value="White"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" CornerRadius="7" Background="{DynamicResource Lb.Accent}" Padding="10,5">
+          <Border x:Name="Bd" CornerRadius="7" Background="{DynamicResource Eb.Accent}" Padding="10,5">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
@@ -135,20 +135,20 @@
   </Style>
 
   <!-- ============ slider ============ -->
-  <Style x:Key="LbSlider" TargetType="Slider">
+  <Style x:Key="EbSlider" TargetType="Slider">
     <Setter Property="Height" Value="20"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Slider">
           <Grid>
-            <Border Height="4" CornerRadius="2" Background="{DynamicResource Lb.Track}" VerticalAlignment="Center"/>
+            <Border Height="4" CornerRadius="2" Background="{DynamicResource Eb.Track}" VerticalAlignment="Center"/>
             <Track x:Name="PART_Track">
               <Track.DecreaseRepeatButton>
-                <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Background="{DynamicResource Lb.Accent}"
+                <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Background="{DynamicResource Eb.Accent}"
                               Height="4" Focusable="False">
                   <RepeatButton.Template>
                     <ControlTemplate TargetType="RepeatButton">
-                      <Border CornerRadius="2" Background="{DynamicResource Lb.Accent}" Height="4"/>
+                      <Border CornerRadius="2" Background="{DynamicResource Eb.Accent}" Height="4"/>
                     </ControlTemplate>
                   </RepeatButton.Template>
                 </RepeatButton>

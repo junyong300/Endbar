@@ -118,7 +118,7 @@ public sealed class ClockWeatherFace : FrameworkElement
 /// <summary>Allowed to be a little larger for the 1:1 clocks.</summary>
 public static class ClockFaces
 {
-    public static Brush Text => Theme.Brush("Lb.Text");
+    public static Brush Text => Theme.Brush("Eb.Text");
     public static DateTime NewYork(DateTime now) => Convert(now, "Eastern Standard Time");
     public static DateTime London(DateTime now) => Convert(now, "GMT Standard Time");
     public static DateTime Tokyo(DateTime now) => Convert(now, "Tokyo Standard Time");

@@ -148,7 +148,7 @@ internal static class ProdKit
         {
             Text = text,
             FontSize = size,
-            Foreground = brush ?? B("Lb.Text"),
+            Foreground = brush ?? B("Eb.Text"),
             FontWeight = weight ?? FontWeights.Normal,
             TextAlignment = align,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -160,7 +160,7 @@ internal static class ProdKit
         T(text, size, brush, FontWeights.SemiBold);
 
     public static TextBlock Label(string text, double size = 6.4, double alpha = 1) =>
-        T(text, size, alpha >= 1 ? B("Lb.Text2") : White(alpha), FontWeights.Medium);
+        T(text, size, alpha >= 1 ? B("Eb.Text2") : White(alpha), FontWeights.Medium);
 
     // -------------------------------------------------------------- card helpers
     /// <summary>The root of a card: 14 px padding, no background (the host paints it).</summary>
@@ -172,19 +172,19 @@ internal static class ProdKit
         UseLayoutRounding = true
     };
 
-    public static TextBlock CardTitle(string text) => T(text, 15, B("Lb.Text"), FontWeights.SemiBold);
+    public static TextBlock CardTitle(string text) => T(text, 15, B("Eb.Text"), FontWeights.SemiBold);
 
     public static TextBlock SectionLabel(string text) => new()
     {
         Text = text.ToUpperInvariant(),
         FontSize = 9.5,
         FontWeight = FontWeights.SemiBold,
-        Foreground = B("Lb.Text3"),
+        Foreground = B("Eb.Text3"),
         Margin = new Thickness(0, 0, 0, 6),
         VerticalAlignment = VerticalAlignment.Center
     };
 
-    public static Border Line() => new() { Height = 1, Background = B("Lb.Line"), Margin = new Thickness(0, 10, 0, 10) };
+    public static Border Line() => new() { Height = 1, Background = B("Eb.Line"), Margin = new Thickness(0, 10, 0, 10) };
 
     /// <summary>Small rounded segmented control (Day / Week, tabs…).</summary>
     public sealed class Segmented : Border
@@ -210,7 +210,7 @@ internal static class ProdKit
             for (int i = 0; i < items.Length; i++)
             {
                 int idx = i;
-                var tb = T(items[i], 11.5, B("Lb.Text2"), FontWeights.Medium, TextAlignment.Center);
+                var tb = T(items[i], 11.5, B("Eb.Text2"), FontWeights.Medium, TextAlignment.Center);
                 tb.HorizontalAlignment = HorizontalAlignment.Center;
                 tb.VerticalAlignment = VerticalAlignment.Center;
                 var host = new Border
@@ -245,7 +245,7 @@ internal static class ProdKit
             {
                 bool on = i == _selected;
                 _hosts[i].Background = on ? White(0.14) : Brushes.Transparent;
-                _labels[i].Foreground = on ? B("Lb.Text") : B("Lb.Text2");
+                _labels[i].Foreground = on ? B("Eb.Text") : B("Eb.Text2");
                 _labels[i].FontWeight = on ? FontWeights.SemiBold : FontWeights.Medium;
             }
         }
@@ -254,13 +254,13 @@ internal static class ProdKit
     /// <summary>A small pill button (used in cards).</summary>
     public static Border PillButton(string text, Action act, bool accent = false)
     {
-        var tb = T(text, 11.5, accent ? Brushes.White : B("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center);
+        var tb = T(text, 11.5, accent ? Brushes.White : B("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center);
         tb.HorizontalAlignment = HorizontalAlignment.Center;
         var b = new Border
         {
             CornerRadius = new CornerRadius(7),
             Padding = new Thickness(10, 5, 10, 5),
-            Background = accent ? B("Lb.Accent") : White(0.09),
+            Background = accent ? B("Eb.Accent") : White(0.09),
             Child = tb,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -290,13 +290,13 @@ internal static class ProdKit
             var d = Dot(6, new SolidColorBrush(dc));
             d.Margin = new Thickness(0, 0, 6, 0);
             row.Children.Add(d);
-            row.Children.Add(T(title, 12.5, B("Lb.Text"), FontWeights.Medium));
+            row.Children.Add(T(title, 12.5, B("Eb.Text"), FontWeights.Medium));
             mid.Children.Add(row);
         }
-        else mid.Children.Add(T(title, 12.5, B("Lb.Text"), FontWeights.Medium));
+        else mid.Children.Add(T(title, 12.5, B("Eb.Text"), FontWeights.Medium));
         if (!string.IsNullOrEmpty(sub))
         {
-            var s = T(sub, 10.5, B("Lb.Text3"));
+            var s = T(sub, 10.5, B("Eb.Text3"));
             s.Margin = new Thickness(0, 1, 0, 0);
             mid.Children.Add(s);
         }
@@ -306,12 +306,12 @@ internal static class ProdKit
         if (right.Length > 0 || rightSub != null)
         {
             var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
-            var r = T(right, 12, B("Lb.Text2"), FontWeights.Medium, TextAlignment.Right);
+            var r = T(right, 12, B("Eb.Text2"), FontWeights.Medium, TextAlignment.Right);
             r.HorizontalAlignment = HorizontalAlignment.Right;
             col.Children.Add(r);
             if (rightSub != null)
             {
-                var r2 = T(rightSub, 10, B("Lb.Text3"), null, TextAlignment.Right);
+                var r2 = T(rightSub, 10, B("Eb.Text3"), null, TextAlignment.Right);
                 r2.HorizontalAlignment = HorizontalAlignment.Right;
                 r2.Margin = new Thickness(0, 1, 0, 0);
                 col.Children.Add(r2);
@@ -378,7 +378,7 @@ internal static class ProdKit
             Height = 30;
             ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var name = T(label, 12, B("Lb.Text2"));
+            var name = T(label, 12, B("Eb.Text2"));
             name.VerticalAlignment = VerticalAlignment.Center;
             Children.Add(name);
 
@@ -391,7 +391,7 @@ internal static class ProdKit
                 CornerRadius = new CornerRadius(6),
                 Background = White(0.05),
                 Margin = new Thickness(5, 0, 5, 0),
-                Child = _value = T(FmtValue(suffix), 12, B("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center)
+                Child = _value = T(FmtValue(suffix), 12, B("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center)
             };
             _value.HorizontalAlignment = HorizontalAlignment.Center;
             right.Children.Add(valHost);
@@ -416,7 +416,7 @@ internal static class ProdKit
                 Height = 26,
                 CornerRadius = new CornerRadius(6),
                 Background = White(0.09),
-                Child = T(glyph, 13, B("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center)
+                Child = T(glyph, 13, B("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center)
             };
             ((TextBlock)b.Child).HorizontalAlignment = HorizontalAlignment.Center;
             Tap(b, act);

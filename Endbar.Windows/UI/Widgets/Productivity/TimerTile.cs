@@ -16,12 +16,12 @@ public sealed class TimerTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Timer";
     public override double Aspect => 2.97;
-    public override Color? Tint => Theme.ColorOf("Lb.Blue");
+    public override Color? Tint => Theme.ColorOf("Eb.Blue");
     public override double CardWidth => 340;
 
     public TimerTile()
     {
-        var blue = Theme.Brush("Lb.Blue");
+        var blue = Theme.Brush("Eb.Blue");
         var frame = new Border
         {
             Margin = new Thickness(1.5),
@@ -37,7 +37,7 @@ public sealed class TimerTile : WidgetBase
 
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
         left.Children.Add(ProdKit.T("Timer", 8.4, blue, FontWeights.SemiBold));
-        _time = ProdKit.Num("1:00", 18, Theme.Brush("Lb.Text"));
+        _time = ProdKit.Num("1:00", 18, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
         _time.Margin = new Thickness(0, 0, 0, 0);
         left.Children.Add(_time);
@@ -65,7 +65,7 @@ public sealed class TimerTile : WidgetBase
             if (fin != _wasFinished)
             {
                 _wasFinished = fin;
-                _time.Foreground = fin ? Theme.Brush("Lb.Red") : Theme.Brush("Lb.Text");
+                _time.Foreground = fin ? Theme.Brush("Eb.Red") : Theme.Brush("Eb.Text");
             }
             _play.Glyph(TimeHub.TimerRunning ? ProdKit.Pause(8.4, Brushes.White) : ProdKit.Play(8.4, Brushes.White));
         }
@@ -105,7 +105,7 @@ public sealed class TimerCard : Border
         var row = new Grid { Margin = new Thickness(0, 12, 0, 2) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _time = ProdKit.Num("1:00", 42, Theme.Brush("Lb.Text"));
+        _time = ProdKit.Num("1:00", 42, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
         row.Children.Add(_time);
         _startLabel = ProdKit.T("Start", 11.5, Brushes.White, FontWeights.SemiBold, TextAlignment.Center);
@@ -113,7 +113,7 @@ public sealed class TimerCard : Border
         {
             CornerRadius = new CornerRadius(7),
             Padding = new Thickness(18, 7, 18, 7),
-            Background = Theme.Brush("Lb.Blue"),
+            Background = Theme.Brush("Eb.Blue"),
             Child = _startLabel,
             Cursor = System.Windows.Input.Cursors.Hand,
             VerticalAlignment = VerticalAlignment.Center
@@ -210,7 +210,7 @@ public sealed class TimerCard : Border
             TimeHub.Sync(now);
             _time.Text = TimeHub.ShortClock(TimeHub.TimerLeft(now));
             _startLabel.Text = TimeHub.TimerRunning ? "Pause" : "Start";
-            _start.Background = TimeHub.TimerRunning ? Ui.A(Colors.White, 0.14) : Theme.Brush("Lb.Blue");
+            _start.Background = TimeHub.TimerRunning ? Ui.A(Colors.White, 0.14) : Theme.Brush("Eb.Blue");
 
             var set = TimeHub.TimerLength;
             _h.Set(set / 3600);

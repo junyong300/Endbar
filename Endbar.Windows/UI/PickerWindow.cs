@@ -12,7 +12,7 @@ namespace Endbar.UI;
 /// The "All Widgets" panel: category sidebar, search, size filter and a live grid of every
 /// registered widget. Clicking a tile adds / removes it from the dock immediately.
 /// </summary>
-public sealed class PickerWindow : LbWindow
+public sealed class PickerWindow : EbWindow
 {
     private const double SidebarWidth = 200;
     private const double PanelW = 1040;
@@ -41,7 +41,7 @@ public sealed class PickerWindow : LbWindow
         public required TextBlock CountLabel { get; init; }
     }
 
-    private LbTextField _search = null!;
+    private EbTextField _search = null!;
     private StackPanel _nav = null!;
     private StackPanel _sections = null!;
     private ScrollViewer _scroll = null!;
@@ -49,7 +49,7 @@ public sealed class PickerWindow : LbWindow
     private TextBlock _headerCount = null!;
     private TextBlock _headerInBar = null!;
     private TextBlock _empty = null!;
-    private LbSegmented _size = null!;
+    private EbSegmented _size = null!;
 
     private readonly List<NavRow> _navRows = new();
     private readonly List<Group> _groups = new();
@@ -163,7 +163,7 @@ public sealed class PickerWindow : LbWindow
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        _search = new LbTextField("", "Search widgets…")
+        _search = new EbTextField("", "Search widgets…")
         {
             Margin = new Thickness(12, 12, 12, 10),
             VerticalAlignment = VerticalAlignment.Top
@@ -188,7 +188,7 @@ public sealed class PickerWindow : LbWindow
         Grid.SetRow(navScroll, 1);
         g.Children.Add(navScroll);
 
-        var edge = new Border { Width = 1, HorizontalAlignment = HorizontalAlignment.Right, Background = Lb.B(Lb.LineKey) };
+        var edge = new Border { Width = 1, HorizontalAlignment = HorizontalAlignment.Right, Background = Eb.B(Eb.LineKey) };
         Grid.SetRowSpan(edge, 2);
         g.Children.Add(edge);
 
@@ -205,15 +205,15 @@ public sealed class PickerWindow : LbWindow
 
     private void AddNavRow(string id, string label)
     {
-        var normalIcon = LbIcons.Mini(LbIcons.CategoryKind(id), Lb.AccentBrush, 15);
-        var selectedIcon = LbIcons.Mini(LbIcons.CategoryKind(id), Brushes.White, 15);
+        var normalIcon = EbIcons.Mini(EbIcons.CategoryKind(id), Eb.AccentBrush, 15);
+        var selectedIcon = EbIcons.Mini(EbIcons.CategoryKind(id), Brushes.White, 15);
         selectedIcon.Visibility = Visibility.Collapsed;
         var iconHost = new Grid { Width = 24, Height = 18, VerticalAlignment = VerticalAlignment.Center };
-        iconHost.Children.Add(Lb.Centered(normalIcon));
-        iconHost.Children.Add(Lb.Centered(selectedIcon));
+        iconHost.Children.Add(Eb.Centered(normalIcon));
+        iconHost.Children.Add(Eb.Centered(selectedIcon));
 
-        var name = Lb.Text(label, 12.5, Lb.Txt);
-        var count = Lb.Text("0", 11, Lb.Txt3);
+        var name = Eb.Text(label, 12.5, Eb.Txt);
+        var count = Eb.Text("0", 11, Eb.Txt3);
         count.HorizontalAlignment = HorizontalAlignment.Right;
         count.Margin = new Thickness(6, 0, 10, 0);
 
@@ -240,9 +240,9 @@ public sealed class PickerWindow : LbWindow
         row.MouseEnter += (_, _) =>
         {
             if (!string.Equals(id, _category, StringComparison.OrdinalIgnoreCase))
-                row.SetResourceReference(Border.BackgroundProperty, Lb.HoverKey);
+                row.SetResourceReference(Border.BackgroundProperty, Eb.HoverKey);
             else
-                row.Background = Lb.AccentBrush;
+                row.Background = Eb.AccentBrush;
         };
         row.MouseLeave += (_, _) =>
         {
@@ -271,7 +271,7 @@ public sealed class PickerWindow : LbWindow
     {        var g = new Grid();
 
         var wash = new Border();
-        Lb.Bg(wash, Lb.HoverKey);
+        Eb.Bg(wash, Eb.HoverKey);
         g.Children.Add(wash);
 
         var outer = new Grid();
@@ -286,7 +286,7 @@ public sealed class PickerWindow : LbWindow
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        _headerTitle = Lb.Text("All Widgets", 17, Lb.Txt, FontWeights.SemiBold);
+        _headerTitle = Eb.Text("All Widgets", 17, Eb.Txt, FontWeights.SemiBold);
         head.Children.Add(_headerTitle);
 
         var pill = new Border
@@ -295,19 +295,19 @@ public sealed class PickerWindow : LbWindow
             Padding = new Thickness(7, 1, 7, 1),
             Margin = new Thickness(10, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
-            Background = Lb.B(Lb.TrackKey)
+            Background = Eb.B(Eb.TrackKey)
         };
-        _headerCount = Lb.Text("0", 11, Lb.Txt2);
+        _headerCount = Eb.Text("0", 11, Eb.Txt2);
         pill.Child = _headerCount;
         Grid.SetColumn(pill, 1);
         head.Children.Add(pill);
 
-        _headerInBar = Lb.Text("0 in bar", 11.5, Lb.Txt3);
+        _headerInBar = Eb.Text("0 in bar", 11.5, Eb.Txt3);
         _headerInBar.Margin = new Thickness(10, 0, 0, 0);
         Grid.SetColumn(_headerInBar, 2);
         head.Children.Add(_headerInBar);
 
-        _size = new LbSegmented(new[] { "Any", "1×1", "Wide" }, 0, 11.5)
+        _size = new EbSegmented(new[] { "Any", "1×1", "Wide" }, 0, 11.5)
         {
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center
@@ -332,7 +332,7 @@ public sealed class PickerWindow : LbWindow
         Grid.SetRow(_scroll, 1);
         outer.Children.Add(_scroll);
 
-        _empty = Lb.Text("No widgets match.", 13, Lb.Txt2, FontWeights.Normal, TextAlignment.Center);
+        _empty = Eb.Text("No widgets match.", 13, Eb.Txt2, FontWeights.Normal, TextAlignment.Center);
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
         _empty.VerticalAlignment = VerticalAlignment.Center;
         _empty.Margin = new Thickness(0, 40, 0, 0);
@@ -383,7 +383,7 @@ public sealed class PickerWindow : LbWindow
 
         if (_groups.Count == 0)
         {
-            var none = Lb.Text("No widgets are registered yet.", 13, Lb.Txt2);
+            var none = Eb.Text("No widgets are registered yet.", 13, Eb.Txt2);
             none.HorizontalAlignment = HorizontalAlignment.Left;
             none.Margin = new Thickness(4, 24, 0, 0);
             _sections.Children.Add(none);
@@ -400,11 +400,11 @@ public sealed class PickerWindow : LbWindow
             Margin = new Thickness(4, 10, 0, 8),
             VerticalAlignment = VerticalAlignment.Center
         };
-        head.Children.Add(Lb.Centered(LbIcons.Category(categoryId, 15)));
-        var label = Lb.Text(name, 12, Lb.Txt2, FontWeights.SemiBold);
+        head.Children.Add(Eb.Centered(EbIcons.Category(categoryId, 15)));
+        var label = Eb.Text(name, 12, Eb.Txt2, FontWeights.SemiBold);
         label.Margin = new Thickness(7, 0, 0, 0);
         head.Children.Add(label);
-        var countLabel = Lb.Text(metas.Count.ToString(), 11, Lb.Txt3);
+        var countLabel = Eb.Text(metas.Count.ToString(), 11, Eb.Txt3);
         countLabel.Margin = new Thickness(7, 0, 0, 0);
         head.Children.Add(countLabel);
 
@@ -511,9 +511,9 @@ public sealed class PickerWindow : LbWindow
         foreach (var row in _navRows)
         {
             bool sel = row.Id == id;
-            row.Root.Background = sel ? Lb.AccentBrush : Brushes.Transparent;
-            row.Label.Foreground = sel ? Brushes.White : Lb.B(Lb.Txt);
-            row.Count.Foreground = sel ? Lb.Alpha(Colors.White, 0.85) : Lb.B(Lb.Txt3);
+            row.Root.Background = sel ? Eb.AccentBrush : Brushes.Transparent;
+            row.Label.Foreground = sel ? Brushes.White : Eb.B(Eb.Txt);
+            row.Count.Foreground = sel ? Eb.Alpha(Colors.White, 0.85) : Eb.B(Eb.Txt3);
             row.Icon.Visibility = sel ? Visibility.Collapsed : Visibility.Visible;
             row.IconSelected.Visibility = sel ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -673,7 +673,7 @@ public sealed class PickerWindow : LbWindow
         public FallbackWidget(WidgetMeta meta)
         {
             _meta = meta;
-            Content = Ui.Round(new System.Windows.Controls.Grid(), 8, Lb.Alpha(Colors.White, 0.06));
+            Content = Ui.Round(new System.Windows.Controls.Grid(), 8, Eb.Alpha(Colors.White, 0.06));
             Width = Math.Max(20, meta.Aspect * 40);
             Height = 40;
         }

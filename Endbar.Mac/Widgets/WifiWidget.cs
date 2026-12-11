@@ -18,8 +18,8 @@ public sealed class WifiWidget : MacWidget
 
     public WifiWidget()
     {
-        _glyph = MacUi.Text("◌", 13, Res("Lb.Text3"));
-        _name = MacUi.Text("Wi-Fi", 10.5, Res("Lb.Text"), FontWeight.Medium);
+        _glyph = MacUi.Text("◌", 13, Res("Eb.Text3"));
+        _name = MacUi.Text("Wi-Fi", 10.5, Res("Eb.Text"), FontWeight.Medium);
         _name.MaxWidth = 110;
         Content = new Border { Child = MacUi.Row(6, _glyph, _name), Padding = new Thickness(7, 0, 7, 0) };
         Update();
@@ -33,24 +33,24 @@ public sealed class WifiWidget : MacWidget
         if (!wifi.Known)
         {
             _glyph.Text = "◌";
-            _glyph.Foreground = Res("Lb.Text3");
+            _glyph.Foreground = Res("Eb.Text3");
             _name.Text = "Wi-Fi";
             return;
         }
 
         _glyph.Text = wifi.Powered ? "◉" : "○";
-        _glyph.Foreground = wifi.Powered ? MacUi.FromHex("#30D158") : Res("Lb.Text3");
+        _glyph.Foreground = wifi.Powered ? MacUi.FromHex("#30D158") : Res("Eb.Text3");
         _name.Text = !wifi.Powered ? "Wi-Fi off" : wifi.Network.Length > 0 ? wifi.Network : "No network";
-        _name.Foreground = wifi.Powered ? Res("Lb.Text") : Res("Lb.Text3");
+        _name.Foreground = wifi.Powered ? Res("Eb.Text") : Res("Eb.Text3");
     }
 
     public override Control CreateCard()
     {
         var wifi = MacWifiService.I;
         var root = new StackPanel { Spacing = 10, Width = 250 };
-        root.Children.Add(MacUi.Text("Wi-Fi", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("Wi-Fi", 14, Res("Eb.Text"), FontWeight.SemiBold));
 
-        var state = MacUi.Text(Describe(wifi), 11, Res("Lb.Text3"));
+        var state = MacUi.Text(Describe(wifi), 11, Res("Eb.Text3"));
         var toggle = MacUi.Flat(wifi.Powered ? "Turn off" : "Turn on", () =>
         {
             wifi.Toggle();
@@ -66,14 +66,14 @@ public sealed class WifiWidget : MacWidget
 
         root.Children.Add(state);
         root.Children.Add(MacUi.Row(8, toggle, refresh));
-        root.Children.Add(MacUi.Text("Controls the wireless interface only; Ethernet is untouched.", 9.5, Res("Lb.Text3")));
+        root.Children.Add(MacUi.Text("Controls the wireless interface only; Ethernet is untouched.", 9.5, Res("Eb.Text3")));
 
         return new Border
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };

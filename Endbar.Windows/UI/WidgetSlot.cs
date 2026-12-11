@@ -51,8 +51,8 @@ public sealed class WidgetSlot : Border
         if (widget.Chrome)
         {
             var tint = widget.Tint;
-            Brush fill = Res("Lb.Card");
-            Brush border = Res("Lb.Line");
+            Brush fill = Res("Eb.Card");
+            Brush border = Res("Eb.Line");
             if (tint is { } c && SettingsStore.Current.Style == DockStyle.Clear)
             {
                 fill = new SolidColorBrush(Color.FromArgb(0x16, c.R, c.G, c.B));
@@ -86,7 +86,7 @@ public sealed class WidgetSlot : Border
         };
 
         // edit-mode chrome lives outside the Viewbox so it stays crisp at every dock size
-        var accent = Res("Lb.Accent");
+        var accent = Res("Eb.Accent");
         _editFrame = new Rectangle
         {
             Stroke = accent,
@@ -134,7 +134,7 @@ public sealed class WidgetSlot : Border
             if (_chrome != null)
                 _chrome.Background = SettingsStore.Current.Style == DockStyle.Clear && widget.Tint is { } c
                     ? new SolidColorBrush(Color.FromArgb(0x16, c.R, c.G, c.B))
-                    : Res("Lb.Card");
+                    : Res("Eb.Card");
         };
 
         Loaded += (_, _) =>

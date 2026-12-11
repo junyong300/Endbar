@@ -36,9 +36,9 @@ public sealed class WhatsAppTile : WidgetBase
         root.Children.Add(icon);
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6.5, 0, 6, 0) };
-        _count = ProdKit.Num("3", 15, Theme.Brush("Lb.Text"));
+        _count = ProdKit.Num("3", 15, Theme.Brush("Eb.Text"));
         _count.FontFamily = Ui.NumFont;
-        _who = ProdKit.T("Anna", 8, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _who = ProdKit.T("Anna", 8, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _who.Margin = new Thickness(0, -1.5, 0, 0);
         col.Children.Add(_count);
         col.Children.Add(_who);
@@ -98,7 +98,7 @@ public sealed class WhatsAppTile : WidgetBase
             var m = WhatsAppStore.I;
             int unread = m.Unread; _ = unread;
             _count.Text = m.Messages.Count > 0 ? m.Messages[0].Unread.ToString() : "0";
-            _count.Foreground = unread > 0 ? Theme.Brush("Lb.Text") : Theme.Brush("Lb.Text2");
+            _count.Foreground = unread > 0 ? Theme.Brush("Eb.Text") : Theme.Brush("Eb.Text2");
             _who.Text = m.Messages.Count > 0 ? m.Messages[0].Sender : "No unread";
         }
         catch { }
@@ -149,7 +149,7 @@ public sealed class WhatsAppCard : Border
         title.Margin = new Thickness(8, 0, 0, 0);
         titleRow.Children.Add(title);
         header.Children.Add(titleRow);
-        _summary = ProdKit.T("", 11, Theme.Brush("Lb.Text2"), FontWeights.Medium, TextAlignment.Right);
+        _summary = ProdKit.T("", 11, Theme.Brush("Eb.Text2"), FontWeights.Medium, TextAlignment.Right);
         Grid.SetColumn(_summary, 1);
         header.Children.Add(_summary);
         root.Children.Add(header);
@@ -158,7 +158,7 @@ public sealed class WhatsAppCard : Border
         _list = new StackPanel();
         root.Children.Add(_list);
 
-        var foot = ProdKit.T("Notification access is not available yet", 9.5, Theme.Brush("Lb.Text3"));
+        var foot = ProdKit.T("Notification access is not available yet", 9.5, Theme.Brush("Eb.Text3"));
         foot.Margin = new Thickness(0, 10, 0, 0);
         root.Children.Add(foot);
 
@@ -192,15 +192,15 @@ public sealed class WhatsAppCard : Border
             row.Children.Add(avatar);
 
             var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            mid.Children.Add(ProdKit.T(m.Sender, 12.5, Theme.Brush("Lb.Text"), FontWeights.SemiBold));
-            var preview = ProdKit.T(m.Preview, 10.5, Theme.Brush("Lb.Text3"));
+            mid.Children.Add(ProdKit.T(m.Sender, 12.5, Theme.Brush("Eb.Text"), FontWeights.SemiBold));
+            var preview = ProdKit.T(m.Preview, 10.5, Theme.Brush("Eb.Text3"));
             preview.Margin = new Thickness(0, 1, 0, 0);
             mid.Children.Add(preview);
             Grid.SetColumn(mid, 1);
             row.Children.Add(mid);
 
             var right = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
-            var time = ProdKit.T(m.Time, 10, Theme.Brush("Lb.Text3"), null, TextAlignment.Right);
+            var time = ProdKit.T(m.Time, 10, Theme.Brush("Eb.Text3"), null, TextAlignment.Right);
             time.HorizontalAlignment = HorizontalAlignment.Right;
             right.Children.Add(time);
             if (m.Unread > 0)

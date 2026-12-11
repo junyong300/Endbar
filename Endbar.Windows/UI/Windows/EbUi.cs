@@ -15,17 +15,17 @@ namespace Endbar.UI.Windows;
 /// Everything binds through the semantic Theme resources, so a style change retints the
 /// panels as soon as they are rebuilt.
 /// </summary>
-internal static class Lb
+internal static class Eb
 {
     public const double FontSize = 13;
-    public const string Txt = "Lb.Text";
-    public const string Txt2 = "Lb.Text2";
-    public const string Txt3 = "Lb.Text3";
-    public const string LineKey = "Lb.Line";
-    public const string CardKey = "Lb.Card";
-    public const string HoverKey = "Lb.Hover";
-    public const string TrackKey = "Lb.Track";
-    public const string AccentKey = "Lb.Accent";
+    public const string Txt = "Eb.Text";
+    public const string Txt2 = "Eb.Text2";
+    public const string Txt3 = "Eb.Text3";
+    public const string LineKey = "Eb.Line";
+    public const string CardKey = "Eb.Card";
+    public const string HoverKey = "Eb.Hover";
+    public const string TrackKey = "Eb.Track";
+    public const string AccentKey = "Eb.Accent";
 
     public static Brush B(string key) => Theme.Brush(key);
     public static Color C(string key) => Theme.ColorOf(key);
@@ -154,7 +154,7 @@ internal static class Lb
 
     public static Border CloseButton(Action close, double size = 26)
     {
-        var b = IconButton(LbIcons.Mini("close", Theme.Brush(Txt2), 11), close, size);
+        var b = IconButton(EbIcons.Mini("close", Theme.Brush(Txt2), 11), close, size);
         b.MouseEnter += (_, _) => b.SetResourceReference(Border.BackgroundProperty, TrackKey);
         b.MouseLeave += (_, _) => b.Background = Brushes.Transparent;
         return b;
@@ -303,7 +303,7 @@ internal static class Lb
 }
 
 /// <summary>iOS-style switch drawn from primitives (green when on).</summary>
-internal sealed class LbToggle : Grid
+internal sealed class EbToggle : Grid
 {
     private readonly Border _track;
     private readonly Ellipse _thumb;
@@ -314,7 +314,7 @@ internal sealed class LbToggle : Grid
 
     public event Action<bool>? Changed;
 
-    public LbToggle(double width = 38, double height = 21)
+    public EbToggle(double width = 38, double height = 21)
     {
         _w = width;
         _h = height;
@@ -362,7 +362,7 @@ internal sealed class LbToggle : Grid
     private void ApplyState(bool on)
     {
         _on = on;
-        _track.Background = on ? B("Lb.Green") : B("Lb.Track");
+        _track.Background = on ? B("Eb.Green") : B("Eb.Track");
         double target = on ? _w - _h : 0;
         var anim = new DoubleAnimation(target, TimeSpan.FromMilliseconds(150))
         {
@@ -375,7 +375,7 @@ internal sealed class LbToggle : Grid
 }
 
 /// <summary>Custom iOS-like slider (no default WPF chrome).</summary>
-internal sealed class LbSlider : Grid
+internal sealed class EbSlider : Grid
 {
     private readonly Border _fill;
     private readonly Ellipse _thumb;
@@ -387,7 +387,7 @@ internal sealed class LbSlider : Grid
     public double Step { get; set; } = 1;
     public event Action<double>? Changed;
 
-    public LbSlider(double min, double max, double value, double width = 210)
+    public EbSlider(double min, double max, double value, double width = 210)
     {
         _min = min;
         _max = max;
@@ -398,13 +398,13 @@ internal sealed class LbSlider : Grid
         Cursor = Cursors.Hand;
 
         var track = new Border { Height = 4, CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Center };
-        Lb.Bg(track, "Lb.Track");
+        Eb.Bg(track, "Eb.Track");
 
         _fill = new Border
         {
             Height = 4,
             CornerRadius = new CornerRadius(2),
-            Background = Lb.AccentBrush,
+            Background = Eb.AccentBrush,
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -413,7 +413,7 @@ internal sealed class LbSlider : Grid
             Width = 16,
             Height = 16,
             Fill = Brushes.White,
-            Stroke = Lb.Alpha(Colors.Black, 0.10),
+            Stroke = Eb.Alpha(Colors.Black, 0.10),
             StrokeThickness = 0.6,
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center
@@ -463,7 +463,7 @@ internal sealed class LbSlider : Grid
 }
 
 /// <summary>Segmented control (S/M/L, bottom/top, 12/24h …).</summary>
-internal sealed class LbSegmented : Border
+internal sealed class EbSegmented : Border
 {
     private readonly List<Border> _segs = new();
     private readonly List<TextBlock> _labels = new();
@@ -472,11 +472,11 @@ internal sealed class LbSegmented : Border
 
     public event Action<int>? Changed;
 
-    public LbSegmented(IReadOnlyList<string> options, int selected, double fontSize = 12)
+    public EbSegmented(IReadOnlyList<string> options, int selected, double fontSize = 12)
     {
         CornerRadius = new CornerRadius(8);
         Padding = new Thickness(2);
-        Background = Lb.B(Lb.TrackKey);
+        Background = Eb.B(Eb.TrackKey);
         BorderThickness = new Thickness(0);
         VerticalAlignment = VerticalAlignment.Center;
 
@@ -488,7 +488,7 @@ internal sealed class LbSegmented : Border
         {
             int idx = i;
             bool sel = i == _index;
-            var label = Lb.Text(options[i], fontSize, sel ? Lb.Txt : Lb.Txt2,
+            var label = Eb.Text(options[i], fontSize, sel ? Eb.Txt : Eb.Txt2,
                 sel ? FontWeights.SemiBold : FontWeights.Normal, TextAlignment.Center);
             label.HorizontalAlignment = HorizontalAlignment.Center;
             var seg = new Border
@@ -497,9 +497,9 @@ internal sealed class LbSegmented : Border
                 Padding = new Thickness(11, 3, 11, 3),
                 Child = label,
                 Cursor = Cursors.Hand,
-                Background = sel ? Lb.B("Lb.CardSolid") : Brushes.Transparent
+                Background = sel ? Eb.B("Eb.CardSolid") : Brushes.Transparent
             };
-            seg.MouseEnter += (_, _) => { if (idx != _index) seg.SetResourceReference(Border.BackgroundProperty, Lb.HoverKey); };
+            seg.MouseEnter += (_, _) => { if (idx != _index) seg.SetResourceReference(Border.BackgroundProperty, Eb.HoverKey); };
             seg.MouseLeave += (_, _) => { if (idx != _index) seg.Background = Brushes.Transparent; };
             seg.MouseLeftButtonUp += (_, e) => { e.Handled = true; Select(idx, true); };
             row.Children.Add(seg);
@@ -517,8 +517,8 @@ internal sealed class LbSegmented : Border
         for (int j = 0; j < _segs.Count; j++)
         {
             bool sel = j == i;
-            _segs[j].Background = sel ? Lb.B("Lb.CardSolid") : Brushes.Transparent;
-            _labels[j].Foreground = sel ? Lb.B(Lb.Txt) : Lb.B(Lb.Txt2);
+            _segs[j].Background = sel ? Eb.B("Eb.CardSolid") : Brushes.Transparent;
+            _labels[j].Foreground = sel ? Eb.B(Eb.Txt) : Eb.B(Eb.Txt2);
             _labels[j].FontWeight = sel ? FontWeights.SemiBold : FontWeights.Normal;
         }
         if (notify) Changed?.Invoke(i);
@@ -526,7 +526,7 @@ internal sealed class LbSegmented : Border
 }
 
 /// <summary>Rounded text field with a placeholder, no default WPF chrome.</summary>
-internal sealed class LbTextField : Border
+internal sealed class EbTextField : Border
 {
     private readonly TextBox _box;
     private readonly TextBlock _placeholder;
@@ -534,15 +534,15 @@ internal sealed class LbTextField : Border
     public event Action<string>? Changed;
     public event Action? Committed;
 
-    public LbTextField(string text, string placeholder, double width = double.NaN, bool mono = false, double height = 30)
+    public EbTextField(string text, string placeholder, double width = double.NaN, bool mono = false, double height = 30)
     {
         Height = height;
         Width = width;
         CornerRadius = new CornerRadius(7);
         BorderThickness = new Thickness(1);
         Padding = new Thickness(8, 0, 8, 0);
-        Lb.Bg(this, Lb.CardKey);
-        Lb.Stroke(this, Lb.LineKey);
+        Eb.Bg(this, Eb.CardKey);
+        Eb.Stroke(this, Eb.LineKey);
 
         _box = new TextBox
         {
@@ -560,10 +560,10 @@ internal sealed class LbTextField : Border
                 ? new FontFamily("Cascadia Mono, Consolas, Segoe UI")
                 : new FontFamily("Segoe UI Variable Text, Segoe UI")
         };
-        _box.SetResourceReference(TextBox.ForegroundProperty, Lb.Txt);
-        _box.SetResourceReference(TextBoxBase.CaretBrushProperty, Lb.AccentKey);
+        _box.SetResourceReference(TextBox.ForegroundProperty, Eb.Txt);
+        _box.SetResourceReference(TextBoxBase.CaretBrushProperty, Eb.AccentKey);
 
-        _placeholder = Lb.Text(placeholder, 12.5, Lb.Txt3);
+        _placeholder = Eb.Text(placeholder, 12.5, Eb.Txt3);
         _placeholder.VerticalAlignment = VerticalAlignment.Center;
         _placeholder.Margin = new Thickness(1, 0, 0, 0);
         _placeholder.IsHitTestVisible = false;
@@ -579,8 +579,8 @@ internal sealed class LbTextField : Border
             _placeholder.Visibility = string.IsNullOrEmpty(_box.Text) ? Visibility.Visible : Visibility.Collapsed;
             Changed?.Invoke(_box.Text);
         };
-        _box.GotFocus += (_, _) => BorderBrush = Lb.AccentBrush;
-        _box.LostFocus += (_, _) => { Lb.Stroke(this, Lb.LineKey); Committed?.Invoke(); };
+        _box.GotFocus += (_, _) => BorderBrush = Eb.AccentBrush;
+        _box.LostFocus += (_, _) => { Eb.Stroke(this, Eb.LineKey); Committed?.Invoke(); };
     }
 
     public string Text

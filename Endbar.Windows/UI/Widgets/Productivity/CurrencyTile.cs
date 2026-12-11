@@ -18,7 +18,7 @@ public sealed class CurrencyTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Currency";
     public override double Aspect => 3.57;
-    public override Color? Tint => Theme.ColorOf("Lb.Green");
+    public override Color? Tint => Theme.ColorOf("Eb.Green");
     public override double CardWidth => 380;
 
     public CurrencyTile()
@@ -28,8 +28,8 @@ public sealed class CurrencyTile : WidgetBase
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(5.5, 2, 4, 0) };
-        _amount = ProdKit.T("500", 9.6, Theme.Brush("Lb.Text2"), FontWeights.Medium);
-        _result = ProdKit.Num("74.44", 14, Theme.Brush("Lb.Text"));
+        _amount = ProdKit.T("500", 9.6, Theme.Brush("Eb.Text2"), FontWeights.Medium);
+        _result = ProdKit.Num("74.44", 14, Theme.Brush("Eb.Text"));
         _result.FontFamily = Ui.NumFont;
         _result.Margin = new Thickness(0, -1, 0, 0);
         left.Children.Add(_amount);
@@ -40,8 +40,8 @@ public sealed class CurrencyTile : WidgetBase
         var right = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
         var fromPill = CodePill("CNY", out _fromCode);
         var swap = new Grid { Height = 5.5, Width = 20 };
-        var up = ProdKit.T("↑", 5.6, Theme.Brush("Lb.Text3"), FontWeights.Bold, TextAlignment.Center);
-        var down = ProdKit.T("↓", 5.6, Theme.Brush("Lb.Text3"), FontWeights.Bold, TextAlignment.Center);
+        var up = ProdKit.T("↑", 5.6, Theme.Brush("Eb.Text3"), FontWeights.Bold, TextAlignment.Center);
+        var down = ProdKit.T("↓", 5.6, Theme.Brush("Eb.Text3"), FontWeights.Bold, TextAlignment.Center);
         up.HorizontalAlignment = HorizontalAlignment.Left;
         down.HorizontalAlignment = HorizontalAlignment.Right;
         up.Margin = new Thickness(4, 0, 0, 0);
@@ -62,7 +62,7 @@ public sealed class CurrencyTile : WidgetBase
 
     private static Border CodePill(string code, out TextBlock label)
     {
-        label = ProdKit.T(code, 8.0, Theme.Brush("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center);
+        label = ProdKit.T(code, 8.0, Theme.Brush("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         return new Border
         {
@@ -117,7 +117,7 @@ public sealed class CurrencyCard : Border
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.Children.Add(ProdKit.CardTitle("Currency"));
-        var note = ProdKit.T("Fixed offline rates", 9.5, Theme.Brush("Lb.Text3"), null, TextAlignment.Right);
+        var note = ProdKit.T("Fixed offline rates", 9.5, Theme.Brush("Eb.Text3"), null, TextAlignment.Right);
         Grid.SetColumn(note, 1);
         header.Children.Add(note);
         root.Children.Add(header);
@@ -129,8 +129,8 @@ public sealed class CurrencyCard : Border
         {
             FontSize = 28,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
-            CaretBrush = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
+            CaretBrush = Theme.Brush("Eb.Text"),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Padding = new Thickness(0),
@@ -150,13 +150,13 @@ public sealed class CurrencyCard : Border
         amountRow.Children.Add(_fromPill);
         root.Children.Add(amountRow);
 
-        var divider = new Border { Height = 1, Background = Theme.Brush("Lb.Line"), Margin = new Thickness(0, 10, 0, 10) };
+        var divider = new Border { Height = 1, Background = Theme.Brush("Eb.Line"), Margin = new Thickness(0, 10, 0, 10) };
         root.Children.Add(divider);
 
         var resultRow = new Grid();
         resultRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         resultRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _result = ProdKit.Num("74.44", 28, Theme.Brush("Lb.Text"));
+        _result = ProdKit.Num("74.44", 28, Theme.Brush("Eb.Text"));
         _result.FontFamily = Ui.NumFont;
         resultRow.Children.Add(_result);
         _toPill = SidePill("USD", out _toLabel);
@@ -168,7 +168,7 @@ public sealed class CurrencyCard : Border
         var rateRow = new Grid { Margin = new Thickness(0, 2, 0, 0) };
         rateRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         rateRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _rate = ProdKit.T("1 CNY = 0.138 USD", 11, Theme.Brush("Lb.Text3"));
+        _rate = ProdKit.T("1 CNY = 0.138 USD", 11, Theme.Brush("Eb.Text3"));
         rateRow.Children.Add(_rate);
         var swap = ProdKit.PillButton("Swap", () => { CurrencyStore.I.Swap(); Sync(); });
         Grid.SetColumn(swap, 1);
@@ -182,14 +182,14 @@ public sealed class CurrencyCard : Border
         {
             Height = 32,
             FontSize = 12,
-            Foreground = Theme.Brush("Lb.Text"),
-            CaretBrush = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
+            CaretBrush = Theme.Brush("Eb.Text"),
             Background = Ui.A(Colors.White, 0.06),
             BorderThickness = new Thickness(0),
             Padding = new Thickness(10, 7, 10, 7),
             Text = ""
         };
-        var hint = ProdKit.T("Search currency…", 11.5, Theme.Brush("Lb.Text3"));
+        var hint = ProdKit.T("Search currency…", 11.5, Theme.Brush("Eb.Text3"));
         hint.Margin = new Thickness(12, 0, 0, 0);
         hint.VerticalAlignment = VerticalAlignment.Center;
         hint.IsHitTestVisible = false;
@@ -228,7 +228,7 @@ public sealed class CurrencyCard : Border
 
     private Border SidePill(string code, out TextBlock label)
     {
-        label = ProdKit.T(code, 12, Theme.Brush("Lb.Text"), FontWeights.SemiBold, TextAlignment.Center);
+        label = ProdKit.T(code, 12, Theme.Brush("Eb.Text"), FontWeights.SemiBold, TextAlignment.Center);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         var b = new Border
         {
@@ -253,10 +253,10 @@ public sealed class CurrencyCard : Border
 
     private void PaintSides()
     {
-        _fromPill.Background = _side == 0 ? Theme.Brush("Lb.Accent") : Ui.A(Colors.White, 0.09);
-        _toPill.Background = _side == 1 ? Theme.Brush("Lb.Accent") : Ui.A(Colors.White, 0.09);
-        _fromLabel.Foreground = _side == 0 ? Brushes.White : Theme.Brush("Lb.Text");
-        _toLabel.Foreground = _side == 1 ? Brushes.White : Theme.Brush("Lb.Text");
+        _fromPill.Background = _side == 0 ? Theme.Brush("Eb.Accent") : Ui.A(Colors.White, 0.09);
+        _toPill.Background = _side == 1 ? Theme.Brush("Eb.Accent") : Ui.A(Colors.White, 0.09);
+        _fromLabel.Foreground = _side == 0 ? Brushes.White : Theme.Brush("Eb.Text");
+        _toLabel.Foreground = _side == 1 ? Brushes.White : Theme.Brush("Eb.Text");
     }
 
     private static double ParseAmount(string? text)
@@ -279,14 +279,14 @@ public sealed class CurrencyCard : Border
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            var codeLabel = ProdKit.T(code, 12, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+            var codeLabel = ProdKit.T(code, 12, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
             codeLabel.MinWidth = 38;
             row.Children.Add(codeLabel);
-            var name = ProdKit.T(c.Name, 11.5, Theme.Brush("Lb.Text2"));
+            var name = ProdKit.T(c.Name, 11.5, Theme.Brush("Eb.Text2"));
             Grid.SetColumn(name, 1);
             row.Children.Add(name);
             var rateText = ProdKit.T(store.Format(code, store.Rate(store.From, code)), 10.5,
-                Theme.Brush("Lb.Text3"), null, TextAlignment.Right);
+                Theme.Brush("Eb.Text3"), null, TextAlignment.Right);
             rateText.MinWidth = 62;
             Grid.SetColumn(rateText, 2);
             row.Children.Add(rateText);
@@ -302,7 +302,7 @@ public sealed class CurrencyCard : Border
             _list.Children.Add(row);
         }
         if (_list.Children.Count == 0)
-            _list.Children.Add(ProdKit.T("No currency matches that search.", 11, Theme.Brush("Lb.Text3")));
+            _list.Children.Add(ProdKit.T("No currency matches that search.", 11, Theme.Brush("Eb.Text3")));
     }
 
     private void Sync()

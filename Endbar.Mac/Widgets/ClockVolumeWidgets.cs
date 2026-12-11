@@ -39,9 +39,9 @@ public sealed class AnalogFace : Control
         var radius = size / 2 - 2;
         var center = new Point(Bounds.Width / 2, Bounds.Height / 2);
 
-        var line = MacTheme.Brush("Lb.Line");
-        var text = MacTheme.Brush("Lb.Text");
-        var muted = MacTheme.Brush("Lb.Text3");
+        var line = MacTheme.Brush("Eb.Line");
+        var text = MacTheme.Brush("Eb.Text");
+        var muted = MacTheme.Brush("Eb.Text3");
 
         ctx.DrawEllipse(null, new Pen(line, 1.2), center, radius, radius);
 
@@ -100,7 +100,7 @@ public sealed class WorldClockWidget : MacWidget
 
     public WorldClockWidget()
     {
-        _lines = MacUi.Text("", 9.6, Res("Lb.Text"));
+        _lines = MacUi.Text("", 9.6, Res("Eb.Text"));
         _lines.FontFamily = MacUi.NumFont;
         _lines.LineHeight = 12;
         Content = new Border { Child = _lines, Padding = new Thickness(7, 0, 7, 0) };
@@ -156,7 +156,7 @@ public sealed class WorldClockWidget : MacWidget
     public override Control CreateCard()
     {
         var root = new StackPanel { Spacing = 8, Width = 280 };
-        root.Children.Add(MacUi.Text("World clock", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("World clock", 14, Res("Eb.Text"), FontWeight.SemiBold));
         var list = new StackPanel { Spacing = 4 };
         root.Children.Add(list);
 
@@ -176,8 +176,8 @@ public sealed class WorldClockWidget : MacWidget
                     var check = new CheckBox
                     {
                         Content = MacUi.Row(8,
-                            MacUi.Text(label, 11, Res("Lb.Text2")),
-                            MacUi.Number(local.ToString("HH:mm"), 11.5, Res("Lb.Text"))),
+                            MacUi.Text(label, 11, Res("Eb.Text2")),
+                            MacUi.Number(local.ToString("HH:mm"), 11.5, Res("Eb.Text"))),
                         IsChecked = chosen.Contains(city, StringComparer.OrdinalIgnoreCase)
                     };
                     check.IsCheckedChanged += (_, _) =>
@@ -200,19 +200,19 @@ public sealed class WorldClockWidget : MacWidget
                 }
                 catch
                 {
-                    list.Children.Add(MacUi.Text(city, 11, Res("Lb.Text3")));
+                    list.Children.Add(MacUi.Text(city, 11, Res("Eb.Text3")));
                 }
             }
         }
 
         Build();
-        root.Children.Add(MacUi.Text("Pick up to three cities for the tile.", 9.5, Res("Lb.Text3")));
+        root.Children.Add(MacUi.Text("Pick up to three cities for the tile.", 9.5, Res("Eb.Text3")));
         return new Border
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };
@@ -233,8 +233,8 @@ public sealed class ScreenTimeWidget : MacWidget
 
     public ScreenTimeWidget()
     {
-        _value = MacUi.Number("--", 13, Res("Lb.Text"));
-        _sub = MacUi.Text("active today", 8.2, Res("Lb.Text3"));
+        _value = MacUi.Number("--", 13, Res("Eb.Text"));
+        _sub = MacUi.Text("active today", 8.2, Res("Eb.Text3"));
         _meter = new Meter { Height = 3, Radius = 1.5, FillBrush = MacUi.FromHex("#0A84FF") };
         var stack = new StackPanel { Orientation = Orientation.Vertical, Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(_value);
@@ -274,8 +274,8 @@ public sealed class VolumeWidget : MacWidget
 
     public VolumeWidget()
     {
-        _glyph = MacUi.Text("🔊", 13, Res("Lb.Text"));
-        _value = MacUi.Number("--", 12, Res("Lb.Text"));
+        _glyph = MacUi.Text("🔊", 13, Res("Eb.Text"));
+        _value = MacUi.Number("--", 12, Res("Eb.Text"));
         Content = new Border { Child = MacUi.Row(5, _glyph, _value), Padding = new Thickness(7, 0, 7, 0) };
         Update();
     }
@@ -299,7 +299,7 @@ public sealed class VolumeWidget : MacWidget
     {
         var volume = MacVolumeService.I;
         var root = new StackPanel { Spacing = 10, Width = 250 };
-        root.Children.Add(MacUi.Text("Output volume", 14, Res("Lb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("Output volume", 14, Res("Eb.Text"), FontWeight.SemiBold));
 
         var slider = new Slider
         {
@@ -309,7 +309,7 @@ public sealed class VolumeWidget : MacWidget
             Width = 216,
             IsEnabled = volume.Available
         };
-        var label = MacUi.Number(volume.Available ? volume.Volume + "%" : "--", 12, Res("Lb.Text2"));
+        var label = MacUi.Number(volume.Available ? volume.Volume + "%" : "--", 12, Res("Eb.Text2"));
         slider.PropertyChanged += (_, e) =>
         {
             if (e.Property != Slider.ValueProperty) return;
@@ -327,13 +327,13 @@ public sealed class VolumeWidget : MacWidget
 
         root.Children.Add(slider);
         root.Children.Add(MacUi.Row(10, label, mute));
-        root.Children.Add(MacUi.Text("Controls the system output volume.", 9.5, Res("Lb.Text3")));
+        root.Children.Add(MacUi.Text("Controls the system output volume.", 9.5, Res("Eb.Text3")));
         return new Border
         {
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(14),
-            Background = Res("Lb.Panel"),
-            BorderBrush = Res("Lb.Line"),
+            Background = Res("Eb.Panel"),
+            BorderBrush = Res("Eb.Line"),
             BorderThickness = new Thickness(1),
             Child = root
         };

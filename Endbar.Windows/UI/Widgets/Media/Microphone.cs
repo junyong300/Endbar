@@ -31,7 +31,7 @@ public sealed class MicrophoneWidget : WidgetBase
         };
 
         _micGlyph = new Grid();
-        _micGlyph.Children.Add(MicGlyph(15, Med.Br("Lb.Text")));
+        _micGlyph.Children.Add(MicGlyph(15, Med.Br("Eb.Text")));
         _micBtn = new Border
         {
             Width = 30,
@@ -50,7 +50,7 @@ public sealed class MicrophoneWidget : WidgetBase
         row.Children.Add(_micBtn);
 
         _outGlyph = new Grid();
-        _outGlyph.Children.Add(HeadphoneGlyph(15, Med.Br("Lb.Text")));
+        _outGlyph.Children.Add(HeadphoneGlyph(15, Med.Br("Eb.Text")));
         _outBtn = new Border
         {
             Width = 30,
@@ -88,12 +88,12 @@ public sealed class MicrophoneWidget : WidgetBase
         {
             var s = AudioState.I;
             _micGlyph.Children.Clear();
-            _micGlyph.Children.Add(MicGlyph(15, s.MicMuted ? Med.Br("Lb.Red") : Med.Br("Lb.Text")));
-            _micBtn.Background = s.MicMuted ? Ui.A(Med.C("Lb.Red"), 0.15) : Med.Ovl(0.075);
+            _micGlyph.Children.Add(MicGlyph(15, s.MicMuted ? Med.Br("Eb.Red") : Med.Br("Eb.Text")));
+            _micBtn.Background = s.MicMuted ? Ui.A(Med.C("Eb.Red"), 0.15) : Med.Ovl(0.075);
 
             _outGlyph.Children.Clear();
-            _outGlyph.Children.Add(HeadphoneGlyph(16, s.Deafen ? Med.Br("Lb.Red") : Med.Br("Lb.Text")));
-            _outBtn.Background = s.Deafen ? Ui.A(Med.C("Lb.Red"), 0.15) : Med.Ovl(0.075);
+            _outGlyph.Children.Add(HeadphoneGlyph(16, s.Deafen ? Med.Br("Eb.Red") : Med.Br("Eb.Text")));
+            _outBtn.Background = s.Deafen ? Ui.A(Med.C("Eb.Red"), 0.15) : Med.Ovl(0.075);
         }
         catch { }
     }
@@ -154,13 +154,13 @@ public sealed class MicrophoneCard : StackPanel
         head.Children.Add(new Border
         {
             Width = 26, Height = 26, CornerRadius = new CornerRadius(8),
-            Background = Ui.A(Med.C("Lb.Red"), 0.15),
-            Child = MicrophoneWidget.MicGlyph(14, Med.Br("Lb.Red")),
+            Background = Ui.A(Med.C("Eb.Red"), 0.15),
+            Child = MicrophoneWidget.MicGlyph(14, Med.Br("Eb.Red")),
             Margin = new Thickness(0, 0, 9, 0)
         });
         var headText = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        headText.Children.Add(Med.Txt("Microphone", 13.5, Med.Br("Lb.Text"), FontWeights.SemiBold));
-        headText.Children.Add(Med.Txt(AudioDevices.Short(AudioDevices.CaptureName), 9.8, Med.Br("Lb.Text3"), FontWeights.Medium));
+        headText.Children.Add(Med.Txt("Microphone", 13.5, Med.Br("Eb.Text"), FontWeights.SemiBold));
+        headText.Children.Add(Med.Txt(AudioDevices.Short(AudioDevices.CaptureName), 9.8, Med.Br("Eb.Text3"), FontWeights.Medium));
         head.Children.Add(headText);
         Children.Add(head);
 
@@ -182,13 +182,13 @@ public sealed class MicrophoneCard : StackPanel
         toggles.Children.Add(output.Panel);
         Children.Add(toggles);
 
-        Children.Add(new Border { Height = 1, Background = Med.Br("Lb.Line"), Margin = new Thickness(0, 0, 0, 12) });
+        Children.Add(new Border { Height = 1, Background = Med.Br("Eb.Line"), Margin = new Thickness(0, 0, 0, 12) });
         Children.Add(new TextBlock
         {
             Text = "PER APP",
             FontSize = 9.5,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Med.Br("Lb.Text3"),
+            Foreground = Med.Br("Eb.Text3"),
             Margin = new Thickness(0, 0, 0, 8)
         });
 
@@ -210,7 +210,7 @@ public sealed class MicrophoneCard : StackPanel
     {
         var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
         var glyph = new Grid();
-        glyph.Children.Add(isMic ? MicrophoneWidget.MicGlyph(22, Med.Br("Lb.Text")) : MicrophoneWidget.HeadphoneGlyph(24, Med.Br("Lb.Text")));
+        glyph.Children.Add(isMic ? MicrophoneWidget.MicGlyph(22, Med.Br("Eb.Text")) : MicrophoneWidget.HeadphoneGlyph(24, Med.Br("Eb.Text")));
         var btn = new Border
         {
             Width = 62, Height = 62, CornerRadius = new CornerRadius(31),
@@ -222,10 +222,10 @@ public sealed class MicrophoneCard : StackPanel
             try { AudioState.I.ToggleMic(isMic); Refresh(); } catch { }
             e.Handled = true;
         };
-        var caption = Med.Txt(label, 10.5, Med.Br("Lb.Text2"), FontWeights.Medium);
+        var caption = Med.Txt(label, 10.5, Med.Br("Eb.Text2"), FontWeights.Medium);
         caption.HorizontalAlignment = HorizontalAlignment.Center;
         caption.Margin = new Thickness(0, 7, 0, 1);
-        var state = Med.Num("Live", 10, Med.Br("Lb.Green"));
+        var state = Med.Num("Live", 10, Med.Br("Eb.Green"));
         state.HorizontalAlignment = HorizontalAlignment.Center;
         state.TextAlignment = TextAlignment.Center;
         panel.Children.Add(btn);
@@ -242,16 +242,16 @@ public sealed class MicrophoneCard : StackPanel
             var s = AudioState.I;
 
             _micGlyph.Children.Clear();
-            _micGlyph.Children.Add(MicrophoneWidget.MicGlyph(22, s.MicMuted ? Med.Br("Lb.Red") : Med.Br("Lb.Text")));
-            _micBtn.Background = s.MicMuted ? Ui.A(Med.C("Lb.Red"), 0.16) : Med.Ovl(0.07);
+            _micGlyph.Children.Add(MicrophoneWidget.MicGlyph(22, s.MicMuted ? Med.Br("Eb.Red") : Med.Br("Eb.Text")));
+            _micBtn.Background = s.MicMuted ? Ui.A(Med.C("Eb.Red"), 0.16) : Med.Ovl(0.07);
             _micState.Text = s.MicMuted ? "Muted" : "Live";
-            _micState.Foreground = s.MicMuted ? Med.Br("Lb.Red") : Med.Br("Lb.Green");
+            _micState.Foreground = s.MicMuted ? Med.Br("Eb.Red") : Med.Br("Eb.Green");
 
             _outGlyph.Children.Clear();
-            _outGlyph.Children.Add(MicrophoneWidget.HeadphoneGlyph(24, s.Deafen ? Med.Br("Lb.Red") : Med.Br("Lb.Text")));
-            _outBtn.Background = s.Deafen ? Ui.A(Med.C("Lb.Red"), 0.16) : Med.Ovl(0.07);
+            _outGlyph.Children.Add(MicrophoneWidget.HeadphoneGlyph(24, s.Deafen ? Med.Br("Eb.Red") : Med.Br("Eb.Text")));
+            _outBtn.Background = s.Deafen ? Ui.A(Med.C("Eb.Red"), 0.16) : Med.Ovl(0.07);
             _outState.Text = s.Deafen ? "Muted" : "Live";
-            _outState.Foreground = s.Deafen ? Med.Br("Lb.Red") : Med.Br("Lb.Green");
+            _outState.Foreground = s.Deafen ? Med.Br("Eb.Red") : Med.Br("Eb.Green");
 
             foreach (var sync in _sync) sync();
         }
@@ -283,7 +283,7 @@ public sealed class MicrophoneCard : StackPanel
         };
         g.Children.Add(glyph);
 
-        var name = Med.Txt(row.Name, 11, Med.Br("Lb.Text"), FontWeights.Medium);
+        var name = Med.Txt(row.Name, 11, Med.Br("Eb.Text"), FontWeights.Medium);
         Grid.SetColumn(name, 1);
         g.Children.Add(name);
 
@@ -307,9 +307,9 @@ public sealed class MicrophoneCard : StackPanel
             bool on = isMic ? !row.MicMuted : !row.Deaf;
             glyph.Children.Clear();
             glyph.Children.Add(isMic
-                ? MicrophoneWidget.MicGlyph(11, on ? Med.Br("Lb.Text") : Med.Br("Lb.Red"))
-                : MicrophoneWidget.HeadphoneGlyph(12, on ? Med.Br("Lb.Text") : Med.Br("Lb.Red")));
-            if (border != null) border.Background = on ? Med.Ovl(0.07) : Ui.A(Med.C("Lb.Red"), 0.16);
+                ? MicrophoneWidget.MicGlyph(11, on ? Med.Br("Eb.Text") : Med.Br("Eb.Red"))
+                : MicrophoneWidget.HeadphoneGlyph(12, on ? Med.Br("Eb.Text") : Med.Br("Eb.Red")));
+            if (border != null) border.Background = on ? Med.Ovl(0.07) : Ui.A(Med.C("Eb.Red"), 0.16);
         };
         border = new Border
         {

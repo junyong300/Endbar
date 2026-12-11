@@ -19,12 +19,12 @@ public sealed class PomodoroTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Pomodoro";
     public override double Aspect => 3.16;
-    public override Color? Tint => Theme.ColorOf("Lb.Red");
+    public override Color? Tint => Theme.ColorOf("Eb.Red");
     public override double CardWidth => 340;
 
     public PomodoroTile()
     {
-        var red = Theme.Brush("Lb.Red");
+        var red = Theme.Brush("Eb.Red");
         _frame = new Border
         {
             Margin = new Thickness(1.5),
@@ -41,11 +41,11 @@ public sealed class PomodoroTile : WidgetBase
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
         var head = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         _phase = ProdKit.T("Focus", 8.2, red, FontWeights.SemiBold);
-        _round = ProdKit.T("1/4", 6.6, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _round = ProdKit.T("1/4", 6.6, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _round.Margin = new Thickness(4, 1.2, 0, 0);
         head.Children.Add(_phase);
         head.Children.Add(_round);
-        _time = ProdKit.Num("25:00", 18, Theme.Brush("Lb.Text"));
+        _time = ProdKit.Num("25:00", 18, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
         _time.Margin = new Thickness(0, -1, 0, 0);
         left.Children.Add(head);
@@ -59,7 +59,7 @@ public sealed class PomodoroTile : WidgetBase
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0)
         };
-        var skip = new ProdKit.IconButton(18, Ui.A(Colors.White, 0.10), ProdKit.Skip(7.6, Theme.Brush("Lb.Text")));
+        var skip = new ProdKit.IconButton(18, Ui.A(Colors.White, 0.10), ProdKit.Skip(7.6, Theme.Brush("Eb.Text")));
         skip.Margin = new Thickness(0, 0, 4.5, 0);
         ProdKit.Tap(skip, () => TimeHub.PomoSkip(AppRuntime.I.Now));
         _play = new ProdKit.IconButton(22.5, red, ProdKit.Play(9, Brushes.White));
@@ -82,7 +82,7 @@ public sealed class PomodoroTile : WidgetBase
             if (brk != _wasBreak)
             {
                 _wasBreak = brk;
-                var brush = brk ? Theme.Brush("Lb.Green") : Theme.Brush("Lb.Red");
+                var brush = brk ? Theme.Brush("Eb.Green") : Theme.Brush("Eb.Red");
                 _frame.BorderBrush = brush;
                 _phase.Foreground = brush;
                 _play.Background = brush;
@@ -120,7 +120,7 @@ public sealed class PomodoroCard : Border
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.Children.Add(ProdKit.CardTitle("Pomodoro"));
-        _status = ProdKit.T($"Focus {TimeHub.Round}/{TimeHub.Rounds}", 11, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _status = ProdKit.T($"Focus {TimeHub.Round}/{TimeHub.Rounds}", 11, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         Grid.SetColumn(_status, 1);
         header.Children.Add(_status);
         root.Children.Add(header);
@@ -128,7 +128,7 @@ public sealed class PomodoroCard : Border
         var timerRow = new Grid { Margin = new Thickness(0, 14, 0, 0) };
         timerRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         timerRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _time = ProdKit.Num("25:00", 42, Theme.Brush("Lb.Text"));
+        _time = ProdKit.Num("25:00", 42, Theme.Brush("Eb.Text"));
         _time.FontFamily = Ui.NumFont;
         timerRow.Children.Add(_time);
         var ctrl = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -142,7 +142,7 @@ public sealed class PomodoroCard : Border
         {
             CornerRadius = new CornerRadius(7),
             Padding = new Thickness(14, 5, 14, 5),
-            Background = Theme.Brush("Lb.Red"),
+            Background = Theme.Brush("Eb.Red"),
             Child = _startLabel,
             Cursor = System.Windows.Input.Cursors.Hand
         };
@@ -159,7 +159,7 @@ public sealed class PomodoroCard : Border
         timerRow.Children.Add(ctrl);
         root.Children.Add(timerRow);
 
-        _phase = ProdKit.T("Stay on one thing for 25 minutes.", 11, Theme.Brush("Lb.Text3"));
+        _phase = ProdKit.T("Stay on one thing for 25 minutes.", 11, Theme.Brush("Eb.Text3"));
         _phase.Margin = new Thickness(0, 2, 0, 0);
         root.Children.Add(_phase);
 
@@ -205,7 +205,7 @@ public sealed class PomodoroCard : Border
             _startLabel.Text = TimeHub.PomoRunning ? "Pause" : "Start";
             _start.Background = TimeHub.PomoRunning
                 ? Ui.A(Colors.White, 0.14)
-                : TimeHub.OnBreak ? Theme.Brush("Lb.Green") : Theme.Brush("Lb.Red");
+                : TimeHub.OnBreak ? Theme.Brush("Eb.Green") : Theme.Brush("Eb.Red");
             _phase.Text = TimeHub.OnBreak
                 ? "Break — stand up, look away from the screen."
                 : $"Stay on one thing for {TimeHub.FocusMinutes} minutes.";
@@ -224,18 +224,18 @@ public sealed class PomodoroCard : Border
                     Width = 14,
                     Height = 14,
                     CornerRadius = new CornerRadius(7),
-                    Background = done ? Theme.Brush("Lb.Green") : active ? Theme.Brush("Lb.Red") : Ui.A(Colors.White, 0.10),
+                    Background = done ? Theme.Brush("Eb.Green") : active ? Theme.Brush("Eb.Red") : Ui.A(Colors.White, 0.10),
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(0, 0, 9, 0)
                 };
                 if (done)
                     dot.Child = ProdKit.Shape(ProdKit.CheckData, 8, 8, Brushes.White);
                 row.Children.Add(dot);
-                var label = ProdKit.T($"Focus {i}", 12, active ? Theme.Brush("Lb.Text") : Theme.Brush("Lb.Text2"),
+                var label = ProdKit.T($"Focus {i}", 12, active ? Theme.Brush("Eb.Text") : Theme.Brush("Eb.Text2"),
                     active ? FontWeights.SemiBold : FontWeights.Normal);
                 Grid.SetColumn(label, 1);
                 row.Children.Add(label);
-                var len = ProdKit.T($"{TimeHub.FocusMinutes} min", 11, Theme.Brush("Lb.Text3"), null, TextAlignment.Right);
+                var len = ProdKit.T($"{TimeHub.FocusMinutes} min", 11, Theme.Brush("Eb.Text3"), null, TextAlignment.Right);
                 Grid.SetColumn(len, 2);
                 row.Children.Add(len);
                 _roundList.Children.Add(row);

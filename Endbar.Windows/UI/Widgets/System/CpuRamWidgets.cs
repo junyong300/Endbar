@@ -26,19 +26,19 @@ public sealed class SysCpuWidget : WidgetBase
         {
             Value = 9,
             Thickness = 2.6,
-            RingBrush = Sys.Br("Lb.Teal"),
-            TrackBrush = Sys.Br("Lb.Track"),
+            RingBrush = Sys.Br("Eb.Teal"),
+            TrackBrush = Sys.Br("Eb.Track"),
             StartAngle = -90,
             Margin = new Thickness(6.5)
         };
         grid.Children.Add(_ring);
 
         var canvas = new Canvas();
-        var icon = Sys.Icon(SysIcons.Cpu, 9.0, Sys.Br("Lb.Text"), 1.0);
+        var icon = Sys.Icon(SysIcons.Cpu, 9.0, Sys.Br("Eb.Text"), 1.0);
         Canvas.SetLeft(icon, 17.5);
         Canvas.SetTop(icon, 12.7);
         canvas.Children.Add(icon);
-        _value = Sys.Num("9", 12.2, Sys.Br("Lb.Text"), 9.6);
+        _value = Sys.Num("9", 12.2, Sys.Br("Eb.Text"), 9.6);
         _value.Width = 44;
         _value.TextAlignment = TextAlignment.Center;
         Canvas.SetLeft(_value, 0);
@@ -80,19 +80,19 @@ public sealed class SysRamWidget : WidgetBase
         {
             Value = 69,
             Thickness = 2.6,
-            RingBrush = Sys.Br("Lb.Blue"),
-            TrackBrush = Sys.Br("Lb.Track"),
+            RingBrush = Sys.Br("Eb.Blue"),
+            TrackBrush = Sys.Br("Eb.Track"),
             StartAngle = -90,
             Margin = new Thickness(6.5)
         };
         grid.Children.Add(_ring);
 
         var canvas = new Canvas();
-        var ram = Sys.Icon(SysIcons.Ram + " " + SysIcons.RamPins, 10.6, Sys.Br("Lb.Text"), 0.7, Sys.Br("Lb.Text"), 7.4);
+        var ram = Sys.Icon(SysIcons.Ram + " " + SysIcons.RamPins, 10.6, Sys.Br("Eb.Text"), 0.7, Sys.Br("Eb.Text"), 7.4);
         Canvas.SetLeft(ram, 16.7);
         Canvas.SetTop(ram, 12.5);
         canvas.Children.Add(ram);
-        _value = Sys.Num("69", 12.2, Sys.Br("Lb.Text"), 9.6);
+        _value = Sys.Num("69", 12.2, Sys.Br("Eb.Text"), 9.6);
         _value.Width = 44;
         _value.TextAlignment = TextAlignment.Center;
         Canvas.SetLeft(_value, 0);
@@ -130,8 +130,8 @@ public sealed class SysVramWidget : WidgetBase
     public SysVramWidget()
     {
         var root = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        root.Children.Add(Sys.Txt("VRAM", 7, Sys.Br("Lb.Text2"), FontWeights.SemiBold));
-        _value = Sys.Num("—", 11.5, Sys.Br("Lb.Text"), 11);
+        root.Children.Add(Sys.Txt("VRAM", 7, Sys.Br("Eb.Text2"), FontWeights.SemiBold));
+        _value = Sys.Num("—", 11.5, Sys.Br("Eb.Text"), 11);
         _value.HorizontalAlignment = HorizontalAlignment.Center;
         root.Children.Add(_value);
         Content = root;
@@ -201,11 +201,11 @@ public abstract class SysTopProcWidget : WidgetBase
                 Width = 8.6,
                 Height = 8.6,
                 CornerRadius = new CornerRadius(2.5),
-                Background = Sys.Br("Lb.Blue"),
+                Background = Sys.Br("Eb.Blue"),
                 VerticalAlignment = VerticalAlignment.Center
             };
-            _names[i] = Sys.Txt(Samples[i][0], 7.6, Sys.Br("Lb.Text"), FontWeights.SemiBold, 9.4);
-            _values[i] = Sys.Num(Samples[i][1], 7.6, Sys.Br("Lb.Text"), 9.4);
+            _names[i] = Sys.Txt(Samples[i][0], 7.6, Sys.Br("Eb.Text"), FontWeights.SemiBold, 9.4);
+            _values[i] = Sys.Num(Samples[i][1], 7.6, Sys.Br("Eb.Text"), 9.4);
         }
         OnDockOrientationChanged(SettingsStore.Current.IsVertical);
     }

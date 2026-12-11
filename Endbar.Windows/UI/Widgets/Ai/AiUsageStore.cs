@@ -183,7 +183,7 @@ public static class AiBrands
         int lum = (int)(fill.R * 0.3 + fill.G * 0.59 + fill.B * 0.11);
         if (dark || lum > 235)
         {
-            badge.BorderBrush = Theme.Brush("Lb.Line");
+            badge.BorderBrush = Theme.Brush("Eb.Line");
             badge.BorderThickness = new Thickness(Math.Max(0.6, size * 0.03));
         }
         return badge;

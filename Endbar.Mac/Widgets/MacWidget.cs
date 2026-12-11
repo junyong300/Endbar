@@ -111,7 +111,7 @@ public sealed class Meter : Control
         }
     }
 
-    public IBrush TrackBrush { get; set; } = MacTheme.Brush("Lb.Track");
+    public IBrush TrackBrush { get; set; } = MacTheme.Brush("Eb.Track");
     public IBrush FillBrush { get; set; } = MacUi.Accent();
     public double Radius { get; set; } = 2;
 

@@ -34,11 +34,11 @@ public sealed class MacUpdateWindow : Window
         Height = 560;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Background = MacTheme.Brush("Lb.Panel");
+        Background = MacTheme.Brush("Eb.Panel");
 
         var root = new StackPanel { Spacing = 12, Margin = new Thickness(20) };
-        root.Children.Add(MacUi.Text("Endbar updates", 16, MacTheme.Brush("Lb.Text"), FontWeight.SemiBold));
-        root.Children.Add(MacUi.Text("Endbar " + UpdateService.I.Current, 11.5, MacTheme.Brush("Lb.Text3")));
+        root.Children.Add(MacUi.Text("Endbar updates", 16, MacTheme.Brush("Eb.Text"), FontWeight.SemiBold));
+        root.Children.Add(MacUi.Text("Endbar " + UpdateService.I.Current, 11.5, MacTheme.Brush("Eb.Text3")));
         root.Children.Add(_body);
 
         Content = new ScrollViewer { Content = root };
@@ -66,7 +66,7 @@ public sealed class MacUpdateWindow : Window
             UpdateState.Failed => "Update check failed: " + (updates.Error ?? "unknown error"),
             _ => updates.Error ?? "No update source configured yet."
         };
-        var statusText = MacUi.Text(status, 11.5, MacTheme.Brush("Lb.Text2"));
+        var statusText = MacUi.Text(status, 11.5, MacTheme.Brush("Eb.Text2"));
         statusText.TextWrapping = TextWrapping.Wrap;
         _body.Children.Add(statusText);
 
@@ -74,10 +74,10 @@ public sealed class MacUpdateWindow : Window
         if (release is { Notes.Count: > 0 })
         {
             _body.Children.Add(MacUi.Text($"What's new in {release.Version}", 12.5,
-                MacTheme.Brush("Lb.Text"), FontWeight.SemiBold));
+                MacTheme.Brush("Eb.Text"), FontWeight.SemiBold));
             foreach (var note in release.Notes)
             {
-                var line = MacUi.Text("•  " + note, 11, MacTheme.Brush("Lb.Text2"));
+                var line = MacUi.Text("•  " + note, 11, MacTheme.Brush("Eb.Text2"));
                 line.TextWrapping = TextWrapping.Wrap;
                 _body.Children.Add(line);
             }
@@ -112,7 +112,7 @@ public sealed class MacUpdateWindow : Window
                 OperatingSystem.IsMacOS()
                     ? "The app bundle is replaced after Endbar quits, then reopened."
                     : "Updates are installed by the Windows build.",
-                10, MacTheme.Brush("Lb.Text3")));
+                10, MacTheme.Brush("Eb.Text3")));
         }
     }
 

@@ -16,7 +16,7 @@ public sealed class ScreenTimeTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Screen Time";
     public override double Aspect => 3.71;
-    public override Color? Tint => Theme.ColorOf("Lb.Blue");
+    public override Color? Tint => Theme.ColorOf("Eb.Blue");
     public override double CardWidth => 440;
 
     public ScreenTimeTile()
@@ -34,7 +34,7 @@ public sealed class ScreenTimeTile : WidgetBase
 
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(11, 0, 4, 0) };
         col.Children.Add(ProdKit.Label("Screen Time", 8.0));
-        _value = ProdKit.Num("1h 38m", 15.5, Theme.Brush("Lb.Text"));
+        _value = ProdKit.Num("1h 38m", 15.5, Theme.Brush("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _value.Margin = new Thickness(0, -1, 0, 0);
         col.Children.Add(_value);
@@ -44,7 +44,7 @@ public sealed class ScreenTimeTile : WidgetBase
         var barsHost = new Grid { Width = 46, Height = 18, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
         var rule = new DashRule
         {
-            Stroke = Theme.Brush("Lb.Track"),
+            Stroke = Theme.Brush("Eb.Track"),
             Dash = 1.2,
             Gap = 2.0,
             Thickness = 0.5,
@@ -56,7 +56,7 @@ public sealed class ScreenTimeTile : WidgetBase
         _bars = new MiniBars
         {
             Values = new List<double> { 12, 4, 0, 3, 10, 6 },
-            Brush = Theme.Brush("Lb.Blue"),
+            Brush = Theme.Brush("Eb.Blue"),
             Width = 22,
             Height = 14,
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -154,8 +154,8 @@ public sealed class ScreenTimeTile : WidgetBase
 public sealed class MiniBars : FrameworkElement
 {
     public IList<double> Values { get; set; } = new List<double>();
-    public Brush Brush { get; set; } = Theme.Brush("Lb.Blue");
-    public Brush Muted { get; set; } = Theme.Brush("Lb.Track");
+    public Brush Brush { get; set; } = Theme.Brush("Eb.Blue");
+    public Brush Muted { get; set; } = Theme.Brush("Eb.Track");
     public double Gap { get; set; } = 1.2;
     public double Radius { get; set; } = 0.9;
 
@@ -197,9 +197,9 @@ public sealed class HourlyChart : FrameworkElement
     public IList<double> Values { get; set; } = new List<double>();
     public string[] Labels { get; set; } = Array.Empty<string>();
     public double MaxValue { get; set; } = 1;
-    public Brush BarBrush { get; set; } = Theme.Brush("Lb.Blue");
-    public Brush AxisBrush { get; set; } = Theme.Brush("Lb.Text3");
-    public Brush GridBrush { get; set; } = Theme.Brush("Lb.Line");
+    public Brush BarBrush { get; set; } = Theme.Brush("Eb.Blue");
+    public Brush AxisBrush { get; set; } = Theme.Brush("Eb.Text3");
+    public Brush GridBrush { get; set; } = Theme.Brush("Eb.Line");
     public double AxisWidth { get; set; } = 26;
     public double LabelHeight { get; set; } = 16;
 
@@ -240,7 +240,7 @@ public sealed class HourlyChart : FrameworkElement
             double h = Math.Max(1.2, Values[i] / max * plotH);
             double x = left + slot * i + (slot - barW) / 2;
             var rect = new Rect(x, bottom - h, barW, h);
-            dc.DrawRoundedRectangle(Values[i] <= 0 ? Theme.Brush("Lb.Track") : BarBrush, null, rect, 1.6, 1.6);
+            dc.DrawRoundedRectangle(Values[i] <= 0 ? Theme.Brush("Eb.Track") : BarBrush, null, rect, 1.6, 1.6);
             if (i < Labels.Length)
             {
                 var lf = new FormattedText(Labels[i], System.Globalization.CultureInfo.InvariantCulture,

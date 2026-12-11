@@ -1,7 +1,7 @@
 # Endbar Island
 
-The island is Endbar's Notchy-style shell: a Dynamic-Island pill that sits at the top of the
-active display, stays out of the way until you need it, and morphs into a full panel on hover.
+The island is Endbar's compact top-of-screen shell: a pill that sits at the top of the active
+display, stays out of the way until you need it, and morphs into a full panel on hover.
 It replaces the "show every widget at once" dock with one compact surface that grows on demand.
 
 ## Platforms

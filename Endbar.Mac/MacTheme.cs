@@ -23,15 +23,15 @@ public static class MacTheme
 
     public static readonly (string Key, Color Color)[] Accents =
     {
-        ("Lb.Green", Color.Parse("#30D158")),
-        ("Lb.Red", Color.Parse("#FF453A")),
-        ("Lb.Orange", Color.Parse("#FF9F0A")),
-        ("Lb.Yellow", Color.Parse("#FFD60A")),
-        ("Lb.Blue", Color.Parse("#0A84FF")),
-        ("Lb.Pink", Color.Parse("#FF375F")),
-        ("Lb.Purple", Color.Parse("#BF5AF2")),
-        ("Lb.Teal", Color.Parse("#64D2FF")),
-        ("Lb.Indigo", Color.Parse("#5E5CE6"))
+        ("Eb.Green", Color.Parse("#30D158")),
+        ("Eb.Red", Color.Parse("#FF453A")),
+        ("Eb.Orange", Color.Parse("#FF9F0A")),
+        ("Eb.Yellow", Color.Parse("#FFD60A")),
+        ("Eb.Blue", Color.Parse("#0A84FF")),
+        ("Eb.Pink", Color.Parse("#FF375F")),
+        ("Eb.Purple", Color.Parse("#BF5AF2")),
+        ("Eb.Teal", Color.Parse("#64D2FF")),
+        ("Eb.Indigo", Color.Parse("#5E5CE6"))
     };
 
     public static readonly (string Key, Color Color)[] Brands =
@@ -99,21 +99,21 @@ public static class MacTheme
     public static void Apply(DockStyle style, string? accentHex)
     {
         var p = PaletteFor(style);
-        Brushes["Lb.Text"] = Fill(p.Text);
-        Brushes["Lb.Text2"] = Fill(p.Text2);
-        Brushes["Lb.Text3"] = Fill(p.Text3);
-        Brushes["Lb.Dock"] = Fill(p.Dock);
-        Brushes["Lb.DockBorder"] = Fill(p.DockBorder);
-        Brushes["Lb.Card"] = Fill(p.Card);
-        Brushes["Lb.CardSolid"] = Fill(p.CardSolid);
-        Brushes["Lb.Line"] = Fill(p.Line);
-        Brushes["Lb.Track"] = Fill(p.Track);
-        Brushes["Lb.Hover"] = Fill(p.Hover);
-        Brushes["Lb.Panel"] = Fill(p.Panel);
-        Brushes["Lb.Menu"] = Fill(p.Menu);
+        Brushes["Eb.Text"] = Fill(p.Text);
+        Brushes["Eb.Text2"] = Fill(p.Text2);
+        Brushes["Eb.Text3"] = Fill(p.Text3);
+        Brushes["Eb.Dock"] = Fill(p.Dock);
+        Brushes["Eb.DockBorder"] = Fill(p.DockBorder);
+        Brushes["Eb.Card"] = Fill(p.Card);
+        Brushes["Eb.CardSolid"] = Fill(p.CardSolid);
+        Brushes["Eb.Line"] = Fill(p.Line);
+        Brushes["Eb.Track"] = Fill(p.Track);
+        Brushes["Eb.Hover"] = Fill(p.Hover);
+        Brushes["Eb.Panel"] = Fill(p.Panel);
+        Brushes["Eb.Menu"] = Fill(p.Menu);
 
         Accent = ParseColor(accentHex, Color.Parse("#0A84FF"));
-        Brushes["Lb.Accent"] = Fill(Accent);
+        Brushes["Eb.Accent"] = Fill(Accent);
         foreach (var (key, color) in Accents) Brushes[key] = Fill(color);
         foreach (var (key, color) in Brands) Brushes[key] = Fill(color);
 
@@ -123,7 +123,7 @@ public static class MacTheme
     }
 
     public static IBrush Brush(string key) =>
-        Brushes.TryGetValue(key, out var brush) ? brush : Brushes["Lb.Text"];
+        Brushes.TryGetValue(key, out var brush) ? brush : Brushes["Eb.Text"];
 
     public static Color ColorOf(string key) => Brush(key) is ISolidColorBrush sb ? sb.Color : Colors.White;
 

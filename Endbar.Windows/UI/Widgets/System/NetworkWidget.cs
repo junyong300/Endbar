@@ -45,18 +45,18 @@ public sealed class SysNetworkWidget : WidgetBase
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        left.Children.Add(Sys.Icon(SysIcons.Down, 8.6, Sys.Br("Lb.Teal"), 1.25));
-        _down = Sys.Num("150 KB/s", 8.4, Sys.Br("Lb.Text"), 10);
+        left.Children.Add(Sys.Icon(SysIcons.Down, 8.6, Sys.Br("Eb.Teal"), 1.25));
+        _down = Sys.Num("150 KB/s", 8.4, Sys.Br("Eb.Text"), 10);
         _down.Margin = new Thickness(2.2, 0, 0, 0);
         left.Children.Add(_down);
         Grid.SetColumn(left, 0);
         top.Children.Add(left);
 
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-        _up = Sys.Num("61 KB/s", 8.4, Sys.Br("Lb.Text"), 10);
+        _up = Sys.Num("61 KB/s", 8.4, Sys.Br("Eb.Text"), 10);
         _up.Margin = new Thickness(0, 0, 2.2, 0);
         right.Children.Add(_up);
-        right.Children.Add(Sys.Icon(SysIcons.Up, 8.6, Sys.Br("Lb.Purple"), 1.25));
+        right.Children.Add(Sys.Icon(SysIcons.Up, 8.6, Sys.Br("Eb.Purple"), 1.25));
         Grid.SetColumn(right, 2);
         top.Children.Add(right);
 
@@ -67,15 +67,15 @@ public sealed class SysNetworkWidget : WidgetBase
         _downLine = new Sparkline
         {
             Values = _downHistory,
-            Stroke = Sys.Br("Lb.Teal"),
-            Fill = Ui.A(Sys.C("Lb.Teal"), 0.13),
+            Stroke = Sys.Br("Eb.Teal"),
+            Fill = Ui.A(Sys.C("Eb.Teal"), 0.13),
             Thickness = 1.3,
             Smooth = true
         };
         _upLine = new Sparkline
         {
             Values = _upHistory,
-            Stroke = Sys.Br("Lb.Purple"),
+            Stroke = Sys.Br("Eb.Purple"),
             Fill = null,
             Thickness = 1.1,
             Smooth = true

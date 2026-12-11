@@ -289,8 +289,8 @@ public static class RenderHarness
                     Width = designW,
                     Height = designH,
                     CornerRadius = new CornerRadius(widget.Radius),
-                    Background = widget.Chrome ? Theme.Brush("Lb.Card") : null,
-                    BorderBrush = Theme.Brush("Lb.Line"),
+                    Background = widget.Chrome ? Theme.Brush("Eb.Card") : null,
+                    BorderBrush = Theme.Brush("Eb.Line"),
                     BorderThickness = new Thickness(widget.Chrome ? 0.8 : 0),
                     Child = widget
                 },
@@ -354,8 +354,8 @@ public static class RenderHarness
             Padding = new Thickness(0),
             Child = card
         };
-        host.SetResourceReference(Border.BackgroundProperty, "Lb.Panel");
-        host.SetResourceReference(Border.BorderBrushProperty, "Lb.DockBorder");
+        host.SetResourceReference(Border.BackgroundProperty, "Eb.Panel");
+        host.SetResourceReference(Border.BorderBrushProperty, "Eb.DockBorder");
         var canvas = new Grid { Width = width + 24, Height = 200, Background = Brushes.Transparent };
         canvas.Children.Add(host);
         card.Measure(new Size(width, double.PositiveInfinity));

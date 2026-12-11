@@ -23,8 +23,8 @@ public sealed class AiMeter : FrameworkElement
     {
         Height = height;
         MinWidth = 14;   // a shrunk tile keeps a stub of its bar
-        _track = Theme.Brush("Lb.Track");
-        _fill = fill ?? Theme.Brush("Lb.Green");
+        _track = Theme.Brush("Eb.Track");
+        _fill = fill ?? Theme.Brush("Eb.Green");
         VerticalAlignment = VerticalAlignment.Center;
     }
 
@@ -33,8 +33,8 @@ public sealed class AiMeter : FrameworkElement
         Vertical = vertical;
         Width = thickness;
         MinHeight = 12;   // a shrunk tile keeps a stub of its meter
-        _track = Theme.Brush("Lb.Track");
-        _fill = Theme.Brush("Lb.Green");
+        _track = Theme.Brush("Eb.Track");
+        _fill = Theme.Brush("Eb.Green");
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Stretch;
     }
@@ -97,7 +97,7 @@ public sealed class AiRowLine : Grid
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        _label = Ui.Text("", labelSize, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _label = Ui.Text("", labelSize, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         _label.FontFamily = Ui.TxtFont;
         _label.TextTrimming = TextTrimming.CharacterEllipsis;
         _label.VerticalAlignment = VerticalAlignment.Center;
@@ -112,7 +112,7 @@ public sealed class AiRowLine : Grid
             Children.Add(_meter);
         }
 
-        _reset = Ui.Text("", resetSize, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _reset = Ui.Text("", resetSize, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _reset.FontFamily = Ui.TxtFont;
         _reset.TextAlignment = TextAlignment.Right;
         _reset.HorizontalAlignment = HorizontalAlignment.Right;
@@ -121,7 +121,7 @@ public sealed class AiRowLine : Grid
         Grid.SetColumn(_reset, 2);
         Children.Add(_reset);
 
-        _value = Ui.Num("", valueSize, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("", valueSize, Theme.Brush("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _value.TextAlignment = TextAlignment.Right;
         _value.HorizontalAlignment = HorizontalAlignment.Right;
@@ -191,7 +191,7 @@ public sealed class AiColumns : Grid
             {
                 FontFamily = Ui.NumFont,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = Theme.Brush("Lb.Text"),
+                Foreground = Theme.Brush("Eb.Text"),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 TextAlignment = TextAlignment.Center,
                 TextWrapping = TextWrapping.NoWrap,
@@ -200,7 +200,7 @@ public sealed class AiColumns : Grid
             Grid.SetRow(value, 1);
             col.Children.Add(value);
 
-            var mode = Ui.Text("", 4.8, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+            var mode = Ui.Text("", 4.8, Theme.Brush("Eb.Text2"), FontWeights.Medium);
             mode.FontFamily = Ui.TxtFont;
             mode.HorizontalAlignment = HorizontalAlignment.Center;
             mode.TextAlignment = TextAlignment.Center;
@@ -213,7 +213,7 @@ public sealed class AiColumns : Grid
             Grid.SetRow(meter, 3);
             col.Children.Add(meter);
 
-            var label = Ui.Text("", 6.2, Theme.Brush("Lb.Text2"), FontWeights.SemiBold);
+            var label = Ui.Text("", 6.2, Theme.Brush("Eb.Text2"), FontWeights.SemiBold);
             label.FontFamily = Ui.TxtFont;
             label.HorizontalAlignment = HorizontalAlignment.Center;
             label.TextAlignment = TextAlignment.Center;
@@ -246,7 +246,7 @@ public sealed class AiColumns : Grid
         var number = percent ? compact[..^1] : compact;
         value.Inlines.Clear();
         value.Inlines.Add(new Run(number) { FontSize = narrow ? 6.6 : 7.3 });
-        if (percent) value.Inlines.Add(new Run("%") { FontSize = 4.4, Foreground = Theme.Brush("Lb.Text2") });
+        if (percent) value.Inlines.Add(new Run("%") { FontSize = 4.4, Foreground = Theme.Brush("Eb.Text2") });
         mode.Text = modeText;
     }
 
@@ -281,11 +281,11 @@ public sealed class AiStatLine : StackPanel
     {
         HorizontalAlignment = HorizontalAlignment.Stretch;
         Margin = new Thickness(0, 1.5, 0, 0);
-        _value = Ui.Num("", valueSize, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("", valueSize, Theme.Brush("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _value.HorizontalAlignment = HorizontalAlignment.Center;
         _value.TextAlignment = TextAlignment.Center;
-        _label = Ui.Text("", 5.2, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _label = Ui.Text("", 5.2, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _label.FontFamily = Ui.TxtFont;
         _label.HorizontalAlignment = HorizontalAlignment.Center;
         _label.TextAlignment = TextAlignment.Center;
@@ -323,7 +323,7 @@ internal static class AiPortrait
     public static Border Divider() => new()
     {
         Height = 0.7,
-        Background = Theme.Brush("Lb.Line"),
+        Background = Theme.Brush("Eb.Line"),
         Margin = new Thickness(3, 3.5, 3, 1)
     };
 }
@@ -563,11 +563,11 @@ public sealed class DeepseekBalanceTile : WidgetBase
             var line = new Grid { Height = i == 0 ? 13.5 : 11.5 };
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var label = Ui.Text("", 7.2, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+            var label = Ui.Text("", 7.2, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
             label.FontFamily = Ui.TxtFont;
             Grid.SetColumn(label, 0);
             line.Children.Add(label);
-            var value = Ui.Num("", i == 0 ? 9.4 : 8.0, Theme.Brush("Lb.Text"));
+            var value = Ui.Num("", i == 0 ? 9.4 : 8.0, Theme.Brush("Eb.Text"));
             value.FontFamily = Ui.NumFont;
             value.TextAlignment = TextAlignment.Right;
             value.HorizontalAlignment = HorizontalAlignment.Right;
@@ -657,11 +657,11 @@ public abstract class AiSessionTile : WidgetBase
         var top = new Grid();
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _label = Ui.Text("Session", 8.0, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _label = Ui.Text("Session", 8.0, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         _label.FontFamily = Ui.TxtFont;
         Grid.SetColumn(_label, 0);
         top.Children.Add(_label);
-        _reset = Ui.Text("", 6.6, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _reset = Ui.Text("", 6.6, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _reset.FontFamily = Ui.TxtFont;
         _reset.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(_reset, 1);
@@ -669,7 +669,7 @@ public abstract class AiSessionTile : WidgetBase
         Grid.SetRow(top, 0);
         col.Children.Add(top);
 
-        _value = Ui.Num("", 9.6, Theme.Brush("Lb.Text"));
+        _value = Ui.Num("", 9.6, Theme.Brush("Eb.Text"));
         _value.FontFamily = Ui.NumFont;
         _value.Margin = new Thickness(0, 0.5, 0, 0);
         Grid.SetRow(_value, 1);
@@ -685,13 +685,13 @@ public abstract class AiSessionTile : WidgetBase
         // portrait: badge, percent, bar, reset countdown
         _vertical = AiPortrait.Shell(brand, 21, out var body);
         var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        _vValue = Ui.Num("", 10.4, Theme.Brush("Lb.Text"));
+        _vValue = Ui.Num("", 10.4, Theme.Brush("Eb.Text"));
         _vValue.FontFamily = Ui.NumFont;
         _vValue.HorizontalAlignment = HorizontalAlignment.Center;
         stack.Children.Add(_vValue);
         _vMeter = new AiMeter(2.6) { Margin = new Thickness(2, 2.5, 2, 0) };
         stack.Children.Add(_vMeter);
-        _vReset = Ui.Text("", 5.6, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        _vReset = Ui.Text("", 5.6, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         _vReset.FontFamily = Ui.TxtFont;
         _vReset.HorizontalAlignment = HorizontalAlignment.Center;
         _vReset.Margin = new Thickness(0, 2.5, 0, 0);
@@ -836,7 +836,7 @@ public sealed class AiLimitsTile : WidgetBase
             Grid.SetColumn(badge, 0);
             Children.Add(badge);
 
-            var label = Ui.Text(name, labelSize, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+            var label = Ui.Text(name, labelSize, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
             label.FontFamily = Ui.TxtFont;
             label.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(label, 1);
@@ -846,7 +846,7 @@ public sealed class AiLimitsTile : WidgetBase
             Grid.SetColumn(_meter, 2);
             Children.Add(_meter);
 
-            _reset = Ui.Text("", 8.6, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+            _reset = Ui.Text("", 8.6, Theme.Brush("Eb.Text2"), FontWeights.Medium);
             _reset.FontFamily = Ui.TxtFont;
             _reset.VerticalAlignment = VerticalAlignment.Center;
             _reset.TextAlignment = TextAlignment.Right;
@@ -856,7 +856,7 @@ public sealed class AiLimitsTile : WidgetBase
             Grid.SetColumn(_reset, 3);
             Children.Add(_reset);
 
-            _value = Ui.Num("", 10.8, Theme.Brush("Lb.Text"));
+            _value = Ui.Num("", 10.8, Theme.Brush("Eb.Text"));
             _value.FontFamily = Ui.NumFont;
             _value.VerticalAlignment = VerticalAlignment.Center;
             _value.TextAlignment = TextAlignment.Right;

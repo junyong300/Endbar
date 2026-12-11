@@ -91,10 +91,10 @@ public sealed partial class SettingsWindow
                     s.ShowAppNames, v => s.ShowAppNames = v);
             case "appicons":
             {
-                var t = new LbToggle();
+                var t = new EbToggle();
                 t.Set(s.ShowAppIcons, false);
                 t.Changed += v => { s.ShowAppIcons = v; Commit(true); };
-                return Lb.Section("Appearance", Lb.Group(Lb.Row("Show app icons", t,
+                return Eb.Section("Appearance", Eb.Group(Eb.Row("Show app icons", t,
                     "Off: Endbar shows widgets only and leaves apps to the Windows taskbar.")));
             }
             case "previews":
@@ -136,7 +136,7 @@ public sealed partial class SettingsWindow
             case "calendars": return CalendarsPage();
             case "automations": return AutomationsPage();
             case "accounts": return AccountsPage();
-            default: return Lb.Caption("Nothing here yet.", 12.5, Lb.Txt2);
+            default: return Eb.Caption("Nothing here yet.", 12.5, Eb.Txt2);
         }
     }
 
@@ -144,7 +144,7 @@ public sealed partial class SettingsWindow
     {
         var s = SettingsStore.Current;
 
-        var shell = new LbSegmented(new[] { "Island", "Dock bar" }, s.Shell == ShellMode.Island ? 0 : 1);
+        var shell = new EbSegmented(new[] { "Island", "Dock bar" }, s.Shell == ShellMode.Island ? 0 : 1);
         shell.Changed += i =>
         {
             var next = i == 0 ? ShellMode.Island : ShellMode.Dock;
@@ -154,8 +154,8 @@ public sealed partial class SettingsWindow
             AppCommands.SwitchShellAction?.Invoke();
         };
 
-        var gap = new LbSlider(0, 24, s.IslandGap, 240) { Step = 1 };
-        var gapLabel = Lb.Text(Math.Round(s.IslandGap).ToString("0") + " px", 12, Lb.Txt2);
+        var gap = new EbSlider(0, 24, s.IslandGap, 240) { Step = 1 };
+        var gapLabel = Eb.Text(Math.Round(s.IslandGap).ToString("0") + " px", 12, Eb.Txt2);
         gapLabel.MinWidth = 48;
         gapLabel.TextAlignment = TextAlignment.Right;
         gap.Changed += v =>
@@ -165,12 +165,12 @@ public sealed partial class SettingsWindow
             Commit();
         };
 
-        var alerts = new LbToggle();
+        var alerts = new EbToggle();
         alerts.Set(s.UsageDropAlerts, false);
         alerts.Changed += v => { s.UsageDropAlerts = v; Commit(); };
 
-        var threshold = new LbSlider(0.2, 10, s.UsageDropThreshold, 240) { Step = 0.2 };
-        var thresholdLabel = Lb.Text(s.UsageDropThreshold.ToString("0.0") + "%", 12, Lb.Txt2);
+        var threshold = new EbSlider(0.2, 10, s.UsageDropThreshold, 240) { Step = 0.2 };
+        var thresholdLabel = Eb.Text(s.UsageDropThreshold.ToString("0.0") + "%", 12, Eb.Txt2);
         thresholdLabel.MinWidth = 48;
         thresholdLabel.TextAlignment = TextAlignment.Right;
         threshold.Changed += v =>
@@ -180,23 +180,23 @@ public sealed partial class SettingsWindow
             Commit();
         };
 
-        var huds = new LbToggle();
+        var huds = new EbToggle();
         huds.Set(s.IslandHuds, false);
         huds.Changed += v => { s.IslandHuds = v; Commit(); };
 
-        return Lb.V(14,
-            Lb.Section("Shell", Lb.Group(
-                Lb.Row("Show as", shell, "The island is the Dynamic-Island panel at the top of the screen; the dock bar is the classic edge dock."))),
-            Lb.Section("Island", Lb.Group(Lb.Row("Distance from the top", Lb.H(10, gap, gapLabel)))),
-            Lb.Section("HUDs", Lb.Group(Lb.Row("Volume, brightness and battery HUDs", huds, "Slide these out of the island instead of the Windows OSD."))),
-            Lb.Section("AI usage alerts", Lb.Group(
-                Lb.Row("Announce when a quota goes down", alerts, "Shows the window, the new value and how much it fell."),
-                Lb.Separator(),
-                Lb.Row("Smallest change to announce", Lb.H(10, threshold, thresholdLabel)))));
+        return Eb.V(14,
+            Eb.Section("Shell", Eb.Group(
+                Eb.Row("Show as", shell, "The island is the Dynamic-Island panel at the top of the screen; the dock bar is the classic edge dock."))),
+            Eb.Section("Island", Eb.Group(Eb.Row("Distance from the top", Eb.H(10, gap, gapLabel)))),
+            Eb.Section("HUDs", Eb.Group(Eb.Row("Volume, brightness and battery HUDs", huds, "Slide these out of the island instead of the Windows OSD."))),
+            Eb.Section("AI usage alerts", Eb.Group(
+                Eb.Row("Announce when a quota goes down", alerts, "Shows the window, the new value and how much it fell."),
+                Eb.Separator(),
+                Eb.Row("Smallest change to announce", Eb.H(10, threshold, thresholdLabel)))));
     }
-    private UIElement GeneralPage() => Lb.V(14, LaunchPage(), LanguagePage());
+    private UIElement GeneralPage() => Eb.V(14, LaunchPage(), LanguagePage());
 
-    private UIElement AppearancePage() => Lb.V(14,
+    private UIElement AppearancePage() => Eb.V(14,
         StylePage(),
         AccentPage(),
         AppearanceOptions());
@@ -204,9 +204,9 @@ public sealed partial class SettingsWindow
     private UIElement AppearanceOptions()
     {
         var s = SettingsStore.Current;
-        LbToggle MakeToggle(bool value, Action<bool> apply, bool rebuild = false)
+        EbToggle MakeToggle(bool value, Action<bool> apply, bool rebuild = false)
         {
-            var toggle = new LbToggle();
+            var toggle = new EbToggle();
             toggle.Set(value, false);
             toggle.Changed += v => { apply(v); Commit(rebuild); };
             return toggle;
@@ -215,12 +215,12 @@ public sealed partial class SettingsWindow
         var icons = MakeToggle(s.ShowAppIcons, v => s.ShowAppIcons = v, rebuild: true);
         var names = MakeToggle(s.ShowAppNames, v => s.ShowAppNames = v, rebuild: true);
         var previews = MakeToggle(s.ShowWindowPreviews, v => s.ShowWindowPreviews = v);
-        return Lb.Section("Dock contents", Lb.Group(
-            Lb.Row("Show app icons", icons, "Add pinned and running apps to the dock."),
-            Lb.Separator(),
-            Lb.Row("Show app names", names, "Show each app's name beneath its icon."),
-            Lb.Separator(),
-            Lb.Row("Show window previews", previews, "Preview open windows when you hover over an app.")));
+        return Eb.Section("Dock contents", Eb.Group(
+            Eb.Row("Show app icons", icons, "Add pinned and running apps to the dock."),
+            Eb.Separator(),
+            Eb.Row("Show app names", names, "Show each app's name beneath its icon."),
+            Eb.Separator(),
+            Eb.Row("Show window previews", previews, "Preview open windows when you hover over an app.")));
     }
 
     // ================================================================== generic pages
@@ -228,36 +228,36 @@ public sealed partial class SettingsWindow
     private UIElement TogglePage(string section, string label, string? note, bool value, Action<bool> set,
         bool rebuild = false)
     {
-        var toggle = new LbToggle();
+        var toggle = new EbToggle();
         toggle.Set(value, false);
         toggle.Changed += v =>
         {
             set(v);
             Commit(rebuild);
         };
-        return Lb.Section(section, Lb.Group(Lb.Row(label, toggle, note)));
+        return Eb.Section(section, Eb.Group(Eb.Row(label, toggle, note)));
     }
 
     private UIElement SegmentPage(string section, string label, string? note, string[] options, int index,
         Action<int> set, bool rebuild = false)
     {
-        var seg = new LbSegmented(options, index);
+        var seg = new EbSegmented(options, index);
         seg.Changed += i =>
         {
             set(i);
             Commit(rebuild);
         };
-        return Lb.Section(section, Lb.Group(Lb.Row(label, seg, note)));
+        return Eb.Section(section, Eb.Group(Eb.Row(label, seg, note)));
     }
 
     private UIElement SliderPage(string section, string label, double min, double max, double value, string unit,
         Action<double> set, bool rebuild = false, double step = 1)
     {
-        var valueLabel = Lb.Text(Format(value, unit), 12, Lb.Txt2);
+        var valueLabel = Eb.Text(Format(value, unit), 12, Eb.Txt2);
         valueLabel.MinWidth = 48;
         valueLabel.TextAlignment = TextAlignment.Right;
 
-        var slider = new LbSlider(min, max, value, 240) { Step = step };
+        var slider = new EbSlider(min, max, value, 240) { Step = step };
         slider.Changed += v =>
         {
             valueLabel.Text = Format(v, unit);
@@ -265,8 +265,8 @@ public sealed partial class SettingsWindow
             Commit(rebuild);
         };
 
-        var control = Lb.H(10, slider, valueLabel);
-        return Lb.Section(section, Lb.Group(Lb.Row(label, control)));
+        var control = Eb.H(10, slider, valueLabel);
+        return Eb.Section(section, Eb.Group(Eb.Row(label, control)));
     }
 
     private static string Format(double v, string unit) => unit switch
@@ -283,17 +283,17 @@ public sealed partial class SettingsWindow
     {
         var s = SettingsStore.Current;
         int index = s.Size switch { DockSize.S => 0, DockSize.L => 2, _ => 1 };
-        var seg = new LbSegmented(new[] { "Small", "Medium", "Large" }, index);
+        var seg = new EbSegmented(new[] { "Small", "Medium", "Large" }, index);
         seg.Changed += i =>
         {
             s.Size = i switch { 0 => DockSize.S, 2 => DockSize.L, _ => DockSize.M };
             Commit(rebuildDock: true);
         };
 
-        return Lb.V(14,
-            Lb.Section("Dock size", Lb.Group(Lb.Row("Size", seg,
+        return Eb.V(14,
+            Eb.Section("Dock size", Eb.Group(Eb.Row("Size", seg,
                 "Size of the dock and its widgets. Vertical docks gain extra width for readability."))),
-            Lb.Caption("The dock resizes immediately — no restart needed."));
+            Eb.Caption("The dock resizes immediately — no restart needed."));
     }
 
     private UIElement PositionPage()
@@ -301,13 +301,13 @@ public sealed partial class SettingsWindow
         var s = SettingsStore.Current;
         var edges = new[] { DockEdge.Bottom, DockEdge.Top, DockEdge.Left, DockEdge.Right };
         int index = Math.Max(0, Array.IndexOf(edges, s.Edge));
-        var seg = new LbSegmented(new[] { "Bottom", "Top", "Left", "Right" }, index);
+        var seg = new EbSegmented(new[] { "Bottom", "Top", "Left", "Right" }, index);
         seg.Changed += i =>
         {
             s.Edge = edges[Math.Clamp(i, 0, edges.Length - 1)];
             Commit(rebuildDock: true);
         };
-        return Lb.Section("Dock position", Lb.Group(Lb.Row("Screen edge", seg,
+        return Eb.Section("Dock position", Eb.Group(Eb.Row("Screen edge", seg,
             "Bottom and top dock horizontally; left and right dock vertically. Widget cards open on the opposite side of the bar.")));
     }
 
@@ -315,13 +315,13 @@ public sealed partial class SettingsWindow
     {
         var s = SettingsStore.Current;
         bool vertical = s.IsVertical;
-        var seg = new LbSegmented(new[] { "Auto", vertical ? "Full height" : "Full width" }, s.FullWidth ? 1 : 0);
+        var seg = new EbSegmented(new[] { "Auto", vertical ? "Full height" : "Full width" }, s.FullWidth ? 1 : 0);
         seg.Changed += i =>
         {
             s.FullWidth = i == 1;
             Commit();
         };
-        return Lb.Section(vertical ? "Dock length" : "Dock width", Lb.Group(Lb.Row(vertical ? "Length" : "Width", seg,
+        return Eb.Section(vertical ? "Dock length" : "Dock width", Eb.Group(Eb.Row(vertical ? "Length" : "Width", seg,
             vertical
                 ? "Drag either end of the dock to set a custom length; double-click an end to reset. Full height stretches along the screen edge."
                 : "Drag either end of the dock to set a custom width; double-click an end to reset. Full width stretches across the screen.")));
@@ -332,14 +332,14 @@ public sealed partial class SettingsWindow
     {
         var s = SettingsStore.Current;
 
-        var toggle = new LbToggle();
+        var toggle = new EbToggle();
         toggle.Set(s.Magnification, false);
         toggle.Changed += v => { s.Magnification = v; Commit(); };
 
-        var valueLabel = Lb.Text(s.MagnifyScale.ToString("0.00") + "×", 12, Lb.Txt2);
+        var valueLabel = Eb.Text(s.MagnifyScale.ToString("0.00") + "×", 12, Eb.Txt2);
         valueLabel.MinWidth = 48;
         valueLabel.TextAlignment = TextAlignment.Right;
-        var slider = new LbSlider(1.0, 2.0, s.MagnifyScale, 240) { Step = 0.05 };
+        var slider = new EbSlider(1.0, 2.0, s.MagnifyScale, 240) { Step = 0.05 };
         slider.Changed += v =>
         {
             s.MagnifyScale = Math.Round(v, 2);
@@ -347,9 +347,9 @@ public sealed partial class SettingsWindow
             Commit();
         };
 
-        return Lb.V(14,
-            Lb.Section("Magnification", Lb.Group(Lb.Row("Enable magnification", toggle))),
-            Lb.Section("Strength", Lb.Group(Lb.Row("Scale", Lb.H(10, slider, valueLabel)))));
+        return Eb.V(14,
+            Eb.Section("Magnification", Eb.Group(Eb.Row("Enable magnification", toggle))),
+            Eb.Section("Strength", Eb.Group(Eb.Row("Scale", Eb.H(10, slider, valueLabel)))));
     }
 
     private UIElement DisplaysPage()
@@ -357,23 +357,23 @@ public sealed partial class SettingsWindow
         var s = SettingsStore.Current;
         string mode = (s.DisplayMode ?? "main").ToLowerInvariant();
         int index = mode switch { "all" => 1, "this" => 2, _ => 0 };
-        var seg = new LbSegmented(new[] { "Main display", "All displays", "This display" }, index);
+        var seg = new EbSegmented(new[] { "Main display", "All displays", "This display" }, index);
         seg.Changed += i =>
         {
             s.DisplayMode = i switch { 1 => "all", 2 => "this", _ => "main" };
             Commit();
         };
-        return Lb.V(14,
-            Lb.Section("Displays", Lb.Group(Lb.Row("Show on", seg,
+        return Eb.V(14,
+            Eb.Section("Displays", Eb.Group(Eb.Row("Show on", seg,
                 "Where the dock and its panels appear."))),
-            Lb.Caption("Moving the dock to another display updates the bar immediately."));
+            Eb.Caption("Moving the dock to another display updates the bar immediately."));
     }
 
     private UIElement TaskbarPage()
     {
         var s = SettingsStore.Current;
         int index = s.Taskbar switch { TaskbarMode.Hidden => 1, TaskbarMode.AutoHide => 2, _ => 0 };
-        var seg = new LbSegmented(new[] { "Off", "Hidden", "Auto-hide" }, index);
+        var seg = new EbSegmented(new[] { "Off", "Hidden", "Auto-hide" }, index);
         seg.Changed += i =>
         {
             s.Taskbar = i switch { 1 => TaskbarMode.Hidden, 2 => TaskbarMode.AutoHide, _ => TaskbarMode.Off };
@@ -385,9 +385,9 @@ public sealed partial class SettingsWindow
             catch (Exception ex) { Info(ex.Message); }
             Commit();
         };
-        return Lb.V(14,
-            Lb.Section("Windows taskbar", Lb.Group(Lb.Row("Windows taskbar", seg))),
-            Lb.Caption("Hiding the Windows taskbar also hides Start and the system tray. " +
+        return Eb.V(14,
+            Eb.Section("Windows taskbar", Eb.Group(Eb.Row("Windows taskbar", seg))),
+            Eb.Caption("Hiding the Windows taskbar also hides Start and the system tray. " +
                        "Endbar restores it when it quits."));
     }
 
@@ -397,15 +397,15 @@ public sealed partial class SettingsWindow
         var codes = new[] { "system", "en", "es", "de", "ja", "zh" };
         string current = GetPref("language", "system");
         int index = Math.Max(0, Array.IndexOf(codes, current));
-        var seg = new LbSegmented(langs, index);
+        var seg = new EbSegmented(langs, index);
         seg.Changed += i =>
         {
             SetPref("language", codes[i]);
             Commit();
         };
-        return Lb.V(14,
-            Lb.Section("Language", Lb.Group(Lb.Row("Language", seg))),
-            Lb.Caption("Languages are applied when Endbar restarts."));
+        return Eb.V(14,
+            Eb.Section("Language", Eb.Group(Eb.Row("Language", seg))),
+            Eb.Caption("Languages are applied when Endbar restarts."));
     }
 
     // ================================================================== style
@@ -438,9 +438,9 @@ public sealed partial class SettingsWindow
             };
             wrap.Children.Add(card);
         }
-        return Lb.V(14,
-            Lb.Section("Dock style", wrap),
-            Lb.Caption("Styles retint the dock, the widget picker and this window straight away. " +
+        return Eb.V(14,
+            Eb.Section("Dock style", wrap),
+            Eb.Caption("Styles retint the dock, the widget picker and this window straight away. " +
                        "Glass styles sample the wallpaper behind the dock."));
     }
 
@@ -454,7 +454,7 @@ public sealed partial class SettingsWindow
             Background = background,
             ClipToBounds = true
         };
-        Lb.Clip(preview, 7);
+        Eb.Clip(preview, 7);
 
         var miniBar = new Border
         {
@@ -482,7 +482,7 @@ public sealed partial class SettingsWindow
                 Width = 7,
                 Height = 7,
                 CornerRadius = new CornerRadius(2),
-                Background = Lb.Hex(hex),
+                Background = Eb.Hex(hex),
                 Margin = new Thickness(2, 0, 2, 0)
             };
             icons.Children.Add(dot);
@@ -490,7 +490,7 @@ public sealed partial class SettingsWindow
         miniBar.Child = icons;
         preview.Child = miniBar;
 
-        var label = Lb.Text(entry.Name, 12, selected ? Lb.Txt : Lb.Txt2,
+        var label = Eb.Text(entry.Name, 12, selected ? Eb.Txt : Eb.Txt2,
             selected ? FontWeights.SemiBold : FontWeights.Normal, TextAlignment.Center);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.Margin = new Thickness(0, 7, 0, 0);
@@ -502,13 +502,13 @@ public sealed partial class SettingsWindow
             Padding = new Thickness(6, 6, 6, 8),
             CornerRadius = new CornerRadius(10),
             BorderThickness = new Thickness(selected ? 2 : 1),
-            BorderBrush = selected ? Lb.AccentBrush : Lb.B(Lb.LineKey),
+            BorderBrush = selected ? Eb.AccentBrush : Eb.B(Eb.LineKey),
             Cursor = Cursors.Hand,
-            Child = Lb.V(0, preview, label)
+            Child = Eb.V(0, preview, label)
         };
-        Lb.Bg(card, Lb.CardKey);
-        card.MouseEnter += (_, _) => { if (!selected) card.SetResourceReference(Border.BackgroundProperty, Lb.HoverKey); };
-        card.MouseLeave += (_, _) => { if (!selected) card.SetResourceReference(Border.BackgroundProperty, Lb.CardKey); };
+        Eb.Bg(card, Eb.CardKey);
+        card.MouseEnter += (_, _) => { if (!selected) card.SetResourceReference(Border.BackgroundProperty, Eb.HoverKey); };
+        card.MouseLeave += (_, _) => { if (!selected) card.SetResourceReference(Border.BackgroundProperty, Eb.CardKey); };
         return card;
     }
 
@@ -552,7 +552,7 @@ public sealed partial class SettingsWindow
                 Width = 30,
                 Height = 30,
                 CornerRadius = new CornerRadius(15),
-                Background = Lb.Hex(hex)
+                Background = Eb.Hex(hex)
             };
             var ring = new Border
             {
@@ -560,7 +560,7 @@ public sealed partial class SettingsWindow
                 Height = 38,
                 CornerRadius = new CornerRadius(19),
                 BorderThickness = new Thickness(selected ? 2 : 1),
-                BorderBrush = selected ? Lb.AccentBrush : Lb.B(Lb.LineKey),
+                BorderBrush = selected ? Eb.AccentBrush : Eb.B(Eb.LineKey),
                 Padding = new Thickness(3),
                 Child = dot,
                 Cursor = Cursors.Hand
@@ -580,8 +580,8 @@ public sealed partial class SettingsWindow
             wrap.Children.Add(cell);
         }
 
-        var hexField = new LbTextField(current, "#0A84FF", 130, mono: true);
-        var apply = Lb.AccentButton("Apply", () =>
+        var hexField = new EbTextField(current, "#0A84FF", 130, mono: true);
+        var apply = Eb.AccentButton("Apply", () =>
         {
             var parsed = Theme.ParseColor(hexField.Text.Trim(), Colors.Transparent);
             if (parsed == Colors.Transparent) return;
@@ -589,10 +589,10 @@ public sealed partial class SettingsWindow
             CommitTheme();
         });
 
-        return Lb.V(14,
-            Lb.Section("Accent colour", wrap),
-            Lb.Section("Custom", Lb.Group(Lb.Row("Hex value", Lb.H(8, hexField, apply)))),
-            Lb.Caption("The accent tints selection, highlights and controls in every style."));
+        return Eb.V(14,
+            Eb.Section("Accent colour", wrap),
+            Eb.Section("Custom", Eb.Group(Eb.Row("Hex value", Eb.H(8, hexField, apply)))),
+            Eb.Caption("The accent tints selection, highlights and controls in every style."));
     }
 
     // ================================================================== widgets
@@ -604,7 +604,7 @@ public sealed partial class SettingsWindow
 
         if (s.Widgets.Count == 0)
         {
-            var empty = Lb.Caption("No widgets on the bar yet. Open the picker to add some.", 12.5, Lb.Txt2);
+            var empty = Eb.Caption("No widgets on the bar yet. Open the picker to add some.", 12.5, Eb.Txt2);
             empty.Margin = new Thickness(12, 12, 12, 12);
             stack.Children.Add(empty);
         }
@@ -613,19 +613,19 @@ public sealed partial class SettingsWindow
             for (int i = 0; i < s.Widgets.Count; i++)
             {
                 stack.Children.Add(WidgetRow(s.Widgets[i], i, s.Widgets.Count));
-                if (i < s.Widgets.Count - 1) stack.Children.Add(Lb.Separator());
+                if (i < s.Widgets.Count - 1) stack.Children.Add(Eb.Separator());
             }
         }
 
-        var actions = Lb.H(10,
-            Lb.AccentButton("Open picker", () =>
+        var actions = Eb.H(10,
+            Eb.AccentButton("Open picker", () =>
             {
                 try { AppCommands.OpenPicker(); } catch (Exception ex) { Info(ex.Message); }
             }),
-            Lb.Caption("Add, remove and preview every widget from the picker.", 12, Lb.Txt2));
+            Eb.Caption("Add, remove and preview every widget from the picker.", 12, Eb.Txt2));
 
-        return Lb.V(14,
-            Lb.Section("On the bar", Lb.Card(stack)),
+        return Eb.V(14,
+            Eb.Section("On the bar", Eb.Card(stack)),
             actions);
     }
 
@@ -646,15 +646,15 @@ public sealed partial class SettingsWindow
         }
 
         var label = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        label.Children.Add(Lb.Text(name, 13, Lb.Txt));
-        label.Children.Add(Lb.Text(category, 11, Lb.Txt3));
+        label.Children.Add(Eb.Text(name, 13, Eb.Txt));
+        label.Children.Add(Eb.Text(category, 11, Eb.Txt3));
 
-        var up = Lb.IconButton(LbIcons.Mini("up", Lb.B(Lb.Txt2), 12), () => MoveWidget(index, -1), 26);
-        var down = Lb.IconButton(LbIcons.Mini("down", Lb.B(Lb.Txt2), 12), () => MoveWidget(index, 1), 26);
-        var remove = Lb.IconButton(LbIcons.Mini("trash", Lb.B(Lb.Txt2), 12), () => RemoveWidget(index), 26);
-        remove.MouseEnter += (_, _) => remove.SetResourceReference(Border.BackgroundProperty, Lb.HoverKey);
+        var up = Eb.IconButton(EbIcons.Mini("up", Eb.B(Eb.Txt2), 12), () => MoveWidget(index, -1), 26);
+        var down = Eb.IconButton(EbIcons.Mini("down", Eb.B(Eb.Txt2), 12), () => MoveWidget(index, 1), 26);
+        var remove = Eb.IconButton(EbIcons.Mini("trash", Eb.B(Eb.Txt2), 12), () => RemoveWidget(index), 26);
+        remove.MouseEnter += (_, _) => remove.SetResourceReference(Border.BackgroundProperty, Eb.HoverKey);
 
-        var buttons = Lb.H(2, up, down, remove);
+        var buttons = Eb.H(2, up, down, remove);
         var row = new Grid { MinHeight = 46 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -703,7 +703,7 @@ public sealed partial class SettingsWindow
 
         if (s.Calendars.Count == 0)
         {
-            var empty = Lb.Caption("No calendars yet. Paste an iCal or webcal URL to subscribe.", 12.5, Lb.Txt2);
+            var empty = Eb.Caption("No calendars yet. Paste an iCal or webcal URL to subscribe.", 12.5, Eb.Txt2);
             empty.Margin = new Thickness(12, 12, 12, 12);
             stack.Children.Add(empty);
         }
@@ -712,12 +712,12 @@ public sealed partial class SettingsWindow
             for (int i = 0; i < s.Calendars.Count; i++)
             {
                 stack.Children.Add(CalendarRow(s.Calendars[i], i, s.Calendars.Count));
-                if (i < s.Calendars.Count - 1) stack.Children.Add(Lb.Separator());
+                if (i < s.Calendars.Count - 1) stack.Children.Add(Eb.Separator());
             }
         }
 
-        var url = new LbTextField("", "https://example.com/calendar.ics", 330);
-        var add = Lb.Button("Add calendar", () =>
+        var url = new EbTextField("", "https://example.com/calendar.ics", 330);
+        var add = Eb.Button("Add calendar", () =>
         {
             string value = (url.Text ?? "").Trim();
             if (value.Length == 0) return;
@@ -732,10 +732,10 @@ public sealed partial class SettingsWindow
             ShowPage("calendars");
         });
 
-        return Lb.V(14,
-            Lb.Section("iCal calendars", Lb.Card(stack)),
-            Lb.Section("Add a calendar", Lb.Group(Lb.Row("Feed URL", Lb.H(10, url, add)))),
-            Lb.Caption("Works with Google, Outlook, iCloud and any published .ics feed. " +
+        return Eb.V(14,
+            Eb.Section("iCal calendars", Eb.Card(stack)),
+            Eb.Section("Add a calendar", Eb.Group(Eb.Row("Feed URL", Eb.H(10, url, add)))),
+            Eb.Caption("Works with Google, Outlook, iCloud and any published .ics feed. " +
                        "Click a colour dot to cycle it."));
     }
 
@@ -749,7 +749,7 @@ public sealed partial class SettingsWindow
             Width = 16,
             Height = 16,
             CornerRadius = new CornerRadius(8),
-            Background = Lb.Hex(color),
+            Background = Eb.Hex(color),
             VerticalAlignment = VerticalAlignment.Center,
             Cursor = Cursors.Hand
         };
@@ -762,15 +762,15 @@ public sealed partial class SettingsWindow
             ShowPage("calendars");
         };
 
-        var name = new LbTextField(source.Name, "Name", 150);
+        var name = new EbTextField(source.Name, "Name", 150);
         name.Changed += text => source.Name = text;
         name.Committed += () => Commit();
 
-        var url = new LbTextField(source.Url, "https://example.com/calendar.ics");
+        var url = new EbTextField(source.Url, "https://example.com/calendar.ics");
         url.Changed += text => source.Url = text;
         url.Committed += () => Commit();
 
-        var remove = Lb.IconButton(LbIcons.Mini("trash", Lb.B(Lb.Txt2), 12), () =>
+        var remove = Eb.IconButton(EbIcons.Mini("trash", Eb.B(Eb.Txt2), 12), () =>
         {
             s.Calendars.Remove(source);
             Commit();
@@ -804,9 +804,9 @@ public sealed partial class SettingsWindow
     {
         var a = SettingsStore.Current.Automations;
 
-        LbToggle Toggle(bool value, Action<bool> apply)
+        EbToggle Toggle(bool value, Action<bool> apply)
         {
-            var t = new LbToggle();
+            var t = new EbToggle();
             t.Set(value, false);
             t.Changed += v => { apply(v); Commit(); };
             return t;
@@ -823,22 +823,22 @@ public sealed partial class SettingsWindow
         var from = TimeField(quiet.From, text => quiet.From = text);
         var to = TimeField(quiet.To, text => quiet.To = text);
 
-        return Lb.V(14,
-            Lb.Section("Automations", Lb.Group(
-                Lb.Row("Pause music before meetings", music),
-                Lb.Row("Warn before an AI limit runs out", aiWarn),
-                Lb.Row("Remind before a plan renews", renewal),
-                Lb.Row("Review requests → to-dos", reviews))),
-            Lb.Section("Quiet hours", Lb.Group(
-                Lb.Row("Enable quiet hours", quietOn),
-                Lb.Row("From", from),
-                Lb.Row("To", to))),
-            Lb.Caption("Quiet hours silence widget notifications between the two times."));
+        return Eb.V(14,
+            Eb.Section("Automations", Eb.Group(
+                Eb.Row("Pause music before meetings", music),
+                Eb.Row("Warn before an AI limit runs out", aiWarn),
+                Eb.Row("Remind before a plan renews", renewal),
+                Eb.Row("Review requests → to-dos", reviews))),
+            Eb.Section("Quiet hours", Eb.Group(
+                Eb.Row("Enable quiet hours", quietOn),
+                Eb.Row("From", from),
+                Eb.Row("To", to))),
+            Eb.Caption("Quiet hours silence widget notifications between the two times."));
     }
 
     private UIElement TimeField(string value, Action<string> set)
     {
-        var field = new LbTextField(value, "22:00", 82, mono: true);
+        var field = new EbTextField(value, "22:00", 82, mono: true);
         field.Changed += text => set(text ?? "");
         field.Committed += () =>
         {
@@ -868,7 +868,7 @@ public sealed partial class SettingsWindow
     private UIElement AccountsPage()
     {
         var stack = new StackPanel();
-        var aiButton = Lb.AccentButton("Configure AI agents…", () => SetupWindow.ShowSingleton());
+        var aiButton = Eb.AccentButton("Configure AI agents…", () => SetupWindow.ShowSingleton());
 
         // Used vs left: swaps every AI tile's numbers, bars and wording.
         var usedButton = AiMeasureOption("Used", AiUsageMeasure.Used);
@@ -878,24 +878,24 @@ public sealed partial class SettingsWindow
         measureRow.Children.Add(usedButton);
         measureRow.Children.Add(leftButton);
 
-        var aiIntro = Lb.V(6,
-            Lb.Text("AI usage accounts", 14, Lb.Txt, FontWeights.SemiBold),
-            Lb.Caption("Sign in again, add or replace provider credentials, and refresh usage status for Claude, Codex, OpenCode Go and Antigravity.", 11, Lb.Txt3),
-            Lb.Caption("Show AI quota as consumed or as still available:", 11, Lb.Txt3),
+        var aiIntro = Eb.V(6,
+            Eb.Text("AI usage accounts", 14, Eb.Txt, FontWeights.SemiBold),
+            Eb.Caption("Sign in again, add or replace provider credentials, and refresh usage status for Claude, Codex, OpenCode Go and Antigravity.", 11, Eb.Txt3),
+            Eb.Caption("Show AI quota as consumed or as still available:", 11, Eb.Txt3),
             measureRow,
             aiButton);
-        stack.Children.Add(Lb.Card(aiIntro));
+        stack.Children.Add(Eb.Card(aiIntro));
         stack.Children.Add(new Border { Height = 12 });
         for (int i = 0; i < Services.Length; i++)
         {
             var (id, name, hint) = Services[i];
             stack.Children.Add(AccountRow(id, name, hint));
-            if (i < Services.Length - 1) stack.Children.Add(Lb.Separator());
+            if (i < Services.Length - 1) stack.Children.Add(Eb.Separator());
         }
 
-        return Lb.V(14,
-            Lb.Section("Connected services", Lb.Card(stack)),
-            Lb.Caption("Keys are stored locally in %APPDATA%\\Endbar\\settings.json and are only " +
+        return Eb.V(14,
+            Eb.Section("Connected services", Eb.Card(stack)),
+            Eb.Caption("Keys are stored locally in %APPDATA%\\Endbar\\settings.json and are only " +
                        "used to read the numbers your widgets show."));
     }
 
@@ -905,10 +905,10 @@ public sealed partial class SettingsWindow
         bool active = SettingsStore.Current.AiUsage == mode;
         var button = new Button
         {
-            Content = Lb.Text(text, 11.5, active ? Lb.Txt : Lb.Txt2, FontWeights.Medium),
+            Content = Eb.Text(text, 11.5, active ? Eb.Txt : Eb.Txt2, FontWeights.Medium),
             Padding = new Thickness(12, 5, 12, 5),
             BorderThickness = new Thickness(0),
-            Background = active ? Lb.B("Lb.Accent") : Lb.B("Lb.Hover"),
+            Background = active ? Eb.B("Eb.Accent") : Eb.B("Eb.Hover"),
             Cursor = Cursors.Hand
         };
         button.Click += (_, _) =>
@@ -929,33 +929,33 @@ public sealed partial class SettingsWindow
         {
             Width = 7,
             Height = 7,
-            Fill = key.Length > 0 ? Lb.B("Lb.Green") : Lb.B("Lb.Text3"),
+            Fill = key.Length > 0 ? Eb.B("Eb.Green") : Eb.B("Eb.Text3"),
             VerticalAlignment = VerticalAlignment.Center
         };
-        var statusText = Lb.Text(key.Length > 0 ? "Connected" : "Not connected", 11,
-            key.Length > 0 ? Lb.Txt2 : Lb.Txt3);
-        var status = Lb.H(5, dot, statusText);
+        var statusText = Eb.Text(key.Length > 0 ? "Connected" : "Not connected", 11,
+            key.Length > 0 ? Eb.Txt2 : Eb.Txt3);
+        var status = Eb.H(5, dot, statusText);
 
         var title = new Grid();
         title.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         title.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var nameText = Lb.Text(name, 13, Lb.Txt, FontWeights.Medium);
+        var nameText = Eb.Text(name, 13, Eb.Txt, FontWeights.Medium);
         title.Children.Add(nameText);
         Grid.SetColumn(status, 1);
         title.Children.Add(status);
 
-        var field = new LbTextField(key, "Paste your key…", 300, mono: true);
+        var field = new EbTextField(key, "Paste your key…", 300, mono: true);
         field.Changed += text =>
         {
             SetKey(service, text ?? "");
             bool on = (text ?? "").Trim().Length > 0;
-            dot.Fill = on ? Lb.B("Lb.Green") : Lb.B("Lb.Text3");
+            dot.Fill = on ? Eb.B("Eb.Green") : Eb.B("Eb.Text3");
             statusText.Text = on ? "Connected" : "Not connected";
-            statusText.Foreground = on ? Lb.B(Lb.Txt2) : Lb.B(Lb.Txt3);
+            statusText.Foreground = on ? Eb.B(Eb.Txt2) : Eb.B(Eb.Txt3);
         };
         field.Committed += () => Commit();
 
-        var paste = Lb.Button("Paste key", () =>
+        var paste = Eb.Button("Paste key", () =>
         {
             try
             {
@@ -964,18 +964,18 @@ public sealed partial class SettingsWindow
                 field.Text = clip;
                 SetKey(service, clip);
                 bool on = clip.Length > 0;
-                dot.Fill = on ? Lb.B("Lb.Green") : Lb.B("Lb.Text3");
+                dot.Fill = on ? Eb.B("Eb.Green") : Eb.B("Eb.Text3");
                 statusText.Text = on ? "Connected" : "Not connected";
                 Commit();
             }
             catch (Exception ex) { Info(ex.Message); }
         });
 
-        var body = Lb.H(8, field, paste);
-        var caption = Lb.Caption(hint, 11, Lb.Txt3);
+        var body = Eb.H(8, field, paste);
+        var caption = Eb.Caption(hint, 11, Eb.Txt3);
         caption.Margin = new Thickness(0, 3, 0, 0);
 
-        var cell = Lb.V(4, title, body, caption);
+        var cell = Eb.V(4, title, body, caption);
         cell.Margin = new Thickness(12, 10, 12, 10);
         return cell;
     }
@@ -1025,37 +1025,37 @@ public sealed partial class SettingsWindow
 
         var logo = LoadLogo(58);
         var heading = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        heading.Children.Add(Lb.Text("Endbar", 20, Lb.Txt, FontWeights.SemiBold));
-        var version = Lb.Text("Version 1.2.19 · Windows 11", 12, Lb.Txt2);
+        heading.Children.Add(Eb.Text("Endbar", 20, Eb.Txt, FontWeights.SemiBold));
+        var version = Eb.Text("Version 1.2.19 · Windows 11", 12, Eb.Txt2);
         version.Margin = new Thickness(0, 3, 0, 0);
         heading.Children.Add(version);
 
-        var header = Lb.H(14, logo, heading);
+        var header = Eb.H(14, logo, heading);
 
-        var keyField = new LbTextField(activation.Key, "XXXX-XXXX-XXXX-XXXX", 220, mono: true);
-        var status = Lb.Text(activation.Active ? "Activated" : "Not activated", 12,
-            activation.Active ? Lb.Txt : Lb.Txt2);
+        var keyField = new EbTextField(activation.Key, "XXXX-XXXX-XXXX-XXXX", 220, mono: true);
+        var status = Eb.Text(activation.Active ? "Activated" : "Not activated", 12,
+            activation.Active ? Eb.Txt : Eb.Txt2);
 
-        var activate = Lb.AccentButton("Activate", () =>
+        var activate = Eb.AccentButton("Activate", () =>
         {
             activation.Key = (keyField.Text ?? "").Trim();
             activation.Active = activation.Key.Length > 0;
             status.Text = activation.Active ? "Activated" : "Not activated";
-            status.Foreground = activation.Active ? Lb.B(Lb.Txt) : Lb.B(Lb.Txt2);
+            status.Foreground = activation.Active ? Eb.B(Eb.Txt) : Eb.B(Eb.Txt2);
             Commit();
         });
 
         var links = new StackPanel();
         links.Children.Add(LinkRow("Documentation", "https://Endbar.xyz/docs"));
-        links.Children.Add(Lb.Separator());
+        links.Children.Add(Eb.Separator());
         links.Children.Add(LinkRow("Changelog", "https://Endbar.xyz/changelog"));
-        links.Children.Add(Lb.Separator());
+        links.Children.Add(Eb.Separator());
         links.Children.Add(LinkRow("Send feedback", "mailto:hello@Endbar.xyz"));
-        links.Children.Add(Lb.Separator());
+        links.Children.Add(Eb.Separator());
         links.Children.Add(LinkRow("Website", "https://Endbar.xyz"));
 
-        var updateStatus = Lb.Text("You're running the latest version.", 12, Lb.Txt2);
-        var check = Lb.Button("Check for updates", () =>
+        var updateStatus = Eb.Text("You're running the latest version.", 12, Eb.Txt2);
+        var check = Eb.Button("Check for updates", () =>
         {
             updateStatus.Text = "Endbar 0.1.0 is the latest version.";
         });
@@ -1064,15 +1064,15 @@ public sealed partial class SettingsWindow
         updateStatus.Margin = new Thickness(0, 7, 0, 0);
         updateRow.Children.Add(updateStatus);
 
-        return Lb.V(14,
-            Lb.Section("Endbar", Lb.Card(header, 12, new Thickness(16))),
-            Lb.Caption("Endbar: live widgets that sit alongside the Windows taskbar."));
+        return Eb.V(14,
+            Eb.Section("Endbar", Eb.Card(header, 12, new Thickness(16))),
+            Eb.Caption("Endbar: live widgets that sit alongside the Windows taskbar."));
     }
 
     private UIElement LinkRow(string label, string url)
     {
-        var open = Lb.Link("Open", () => Open(url));
-        return Lb.Row(label, open);
+        var open = Eb.Link("Open", () => Open(url));
+        return Eb.Row(label, open);
     }
 
     /// <summary>Launch at startup, backed by the per-user Run key rather than a stored flag.</summary>
@@ -1082,10 +1082,10 @@ public sealed partial class SettingsWindow
         bool actual = StartupRegistration.IsEnabled();
         if (s.LaunchAtStartup != actual) s.LaunchAtStartup = actual;
 
-        var toggle = new LbToggle();
+        var toggle = new EbToggle();
         toggle.Set(actual, false);
-        var status = Lb.Text(actual ? "Endbar starts when you sign in." : "Endbar starts only when you open it.",
-            11, Lb.Txt3);
+        var status = Eb.Text(actual ? "Endbar starts when you sign in." : "Endbar starts only when you open it.",
+            11, Eb.Txt3);
         var command = StartupRegistration.RegisteredCommand();
 
         toggle.Changed += v =>
@@ -1102,21 +1102,21 @@ public sealed partial class SettingsWindow
         };
 
         var content = new StackPanel();
-        content.Children.Add(Lb.Row("Start with Windows", toggle));
+        content.Children.Add(Eb.Row("Start with Windows", toggle));
         var inner = new StackPanel();
         inner.Margin = new Thickness(12, 6, 12, 6);
         inner.Children.Add(status);
         if (command is { Length: > 0 })
         {
-            var hint = Lb.Caption("Runs: " + command, 10, Lb.Txt3);
+            var hint = Eb.Caption("Runs: " + command, 10, Eb.Txt3);
             hint.TextTrimming = TextTrimming.CharacterEllipsis;
             inner.Children.Add(hint);
         }
         content.Children.Add(inner);
 
-        return Lb.V(14,
-            Lb.Section("General", Lb.Card(content)),
-            Lb.Caption("The entry lives in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run and " +
+        return Eb.V(14,
+            Eb.Section("General", Eb.Card(content)),
+            Eb.Caption("The entry lives in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run and " +
                        "needs no administrator rights."));
     }
 
@@ -1126,7 +1126,7 @@ public sealed partial class SettingsWindow
         var updates = UpdateService.I;
         var s = SettingsStore.Current;
 
-        var current = Lb.Row("Current version", Lb.Text("Endbar " + updates.Current, 12.5, Lb.Txt2));
+        var current = Eb.Row("Current version", Eb.Text("Endbar " + updates.Current, 12.5, Eb.Txt2));
         var source = new TextBox
         {
             Text = s.UpdateManifestUrl,
@@ -1140,7 +1140,7 @@ public sealed partial class SettingsWindow
             SettingsStore.Save();
         };
 
-        var status = Lb.Text(UpdateText(), 12, Lb.Txt2);
+        var status = Eb.Text(UpdateText(), 12, Eb.Txt2);
         status.TextWrapping = TextWrapping.Wrap;
         status.Margin = new Thickness(0, 8, 0, 0);
 
@@ -1150,19 +1150,19 @@ public sealed partial class SettingsWindow
             notes.Children.Clear();
             var release = updates.Available ?? updates.Latest;
             if (release is null || release.Notes.Count == 0) return;
-            notes.Children.Add(Lb.Text($"What's new in {release.Version}", 12.5, Lb.Txt, FontWeights.SemiBold));
+            notes.Children.Add(Eb.Text($"What's new in {release.Version}", 12.5, Eb.Txt, FontWeights.SemiBold));
             foreach (var note in release.Notes)
             {
-                var line = Lb.Text("•  " + note, 11, Lb.Txt2);
+                var line = Eb.Text("•  " + note, 11, Eb.Txt2);
                 line.TextWrapping = TextWrapping.Wrap;
                 line.Margin = new Thickness(0, 3, 0, 0);
                 notes.Children.Add(line);
             }
         }
 
-        var openWindow = Lb.AccentButton("Open updater", () => UpdateWindow.ShowSingleton());
-        var check = Lb.Button("Check now", () => { updates.Check(force: true); });
-        var buttons = Lb.H(8, openWindow, check);
+        var openWindow = Eb.AccentButton("Open updater", () => UpdateWindow.ShowSingleton());
+        var check = Eb.Button("Check now", () => { updates.Check(force: true); });
+        var buttons = Eb.H(8, openWindow, check);
 
         void Refresh()
         {
@@ -1176,8 +1176,8 @@ public sealed partial class SettingsWindow
         var content = new StackPanel();
         content.Margin = new Thickness(12, 10, 12, 12);
         content.Children.Add(current);
-        content.Children.Add(Lb.Separator());
-        content.Children.Add(Lb.Text("Update source override (leave empty for the release default)", 11, Lb.Txt3));
+        content.Children.Add(Eb.Separator());
+        content.Children.Add(Eb.Text("Update source override (leave empty for the release default)", 11, Eb.Txt3));
         content.Children.Add(source);
         content.Children.Add(status);
         content.Children.Add(buttons);
@@ -1187,9 +1187,9 @@ public sealed partial class SettingsWindow
         FillNotes();
         if (updates.State is UpdateState.Unknown) updates.Check();
 
-        return Lb.V(14,
-            Lb.Section("Updates", Lb.Card(content)),
-            Lb.Caption("The app checks this file, downloads the build for your platform and swaps it in " +
+        return Eb.V(14,
+            Eb.Section("Updates", Eb.Card(content)),
+            Eb.Caption("The app checks this file, downloads the build for your platform and swaps it in " +
                        "after a restart."));
     }
 
@@ -1211,7 +1211,7 @@ public sealed partial class SettingsWindow
             Height = size,
             CornerRadius = new CornerRadius(13),
             BorderThickness = new Thickness(1),
-            BorderBrush = Lb.B(Lb.LineKey),
+            BorderBrush = Eb.B(Eb.LineKey),
             ClipToBounds = true
         };
         try
@@ -1226,7 +1226,7 @@ public sealed partial class SettingsWindow
         }
         catch
         {
-            host.Background = Lb.AccentBrush;
+            host.Background = Eb.AccentBrush;
         }
         return host;
     }

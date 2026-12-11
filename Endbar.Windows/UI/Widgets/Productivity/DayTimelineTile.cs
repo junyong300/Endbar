@@ -18,7 +18,7 @@ public sealed class DayTimelineTile : WidgetBase
     public override string Category => "productivity";
     public override string DisplayName => "Day Timeline";
     public override double Aspect => 5.21;
-    public override Color? Tint => Theme.ColorOf("Lb.Blue");
+    public override Color? Tint => Theme.ColorOf("Eb.Blue");
     public override double CardWidth => 420;
 
     public DayTimelineTile()
@@ -36,12 +36,12 @@ public sealed class DayTimelineTile : WidgetBase
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _date = ProdKit.T("Tue 20 Oct", 6.0, Theme.Brush("Lb.Text"), FontWeights.SemiBold);
+        _date = ProdKit.T("Tue 20 Oct", 6.0, Theme.Brush("Eb.Text"), FontWeights.SemiBold);
         header.Children.Add(_date);
-        _summary = ProdKit.T("6h 5m on the PC · ", 6.0, Theme.Brush("Lb.Text2"), FontWeights.Medium, TextAlignment.Right);
+        _summary = ProdKit.T("6h 5m on the PC · ", 6.0, Theme.Brush("Eb.Text2"), FontWeights.Medium, TextAlignment.Right);
         Grid.SetColumn(_summary, 1);
         header.Children.Add(_summary);
-        _rounds = ProdKit.T("4 rounds", 5.6, Theme.Brush("Lb.Red"), FontWeights.SemiBold, TextAlignment.Right);
+        _rounds = ProdKit.T("4 rounds", 5.6, Theme.Brush("Eb.Red"), FontWeights.SemiBold, TextAlignment.Right);
         Grid.SetColumn(_rounds, 2);
         header.Children.Add(_rounds);
         root.Children.Add(header);
@@ -76,27 +76,27 @@ public sealed class DayLine : FrameworkElement
     // Reproduced from the reference render: app sessions stacked bottom-up.
     private static readonly Bar[] Bars =
     {
-        new(0, 22.9, 48.6, "Lb.Blue"), new(0, 48.6, 60.0, "Lb.Green"), new(0, 60.0, 71.4, "Lb.Blue"),
-        new(0, 71.4, 85.7, "Lb.Purple"), new(0, 85.7, 97.1, "Lb.Orange"), new(0, 97.1, 122.9, "Lb.Blue"),
-        new(1, 22.9, 48.6, "Lb.Blue"), new(1, 48.6, 60.0, "Lb.Green"), new(1, 60.0, 74.3, "Lb.Blue"),
-        new(1, 74.3, 85.7, "Lb.Purple"), new(1, 85.7, 97.1, "Lb.Teal"), new(1, 97.1, 122.9, "Lb.Blue"),
-        new(2, 22.9, 34.3, "Lb.Orange"), new(2, 34.3, 48.6, "Lb.Blue"), new(2, 48.6, 60.0, "Lb.Orange"),
-        new(2, 60.0, 71.4, "Lb.Blue"), new(2, 71.4, 85.7, "Lb.Orange"), new(2, 97.1, 122.9, "Lb.Blue"),
-        new(3, 22.9, 34.3, "Lb.Green"), new(3, 34.3, 48.6, "Lb.Blue"), new(3, 48.6, 60.0, "Lb.Orange"),
-        new(3, 60.0, 71.4, "Lb.Blue"), new(3, 71.4, 85.7, "Lb.Green"), new(3, 97.1, 108.6, "Lb.Blue"),
-        new(3, 108.6, 117.1, "Lb.Orange"), new(3, 117.1, 120.0, "Lb.Blue"),
-        new(4, 22.9, 34.3, "Lb.Green"), new(4, 34.3, 48.6, "Lb.Orange"), new(4, 48.6, 74.3, "Lb.Blue"),
-        new(4, 97.1, 111.4, "Lb.Orange"), new(4, 117.1, 120.0, "Lb.Blue"),
-        new(5, 34.3, 48.6, "Lb.Red"), new(5, 48.6, 60.0, "Lb.Blue"), new(5, 60.0, 74.3, "Lb.Orange"),
-        new(5, 97.1, 108.6, "Lb.Green"), new(5, 117.1, 120.0, "Lb.Blue")
+        new(0, 22.9, 48.6, "Eb.Blue"), new(0, 48.6, 60.0, "Eb.Green"), new(0, 60.0, 71.4, "Eb.Blue"),
+        new(0, 71.4, 85.7, "Eb.Purple"), new(0, 85.7, 97.1, "Eb.Orange"), new(0, 97.1, 122.9, "Eb.Blue"),
+        new(1, 22.9, 48.6, "Eb.Blue"), new(1, 48.6, 60.0, "Eb.Green"), new(1, 60.0, 74.3, "Eb.Blue"),
+        new(1, 74.3, 85.7, "Eb.Purple"), new(1, 85.7, 97.1, "Eb.Teal"), new(1, 97.1, 122.9, "Eb.Blue"),
+        new(2, 22.9, 34.3, "Eb.Orange"), new(2, 34.3, 48.6, "Eb.Blue"), new(2, 48.6, 60.0, "Eb.Orange"),
+        new(2, 60.0, 71.4, "Eb.Blue"), new(2, 71.4, 85.7, "Eb.Orange"), new(2, 97.1, 122.9, "Eb.Blue"),
+        new(3, 22.9, 34.3, "Eb.Green"), new(3, 34.3, 48.6, "Eb.Blue"), new(3, 48.6, 60.0, "Eb.Orange"),
+        new(3, 60.0, 71.4, "Eb.Blue"), new(3, 71.4, 85.7, "Eb.Green"), new(3, 97.1, 108.6, "Eb.Blue"),
+        new(3, 108.6, 117.1, "Eb.Orange"), new(3, 117.1, 120.0, "Eb.Blue"),
+        new(4, 22.9, 34.3, "Eb.Green"), new(4, 34.3, 48.6, "Eb.Orange"), new(4, 48.6, 74.3, "Eb.Blue"),
+        new(4, 97.1, 111.4, "Eb.Orange"), new(4, 117.1, 120.0, "Eb.Blue"),
+        new(5, 34.3, 48.6, "Eb.Red"), new(5, 48.6, 60.0, "Eb.Blue"), new(5, 60.0, 74.3, "Eb.Orange"),
+        new(5, 97.1, 108.6, "Eb.Green"), new(5, 117.1, 120.0, "Eb.Blue")
     };
 
     private static readonly (double X, double Y, double D, string Color)[] Dots =
     {
-        (48.4, 18.5, 3.4, "Lb.Blue"),
-        (81.3, 18.5, 3.2, "Lb.Text"),
-        (147.0, 18.5, 3.2, "Lb.Orange"),
-        (118.4, 17.0, 3.2, "Lb.Blue")
+        (48.4, 18.5, 3.4, "Eb.Blue"),
+        (81.3, 18.5, 3.2, "Eb.Text"),
+        (147.0, 18.5, 3.2, "Eb.Orange"),
+        (118.4, 17.0, 3.2, "Eb.Blue")
     };
 
     private static readonly (double X1, double X2)[] Rounds =
@@ -110,17 +110,17 @@ public sealed class DayLine : FrameworkElement
         double s = ActualWidth / DesignWidth;
 
         // dashed baseline
-        var track = Theme.Brush("Lb.Track");
+        var track = Theme.Brush("Eb.Track");
         var pen = new Pen(track, 0.55 * s) { DashStyle = new DashStyle(new[] { 2.0, 2.6 }, 0) };
         dc.DrawLine(pen, new Point(14 * s, BaselineY * s), new Point(209 * s, BaselineY * s));
 
         // focus rounds under the line
-        var red = Theme.Brush("Lb.Red");
+        var red = Theme.Brush("Eb.Red");
         foreach (var (x1, x2) in Rounds)
             dc.DrawRoundedRectangle(red, null, new Rect(x1 * s, 37.6 * s, (x2 - x1) * s, 2.3 * s), 1.15 * s, 1.15 * s);
 
         // sunrise pill
-        dc.DrawRoundedRectangle(Theme.Brush("Lb.Yellow"), null, new Rect(101 * s, 37.6 * s, 18.6 * s, 2.3 * s), 1.15 * s, 1.15 * s);
+        dc.DrawRoundedRectangle(Theme.Brush("Eb.Yellow"), null, new Rect(101 * s, 37.6 * s, 18.6 * s, 2.3 * s), 1.15 * s, 1.15 * s);
 
         // app session bars
         foreach (var bar in Bars)
@@ -132,7 +132,7 @@ public sealed class DayLine : FrameworkElement
         }
 
         // "now" marker
-        var blue = Theme.Brush("Lb.Blue");
+        var blue = Theme.Brush("Eb.Blue");
         dc.DrawRectangle(blue, null, new Rect(118.1 * s, 17 * s, 0.6 * s, 25 * s));
         dc.DrawEllipse(blue, null, new Point(118.4 * s, 41.6 * s), 1.5 * s, 1.5 * s);
 
@@ -158,7 +158,7 @@ public sealed class DayTimelineCard : Border
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.Children.Add(ProdKit.CardTitle("Day Timeline"));
-        _hour = ProdKit.T("", 11, Theme.Brush("Lb.Text2"), FontWeights.Medium, TextAlignment.Right);
+        _hour = ProdKit.T("", 11, Theme.Brush("Eb.Text2"), FontWeights.Medium, TextAlignment.Right);
         Grid.SetColumn(_hour, 1);
         header.Children.Add(_hour);
         root.Children.Add(header);
@@ -178,15 +178,15 @@ public sealed class DayTimelineCard : Border
         var legend = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
         foreach (var (key, name) in new[]
                  {
-                     ("Lb.Blue", "Web & work"), ("Lb.Green", "Comms"), ("Lb.Orange", "Design"),
-                     ("Lb.Red", "Focus rounds"), ("Lb.Yellow", "Sunrise")
+                     ("Eb.Blue", "Web & work"), ("Eb.Green", "Comms"), ("Eb.Orange", "Design"),
+                     ("Eb.Red", "Focus rounds"), ("Eb.Yellow", "Sunrise")
                  })
         {
             var item = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 12, 6) };
             var dot = ProdKit.Dot(7, Theme.Brush(key));
             dot.Margin = new Thickness(0, 0, 5, 0);
             item.Children.Add(dot);
-            item.Children.Add(ProdKit.T(name, 10, Theme.Brush("Lb.Text3")));
+            item.Children.Add(ProdKit.T(name, 10, Theme.Brush("Eb.Text3")));
             legend.Children.Add(item);
         }
         root.Children.Add(legend);

@@ -15,7 +15,7 @@ public static class MarketCards
     private static Rectangle Line(double top = 10, double bottom = 10) => new()
     {
         Height = 1,
-        Fill = Theme.Brush("Lb.Line"),
+        Fill = Theme.Brush("Eb.Line"),
         Margin = new Thickness(0, top, 0, bottom)
     };
 
@@ -44,13 +44,13 @@ public static class MarketCards
             FontSize = 16,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text")
+            Foreground = Theme.Brush("Eb.Text")
         });
         left.Children.Add(new TextBlock
         {
             Text = q.Name,
             FontSize = 11,
-            Foreground = Theme.Brush("Lb.Text2"),
+            Foreground = Theme.Brush("Eb.Text2"),
             Margin = new Thickness(0, 2, 0, 0)
         });
         Grid.SetColumn(left, 0);
@@ -63,7 +63,7 @@ public static class MarketCards
             FontSize = 20,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             HorizontalAlignment = HorizontalAlignment.Right
         });
         right.Children.Add(new TextBlock
@@ -129,7 +129,7 @@ public static class MarketCards
             Text = q.Label,
             FontSize = 13,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text")
+            Foreground = Theme.Brush("Eb.Text")
         });
         left.Children.Add(new TextBlock
         {
@@ -137,7 +137,7 @@ public static class MarketCards
             FontSize = 22,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text"),
+            Foreground = Theme.Brush("Eb.Text"),
             Margin = new Thickness(0, 2, 0, 0)
         });
         Grid.SetColumn(left, 1);
@@ -178,7 +178,7 @@ public static class MarketCards
             Text = "Watchlist",
             FontSize = 11,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush("Lb.Text2")
+            Foreground = Theme.Brush("Eb.Text2")
         });
         root.Children.Add(Line(8, 4));
 
@@ -195,13 +195,13 @@ public static class MarketCards
                 FontSize = 12,
                 FontFamily = Ui.NumFont,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = Theme.Brush("Lb.Text")
+                Foreground = Theme.Brush("Eb.Text")
             });
             left.Children.Add(new TextBlock
             {
                 Text = q.Name,
                 FontSize = 10,
-                Foreground = Theme.Brush("Lb.Text3")
+                Foreground = Theme.Brush("Eb.Text3")
             });
             Grid.SetColumn(left, 0);
             row.Children.Add(left);
@@ -213,7 +213,7 @@ public static class MarketCards
                 FontSize = 12.5,
                 FontFamily = Ui.NumFont,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = Theme.Brush("Lb.Text"),
+                Foreground = Theme.Brush("Eb.Text"),
                 HorizontalAlignment = HorizontalAlignment.Right
             });
             right.Children.Add(new TextBlock
@@ -241,7 +241,7 @@ public static class MarketCards
         {
             Text = label,
             FontSize = 11,
-            Foreground = Theme.Brush("Lb.Text2"),
+            Foreground = Theme.Brush("Eb.Text2"),
             VerticalAlignment = VerticalAlignment.Center
         });
         var val = new TextBlock
@@ -250,7 +250,7 @@ public static class MarketCards
             FontSize = 11.5,
             FontFamily = Ui.NumFont,
             FontWeight = FontWeights.SemiBold,
-            Foreground = valueBrush ?? Theme.Brush("Lb.Text"),
+            Foreground = valueBrush ?? Theme.Brush("Eb.Text"),
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(val, 1);

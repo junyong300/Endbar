@@ -37,13 +37,13 @@ public sealed class ScreenTimeCard : Border
         header.Children.Add(_mode);
         root.Children.Add(header);
 
-        _period = ProdKit.T("Today", 10.5, Theme.Brush("Lb.Text3"), FontWeights.Medium);
+        _period = ProdKit.T("Today", 10.5, Theme.Brush("Eb.Text3"), FontWeights.Medium);
         _period.Margin = new Thickness(0, 14, 0, 0);
         root.Children.Add(_period);
-        _total = ProdKit.Num("2h 30m", 30, Theme.Brush("Lb.Text"));
+        _total = ProdKit.Num("2h 30m", 30, Theme.Brush("Eb.Text"));
         _total.FontFamily = Ui.NumFont;
         root.Children.Add(_total);
-        _delta = ProdKit.T("", 10.5, Theme.Brush("Lb.Text3"));
+        _delta = ProdKit.T("", 10.5, Theme.Brush("Eb.Text3"));
         _delta.Margin = new Thickness(0, 1, 0, 0);
         root.Children.Add(_delta);
 
@@ -82,8 +82,8 @@ public sealed class ScreenTimeCard : Border
         foot.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        foot.Children.Add(ProdKit.T("Daily summary", 11.5, Theme.Brush("Lb.Text2")));
-        var time = ProdKit.T("9:30 PM", 11.5, Theme.Brush("Lb.Text2"), FontWeights.Medium);
+        foot.Children.Add(ProdKit.T("Daily summary", 11.5, Theme.Brush("Eb.Text2")));
+        var time = ProdKit.T("9:30 PM", 11.5, Theme.Brush("Eb.Text2"), FontWeights.Medium);
         time.Margin = new Thickness(0, 0, 10, 0);
         Grid.SetColumn(time, 1);
         foot.Children.Add(time);
@@ -92,7 +92,7 @@ public sealed class ScreenTimeCard : Border
             Width = 30,
             Height = 17,
             CornerRadius = new CornerRadius(9),
-            Background = Theme.Brush("Lb.Green"),
+            Background = Theme.Brush("Eb.Green"),
             VerticalAlignment = VerticalAlignment.Center
         };
         var knob = new Border
@@ -126,8 +126,8 @@ public sealed class ScreenTimeCard : Border
     private static FrameworkElement Stat(string label, out TextBlock value)
     {
         var col = new StackPanel();
-        var lab = ProdKit.T(label, 9.5, Theme.Brush("Lb.Text3"));
-        value = ProdKit.Num("–", 14, Theme.Brush("Lb.Text"));
+        var lab = ProdKit.T(label, 9.5, Theme.Brush("Eb.Text3"));
+        value = ProdKit.Num("–", 14, Theme.Brush("Eb.Text"));
         value.FontFamily = Ui.NumFont;
         value.Margin = new Thickness(0, 2, 0, 0);
         col.Children.Add(lab);
@@ -149,7 +149,7 @@ public sealed class ScreenTimeCard : Border
             _chart.InvalidateVisual();
             _total.Text = FormatTotal(totalSeconds);
             _delta.Text = "Measured on this device today";
-            _delta.Foreground = Theme.Brush("Lb.Text3");
+            _delta.Foreground = Theme.Brush("Eb.Text3");
 
             var apps = ProdData.Apps(now);
             var list = apps.Select(a => (a.Name, a.Glyph, a.Seconds, a.Color)).ToList();

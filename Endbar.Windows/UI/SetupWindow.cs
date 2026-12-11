@@ -16,7 +16,7 @@ namespace Endbar.UI;
 /// First-run setup: sign in to the services Endbar reads (Claude, OpenCode Go, Antigravity,
 /// ChatGPT) and choose which Google calendars to sync. Reopen it any time from the tray menu.
 /// </summary>
-public sealed class SetupWindow : LbWindow
+public sealed class SetupWindow : EbWindow
 {
     private static SetupWindow? _i;
 
@@ -66,7 +66,7 @@ public sealed class SetupWindow : LbWindow
     private void Build()
     {
         var stack = new StackPanel { Margin = new Thickness(22, 6, 22, 20) };
-        stack.Children.Add(Lb.PageHeader("Connect your accounts",
+        stack.Children.Add(Eb.PageHeader("Connect your accounts",
             "Endbar reads usage and calendars so the widgets show your real numbers. " +
             "Everything stays on this PC. You can skip any step and come back from the tray icon."));
 
@@ -81,9 +81,9 @@ public sealed class SetupWindow : LbWindow
         stack.Children.Add(Gap());
         stack.Children.Add(GoogleStep());
 
-        var done = Lb.AccentButton("Done", () => Close());
-        var skip = Lb.Link("Skip for now", () => Close());
-        var footer = Lb.H(18, done, skip);
+        var done = Eb.AccentButton("Done", () => Close());
+        var skip = Eb.Link("Skip for now", () => Close());
+        var footer = Eb.H(18, done, skip);
         footer.Margin = new Thickness(2, 20, 0, 0);
         stack.Children.Add(footer);
 
@@ -102,8 +102,8 @@ public sealed class SetupWindow : LbWindow
     private Border Card(int number, string title, Func<(bool Ok, string Text)> check, params UIElement[] body)
     {
         var step = new Step { Check = check };
-        step.Dot = new Ellipse { Width = 8, Height = 8, VerticalAlignment = VerticalAlignment.Center, Fill = Lb.B("Lb.Text3") };
-        step.Status = Lb.Text("", 11.5, Lb.Txt2);
+        step.Dot = new Ellipse { Width = 8, Height = 8, VerticalAlignment = VerticalAlignment.Center, Fill = Eb.B("Eb.Text3") };
+        step.Status = Eb.Text("", 11.5, Eb.Txt2);
         step.Status.MaxWidth = 275;
         step.Status.TextTrimming = TextTrimming.CharacterEllipsis;
         _steps.Add(step);
@@ -112,11 +112,11 @@ public sealed class SetupWindow : LbWindow
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var num = Lb.Text(number + ".", 14, Lb.Txt3, FontWeights.SemiBold);
+        var num = Eb.Text(number + ".", 14, Eb.Txt3, FontWeights.SemiBold);
         num.Margin = new Thickness(0, 0, 8, 0);
-        var name = Lb.Text(title, 14, Lb.Txt, FontWeights.SemiBold);
+        var name = Eb.Text(title, 14, Eb.Txt, FontWeights.SemiBold);
         Grid.SetColumn(name, 1);
-        var chip = Lb.H(6, step.Dot, step.Status);
+        var chip = Eb.H(6, step.Dot, step.Status);
         Grid.SetColumn(chip, 2);
         head.Children.Add(num);
         head.Children.Add(name);
@@ -129,7 +129,7 @@ public sealed class SetupWindow : LbWindow
             if (el is FrameworkElement fe) fe.Margin = new Thickness(fe.Margin.Left, fe.Margin.Top + 9, fe.Margin.Right, fe.Margin.Bottom);
             content.Children.Add(el);
         }
-        return Lb.Card(content, 12, new Thickness(16, 14, 16, 16));
+        return Eb.Card(content, 12, new Thickness(16, 14, 16, 16));
     }
 
     // ------------------------------------------------------------------ 1. Claude
@@ -145,15 +145,15 @@ public sealed class SetupWindow : LbWindow
             return (false, "Not signed in");
         }
 
-        var signIn = Lb.AccentButton("Sign in to Claude", () =>
+        var signIn = Eb.AccentButton("Sign in to Claude", () =>
         {
             if (!RunInTerminal("claude")) Open("https://claude.ai/login");
         });
-        var refresh = Lb.Button("Check again", () => { ClaudeUsage.I.Poll(true); RefreshStatuses(); });
+        var refresh = Eb.Button("Check again", () => { ClaudeUsage.I.Poll(true); RefreshStatuses(); });
         return Card(1, "Claude · usage rate", Check,
-            Lb.Caption("A terminal opens with Claude Code. Type /login there and finish in the browser. " +
+            Eb.Caption("A terminal opens with Claude Code. Type /login there and finish in the browser. " +
                        "Endbar then shows your session and weekly limits."),
-            Lb.H(10, signIn, refresh));
+            Eb.H(10, signIn, refresh));
     }
 
     // ------------------------------------------------------------------ 2. OpenCode Go
@@ -167,8 +167,8 @@ public sealed class SetupWindow : LbWindow
             return snap.Ok ? (true, "Connected") : (true, "Key found");
         }
 
-        var field = new LbTextField("", "Paste your OpenCode Go API key…", 330, mono: true);
-        var save = Lb.AccentButton("Save key", () =>
+        var field = new EbTextField("", "Paste your OpenCode Go API key…", 330, mono: true);
+        var save = Eb.AccentButton("Save key", () =>
         {
             string v = (field.Text ?? "").Trim();
             if (v.Length < 9) return;
@@ -181,15 +181,15 @@ public sealed class SetupWindow : LbWindow
             OpenCodeGoUsage.I.Poll(true);
             RefreshStatuses();
         });
-        var paste = Lb.Button("Paste", () =>
+        var paste = Eb.Button("Paste", () =>
         {
             try { field.Text = (Clipboard.GetText() ?? "").Trim(); } catch { }
         });
-        var get = Lb.Link("Open opencode.ai to get a key", () => Open("https://opencode.ai"));
+        var get = Eb.Link("Open opencode.ai to get a key", () => Open("https://opencode.ai"));
         return Card(2, "OpenCode Go · usage rate", Check,
-            Lb.Caption("Endbar uses the key from your OpenCode install when there is one. " +
+            Eb.Caption("Endbar uses the key from your OpenCode install when there is one. " +
                        "Otherwise paste a key here — it is stored only on this PC."),
-            Lb.H(8, field, paste, save),
+            Eb.H(8, field, paste, save),
             get);
     }
 
@@ -204,19 +204,19 @@ public sealed class SetupWindow : LbWindow
                 : (false, "Not signed in to Codex");
         }
 
-        var signIn = Lb.AccentButton("Sign in to Codex", () =>
+        var signIn = Eb.AccentButton("Sign in to Codex", () =>
         {
             if (!RunInTerminal("codex login")) Open("https://chatgpt.com");
         });
-        var refresh = Lb.Button("Check usage", () =>
+        var refresh = Eb.Button("Check usage", () =>
         {
             ChatGptUsage.I.Poll(true);
             RefreshStatuses();
         });
         return Card(4, "ChatGPT · Codex usage limits", Check,
-            Lb.Caption("Sign in to Codex with your ChatGPT account. Endbar reads live limits from " +
+            Eb.Caption("Sign in to Codex with your ChatGPT account. Endbar reads live limits from " +
                        "~/.codex/auth.json; this is Codex usage, not a count of regular ChatGPT messages."),
-            Lb.H(10, signIn, refresh));
+            Eb.H(10, signIn, refresh));
     }
 
     // ------------------------------------------------------------------ 3. Antigravity
@@ -229,21 +229,21 @@ public sealed class SetupWindow : LbWindow
             return (usage.Rows.Count > 0 && usage.FetchedAt.HasValue, usage.Status);
         }
 
-        var signIn = Lb.AccentButton("Open agy in terminal", () =>
+        var signIn = Eb.AccentButton("Open agy in terminal", () =>
         {
             var cli = AntigravityUsage.FindCli();
             if (cli == null || !RunInTerminal($"\"\"{cli}\"\"")) Open("https://antigravity.google");
         });
-        var refresh = Lb.Button("Check usage", () =>
+        var refresh = Eb.Button("Check usage", () =>
         {
             AntigravityUsage.I.Poll(true);
             RefreshStatuses();
         });
-        var install = Lb.Link("Get Antigravity CLI", () => Open("https://antigravity.google"));
+        var install = Eb.Link("Get Antigravity CLI", () => Open("https://antigravity.google"));
         return Card(3, "Antigravity · quota remaining", Check,
-            Lb.Caption("Install the Antigravity CLI, then run agy in a terminal and follow the Google sign-in prompts. " +
+            Eb.Caption("Install the Antigravity CLI, then run agy in a terminal and follow the Google sign-in prompts. " +
                        "Once signed in, return here and select Check usage. Endbar reads quota from the local CLI session."),
-            Lb.H(10, signIn, refresh, install));
+            Eb.H(10, signIn, refresh, install));
     }
 
     // ------------------------------------------------------------------ 5. Google calendars
@@ -257,12 +257,12 @@ public sealed class SetupWindow : LbWindow
         }
 
         _calendarList = new StackPanel();
-        var field = new LbTextField("", "Paste the 'Secret address in iCal format'…", 330, mono: true);
-        var add = Lb.AccentButton("Add calendar", () =>
+        var field = new EbTextField("", "Paste the 'Secret address in iCal format'…", 330, mono: true);
+        var add = Eb.AccentButton("Add calendar", () =>
         {
             if (TryAddCalendar(field.Text ?? "")) field.Text = "";
         });
-        var paste = Lb.Button("Paste", () =>
+        var paste = Eb.Button("Paste", () =>
         {
             try
             {
@@ -272,20 +272,20 @@ public sealed class SetupWindow : LbWindow
             }
             catch { }
         });
-        var open = Lb.AccentButton("Sign in to Google Calendar", () =>
+        var open = Eb.AccentButton("Sign in to Google Calendar", () =>
             Open("https://calendar.google.com/calendar/u/0/r/settings"));
-        var copyLink = Lb.Button("Copy link", () =>
+        var copyLink = Eb.Button("Copy link", () =>
         {
             try { Clipboard.SetText("https://calendar.google.com/calendar/u/0/r/settings"); } catch { }
         });
 
         RebuildCalendarList();
         return Card(5, "Google · calendars to sync", Check,
-            Lb.Caption("Sign in to Google, open a calendar's settings → Integrate calendar, and copy " +
+            Eb.Caption("Sign in to Google, open a calendar's settings → Integrate calendar, and copy " +
                        "its “Secret address in iCal format”. Add one per calendar you want in Endbar; " +
                        "remove the ones you don't."),
-            Lb.H(10, open, copyLink),
-            Lb.H(8, field, paste, add),
+            Eb.H(10, open, copyLink),
+            Eb.H(8, field, paste, add),
             _calendarList);
     }
 
@@ -340,11 +340,11 @@ public sealed class SetupWindow : LbWindow
             var dot = new Border
             {
                 Width = 10, Height = 10, CornerRadius = new CornerRadius(5),
-                Background = Lb.Hex(string.IsNullOrWhiteSpace(cal.Color) ? "#0A84FF" : cal.Color),
+                Background = Eb.Hex(string.IsNullOrWhiteSpace(cal.Color) ? "#0A84FF" : cal.Color),
                 VerticalAlignment = VerticalAlignment.Center
             };
-            var name = Lb.Text(cal.Name, 12.5, Lb.Txt);
-            var remove = Lb.Link("Remove", () =>
+            var name = Eb.Text(cal.Name, 12.5, Eb.Txt);
+            var remove = Eb.Link("Remove", () =>
             {
                 s.Calendars.Remove(cal);
                 AppCommands.RefreshAction?.Invoke();
@@ -374,7 +374,7 @@ public sealed class SetupWindow : LbWindow
             try
             {
                 var (ok, text) = st.Check();
-                st.Dot.Fill = ok ? Lb.B("Lb.Green") : Lb.B("Lb.Text3");
+                st.Dot.Fill = ok ? Eb.B("Eb.Green") : Eb.B("Eb.Text3");
                 st.Status.Text = text;
                 st.Status.ToolTip = text;
                 if (ok && !st.LastOk)

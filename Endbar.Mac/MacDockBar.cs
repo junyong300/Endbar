@@ -154,12 +154,12 @@ public sealed class MacDockBar : Border
         void SyncRunning()
         {
             var running = MacAppsService.I.Running.Contains(app.Name);
-            dot.Background = running ? MacTheme.Brush("Lb.Text") : Brushes.Transparent;
+            dot.Background = running ? MacTheme.Brush("Eb.Text") : Brushes.Transparent;
         }
         slot.AttachedToVisualTree += (_, _) => SyncRunning();
         MacRuntime.I.Tick += SyncRunning;
 
-        slot.PointerEntered += (_, _) => slot.Background = MacTheme.Brush("Lb.Hover");
+        slot.PointerEntered += (_, _) => slot.Background = MacTheme.Brush("Eb.Hover");
         slot.PointerExited += (_, _) => slot.Background = Brushes.Transparent;
         ToolTip.SetTip(slot, app.Name);
         ToolTip.SetShowDelay(slot, 400);
@@ -212,7 +212,7 @@ public sealed class MacDockBar : Border
         {
             Width = 1,
             Height = 22,
-            Background = MacTheme.Brush("Lb.Line"),
+            Background = MacTheme.Brush("Eb.Line"),
             Margin = new Thickness(2, 0, 2, 0),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
         };
@@ -233,7 +233,7 @@ public sealed class MacDockBar : Border
             Cursor = new Cursor(StandardCursorType.Hand)
         };
 
-        slot.PointerEntered += (_, _) => slot.Background = MacTheme.Brush("Lb.Hover");
+        slot.PointerEntered += (_, _) => slot.Background = MacTheme.Brush("Eb.Hover");
         slot.PointerExited += (_, _) => slot.Background = Brushes.Transparent;
         ToolTip.SetTip(slot, widget.DisplayName);
         ToolTip.SetShowDelay(slot, 600);        slot.PointerPressed += (_, e) =>
@@ -273,8 +273,8 @@ public sealed class MacDockBar : Border
     private void Restyle()
     {
         var s = Settings;
-        Background = MacTheme.Brush("Lb.Dock");
-        BorderBrush = MacTheme.Brush("Lb.DockBorder");
+        Background = MacTheme.Brush("Eb.Dock");
+        BorderBrush = MacTheme.Brush("Eb.DockBorder");
         BorderThickness = new Thickness(1);
         CornerRadius = new CornerRadius(MacTheme.Glass ? 22 : 14);
         Padding = new Thickness(s.DockPadding);
