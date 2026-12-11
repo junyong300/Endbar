@@ -142,6 +142,7 @@ public sealed class HomePage : IIslandPage
     private readonly TextBlock _tasksCountText;
     private readonly TextBlock _aiGlanceText;
     private readonly UsageMeter _aiGlanceMeter;
+    private readonly TextBlock _aiSection;
     private readonly TextBlock _weatherTemp;
     private readonly TextBlock _weatherCondition;
     private readonly TextBlock _weatherCity;
@@ -236,7 +237,8 @@ public sealed class HomePage : IIslandPage
         var ai = IslandPalette.Surface(null, 13, 11);
         var aiStack = new StackPanel();
         ai.Child = aiStack;
-        aiStack.Children.Add(IslandPalette.Section("AI USAGE"));
+        _aiSection = IslandPalette.Section("AI USAGE");
+        aiStack.Children.Add(_aiSection);
         _aiGlanceText = IslandPalette.Num("—", 16, IslandPalette.Text);
         _aiGlanceText.Margin = new Thickness(0, 3, 0, 0);
         aiStack.Children.Add(_aiGlanceText);
@@ -451,7 +453,8 @@ public sealed class HomePage : IIslandPage
             return;
         }
         double display = AiMeasure.FromUsed(top.Consumed);
-        _aiGlanceText.Text = top.Provider.Split(' ')[0] + " " + AiMeasure.Number(display);
+        _aiGlanceText.Text = AiMeasure.Text(display);
+        _aiSection.Text = "AI USAGE · " + top.Provider.ToUpperInvariant();
         _aiGlanceMeter.Present(Math.Clamp(display, 0, 100));
         _aiGlanceMeter.FillBrush = IslandPalette.MeasureFill;
     }

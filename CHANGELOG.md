@@ -3,6 +3,16 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.4 — 2026-12-11
+
+- Every AI reading is now normalised to **consumed quota** inside the app. Antigravity reports
+  what is *left*, and that fraction was being handled as if it were consumption, so its rows could
+  invert; it is converted once, at the source, together with the widget path.
+- Result: the *used / remaining* setting is the only thing that decides the wording, for every
+  provider and every surface (island rows, Home tile, drop card, dock tiles). No provider reports
+  a different unit any more.
+- Wording made explicit where it was implicit: the Home AI tile shows the provider and the unit
+  ("ChatGPT · 54% left"), and the usage-drop card reads "62% left → 3% left".
 ## 1.5.3 — 2026-12-11
 
 - Every AI usage bar now shares one colour across providers: **green** while the app shows quota

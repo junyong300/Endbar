@@ -830,7 +830,7 @@ public sealed class MacUsageFeed
         {
             var quota = MacRuntime.I.AntigravityUsage.Snapshot.Rows.FirstOrDefault(row => row.Id == id);
             if (quota is null) continue;
-            Add("gemini/" + label.ToLowerInvariant(), "Gemini", "gemini", label, quota.RemainingPercent,
+            Add("gemini/" + label.ToLowerInvariant(), "Gemini", "gemini", label, 100 - quota.RemainingPercent,
                 ResetText(quota.ResetAt?.ToString("HH:mm") ?? ""), UsageShapes.Weekly);
         }
         return list;

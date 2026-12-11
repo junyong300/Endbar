@@ -112,7 +112,7 @@ public sealed class UsageToastView : Grid, IIslandTick
         numbers.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         numbers.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        _from = IslandPalette.Num(Math.Round(Usage.FromDisplay).ToString("0") + "%", 15, IslandPalette.Text3);
+        _from = IslandPalette.Num(Math.Round(Usage.FromDisplay).ToString("0") + "% " + AiMeasure.Word, 15, IslandPalette.Text3);
         _from.Margin = new Thickness(0, 0, 8, 0);
         Grid.SetColumn(_from, 0);
         numbers.Children.Add(_from);
@@ -122,7 +122,7 @@ public sealed class UsageToastView : Grid, IIslandTick
         Grid.SetColumn(arrow, 1);
         numbers.Children.Add(arrow);
 
-        _to = IslandPalette.Num(Usage.ToDisplay < 0 ? "-" : Math.Round(Usage.ToDisplay).ToString("0") + "%", 21, IslandPalette.Text);
+        _to = IslandPalette.Num(Usage.ToDisplay < 0 ? "-" : Math.Round(Usage.ToDisplay).ToString("0") + "% " + AiMeasure.Word, 21, IslandPalette.Text);
         Grid.SetColumn(_to, 2);
         numbers.Children.Add(_to);
         _to.HorizontalAlignment = HorizontalAlignment.Left;
@@ -230,7 +230,7 @@ public sealed class UsageToastView : Grid, IIslandTick
     {
         double shown = _meter.Displayed;
         if (shown < 0) return;
-        string text = Math.Round(shown).ToString("0") + "%";
+        string text = Math.Round(shown).ToString("0") + "% " + AiMeasure.Word;
         if (text == _lastNumber) return;   // only touch the TextBlock (and re-layout) when it changes
         _lastNumber = text;
         _to.Text = text;

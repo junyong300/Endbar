@@ -223,13 +223,16 @@ public static class AiLive
         void Add(string id, string label)
         {
             var quota = rows.FirstOrDefault(row => row.Id == id);
+            // Antigravity reports what is LEFT; convert once, here, so every consumer
+            // (tiles, cards, island, drop detector) speaks "consumed quota".
             var remaining = quota?.RemainingPercent ?? -1;
+            var consumed = remaining >= 0 ? 100 - remaining : -1;
             plan.Rows.Add(new AiRow
             {
                 Label = label,
                 Reset = Reset(quota?.ResetAt, ""),
-                Value = remaining >= 0 ? MeasureText(remaining, true) : "-",
-                Percent = remaining >= 0 ? Measure(remaining, true) : -1
+                Value = consumed >= 0 ? MeasureText(consumed) : "-",
+                Percent = consumed >= 0 ? Measure(consumed) : -1
             });
         }
     }

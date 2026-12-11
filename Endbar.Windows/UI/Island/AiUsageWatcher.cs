@@ -57,7 +57,8 @@ public sealed class AiUsageWatcher
         {
             var quota = antigravity.FirstOrDefault(row => row.Id == id);
             if (quota is null) continue;
-            Add("gemini", "Gemini", "gemini", label, quota.RemainingPercent, AiLive.Reset(quota.ResetAt, ""), UsageShapes.Weekly, fromRemaining: true);
+            // Antigravity reports what is left; every reading carries consumed quota.
+            Add("gemini", "Gemini", "gemini", label, 100 - quota.RemainingPercent, AiLive.Reset(quota.ResetAt, ""), UsageShapes.Weekly);
         }
 
         bool open = AiLive.OpenCodeOk;
@@ -68,10 +69,10 @@ public sealed class AiUsageWatcher
         return list.Where(reading => reading.Consumed >= 0).ToList();
 
         void Add(string providerId, string provider, string brand, string window, double consumed,
-            string reset, double[] shape, bool fromRemaining = false)
+            string reset, double[] shape)
         {
             if (!double.IsFinite(consumed) || consumed < 0) return;
-            double display = fromRemaining ? AiMeasure.FromRemaining(consumed) : AiMeasure.FromUsed(consumed);
+            double display = AiMeasure.FromUsed(consumed);
             list.Add(new UsageReading
             {
                 Key = providerId + "/" + window.ToLowerInvariant().Replace(' ', '-'),
