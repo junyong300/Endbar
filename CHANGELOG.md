@@ -3,6 +3,28 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.0 — 2026-12-11
+
+- **Windows: the island shell.** Endbar can now run as a Notchy-style Dynamic Island at the top of
+  the screen instead of a dock that shows everything at once. The pill expands on hover with a
+  spring animation, pins on click, and morphs between pages with per-page heights.
+- **AI usage drop alerts.** When a quota window falls, the island shows a card with the previous
+  and new value, a delta chip, and the bar travelling down with the distance it lost drawn behind
+  it. The baseline is persisted, so restarts do not re-announce a drop, and small corrections stay
+  silent below the threshold you set.
+- Island tabs: Home, AI usage, Now playing, Focus, Clipboard, Notes, Calendar, File shelf, System,
+  Apps and the dock's own widget cards.
+- Clipboard history with search, pin, copy and smart kinds; a drag-and-drop file shelf; a command
+  palette on `Ctrl+Alt+K` with window snapping, monitor moves and app launches.
+- Volume, brightness, charging and low-battery HUDs that slide out of the island; scroll over the
+  island to change volume.
+- A dedicated settings page (Shell, distance from the top, HUDs, usage alerts and threshold), a
+  tray entry to swap between the island and the dock, and `--island` / `--dock` /
+  `--island-expanded` launch switches.
+- `--island-preview out\dir` renders every island state offscreen to PNG for visual review.
+- macOS and Linux keep the dock shell in this release; the Avalonia port of the island is in
+  progress on the same core behaviour (usage watcher, clipboard, shelf, palette).
+
 ## 1.4.1 — 2026-12-04
 
 - Removed seeded to-do rows and reference-track/media values; idle views now show empty states.

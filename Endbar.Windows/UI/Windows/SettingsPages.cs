@@ -79,6 +79,7 @@ public sealed partial class SettingsWindow
         switch (key)
         {
             case "general": return GeneralPage();
+        case "island": return IslandPage();
             case "appearance": return AppearancePage();
             case "about": return AboutPage();
             case "updates": return UpdatesPage();
@@ -139,6 +140,60 @@ public sealed partial class SettingsWindow
         }
     }
 
+    private UIElement IslandPage()
+    {
+        var s = SettingsStore.Current;
+
+        var shell = new LbSegmented(new[] { "Island", "Dock bar" }, s.Shell == ShellMode.Island ? 0 : 1);
+        shell.Changed += i =>
+        {
+            var next = i == 0 ? ShellMode.Island : ShellMode.Dock;
+            if (s.Shell == next) return;
+            s.Shell = next;
+            SettingsStore.Save();
+            AppCommands.SwitchShellAction?.Invoke();
+        };
+
+        var gap = new LbSlider(0, 24, s.IslandGap, 240) { Step = 1 };
+        var gapLabel = Lb.Text(Math.Round(s.IslandGap).ToString("0") + " px", 12, Lb.Txt2);
+        gapLabel.MinWidth = 48;
+        gapLabel.TextAlignment = TextAlignment.Right;
+        gap.Changed += v =>
+        {
+            s.IslandGap = Math.Round(v);
+            gapLabel.Text = Math.Round(v).ToString("0") + " px";
+            Commit();
+        };
+
+        var alerts = new LbToggle();
+        alerts.Set(s.UsageDropAlerts, false);
+        alerts.Changed += v => { s.UsageDropAlerts = v; Commit(); };
+
+        var threshold = new LbSlider(0.2, 10, s.UsageDropThreshold, 240) { Step = 0.2 };
+        var thresholdLabel = Lb.Text(s.UsageDropThreshold.ToString("0.0") + "%", 12, Lb.Txt2);
+        thresholdLabel.MinWidth = 48;
+        thresholdLabel.TextAlignment = TextAlignment.Right;
+        threshold.Changed += v =>
+        {
+            s.UsageDropThreshold = Math.Round(v, 1);
+            thresholdLabel.Text = Math.Round(v, 1).ToString("0.0") + "%";
+            Commit();
+        };
+
+        var huds = new LbToggle();
+        huds.Set(s.IslandHuds, false);
+        huds.Changed += v => { s.IslandHuds = v; Commit(); };
+
+        return Lb.V(14,
+            Lb.Section("Shell", Lb.Group(
+                Lb.Row("Show as", shell, "The island is the Dynamic-Island panel at the top of the screen; the dock bar is the classic edge dock."))),
+            Lb.Section("Island", Lb.Group(Lb.Row("Distance from the top", Lb.H(10, gap, gapLabel)))),
+            Lb.Section("HUDs", Lb.Group(Lb.Row("Volume, brightness and battery HUDs", huds, "Slide these out of the island instead of the Windows OSD."))),
+            Lb.Section("AI usage alerts", Lb.Group(
+                Lb.Row("Announce when a quota goes down", alerts, "Shows the window, the new value and how much it fell."),
+                Lb.Separator(),
+                Lb.Row("Smallest change to announce", Lb.H(10, threshold, thresholdLabel)))));
+    }
     private UIElement GeneralPage() => Lb.V(14, LaunchPage(), LanguagePage());
 
     private UIElement AppearancePage() => Lb.V(14,

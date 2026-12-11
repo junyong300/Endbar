@@ -142,6 +142,8 @@ public static class AppCommands
     public static Action? RefreshAction { get; set; }
     /// <summary>Rebuilds the dock item list after widgets/pins change.</summary>
     public static Action? RebuildDockAction { get; set; }
+    /// <summary>Swaps the running shell between the island and the classic dock.</summary>
+    public static Action? SwitchShellAction { get; set; }
     /// <summary>Opens the widget picker positioned next to the dock.</summary>
     public static Action? OpenSettingsSectionAction { get; set; }
 

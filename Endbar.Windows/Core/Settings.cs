@@ -10,6 +10,8 @@ public enum AiUsageMeasure { Used, Remaining }
 /// <summary>Screen edge the dock sits on. Existing Bottom/Top values are serialized by name.</summary>
 public enum DockEdge { Bottom, Top, Left, Right }
 public enum DockSize { S, M, L }
+/// <summary>Which shell Endbar runs: the Notchy-style island or the classic dock bar.</summary>
+public enum ShellMode { Island, Dock }
 public enum TaskbarMode { Off, Hidden, AutoHide }
 
 public sealed class WidgetInstance
@@ -95,6 +97,17 @@ public sealed class AppSettings
     public bool AutoHide { get; set; }
     /// <summary>Reserve the dock's strip like the taskbar does, so maximized windows stop clear of it.</summary>
     public bool ReserveSpace { get; set; } = true;
+
+    /// <summary>Island (Dynamic-Island panel at the top of the screen) or the classic dock.</summary>
+    public ShellMode Shell { get; set; } = ShellMode.Island;
+    /// <summary>Gap between the island and the top of the work area, in DIPs.</summary>
+    public double IslandGap { get; set; } = 6;
+    /// <summary>Announce the moment an AI quota window goes down.</summary>
+    public bool UsageDropAlerts { get; set; } = true;
+    /// <summary>Smallest fall (percentage points) worth a notification.</summary>
+    public double UsageDropThreshold { get; set; } = 1.0;
+    /// <summary>Show the volume/brightness/battery HUDs out of the island.</summary>
+    public bool IslandHuds { get; set; } = true;
 
     public bool Locked { get; set; }
     public bool Magnification { get; set; } = true;

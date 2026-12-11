@@ -9,9 +9,15 @@ with .NET 9, WPF on Windows, and Avalonia on macOS.
 
 ## Features
 
+- **Island shell (Windows):** a Notchy-style Dynamic Island at the top of the screen — hover to
+  expand, click to pin, and it morphs between Home, AI usage, Now playing, Focus, Clipboard,
+  Notes, Calendar, File shelf, System, Apps and widgets. See [docs/ISLAND.md](docs/ISLAND.md).
+- **AI usage drop alerts:** when a quota window falls, the island shows the old and new value, the
+  delta and the bar animating down, plus the reset countdown.
 - Dock placement on four screen edges, appearance settings, auto-hide, and hover magnification.
 - Widget picker with resize, reorder, and per-widget settings.
 - System, clock, calendar, notes, task, timer, media, and supported AI usage widgets.
+- Command palette (`Ctrl+Alt+K`), clipboard history, file shelf, window snapping and island HUDs.
 - iCal feeds and local account readers for supported AI tools.
 - macOS menu bar controls and Apple Silicon and Intel builds.
 

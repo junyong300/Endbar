@@ -6,6 +6,7 @@ using System.Windows.Media.Imaging;
 using Endbar.Core;
 using Endbar.Core.Native;
 using Endbar.UI;
+using Endbar.UI.Island;
 using Endbar.UI.Widgets;
 using WF = System.Windows.Forms;
 
@@ -32,6 +33,7 @@ public partial class App : Application
         catch { }
     }
     private DockWindow? _dock;
+    private IslandHost? _island;
     private WF.NotifyIcon? _tray;
 
 
@@ -106,29 +108,54 @@ public partial class App : Application
             RenderHarness.Run(e.Args);
             return;
         }
+        if (e.Args.Contains("--island-preview"))
+        {
+            IslandPreview.Run(e.Args);
+            return;
+        }
 
         SettingsStore.Load();
-        Log("settings loaded: style=" + SettingsStore.Current.Style);
+        // --island / --dock let a shortcut or a test force a shell without saving the choice.
+        if (e.Args.Contains("--island")) SettingsStore.Current.Shell = ShellMode.Island;
+        if (e.Args.Contains("--dock")) SettingsStore.Current.Shell = ShellMode.Dock;
+        Log("settings loaded: style=" + SettingsStore.Current.Style + " shell=" + SettingsStore.Current.Shell);
         Theme.Apply(SettingsStore.Current);
         Log("theme applied");
         AppsService.I.Scan(force: true);
 
-
-        _dock = new DockWindow();
-        Log("dock window created");
-        MainWindow = _dock;
-        _dock.Show();
+        if (SettingsStore.Current.Shell == ShellMode.Island)
+        {
+            _island = IslandHost.Start();
+            MainWindow = _island.Window;
+            if (e.Args.Contains("--island-expanded"))
+                Dispatcher.BeginInvoke(new Action(() => _island.Shell.Expand()), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Log("island shown at " + _island.Window.Left + "," + _island.Window.Top);
+        }
+        else
+        {
+            _dock = new DockWindow();
+            Log("dock window created");
+            MainWindow = _dock;
+            _dock.Show();
+            Log("dock shown: " + _dock.Left + "," + _dock.Top + " " + _dock.Width + "x" + _dock.Height);
+        }
         Dispatcher.BeginInvoke(new Action(() =>
         {
             try { AppsService.I.ReloadIcons(); } catch { }
         }), System.Windows.Threading.DispatcherPriority.Background);
-        Log("dock shown: " + _dock.Left + "," + _dock.Top + " " + _dock.Width + "x" + _dock.Height);
 
         // A second launch asks this instance to come forward instead of starting a second dock.
         SingleInstance.ActivationRequested += () => Dispatcher.BeginInvoke(new Action(() =>
         {
             try
             {
+                if (_island != null)
+                {
+                    _island.Window.Show();
+                    _island.Window.PositionWindow();
+                    _island.Shell.Expand();
+                    return;
+                }
                 if (_dock is null) return;
                 _dock.ApplyGeometry();
                 _dock.Show();
@@ -143,6 +170,7 @@ public partial class App : Application
         AppCommands.RefreshAction = () =>
         {
             SettingsStore.Save();
+            if (_island != null) { _island.Refresh(); return; }
             _dock?.ApplyGeometry();
             _dock?.Bar.ApplyStyle();
             _dock?.RefreshAutoHide();
@@ -154,6 +182,7 @@ public partial class App : Application
             _dock?.ApplyGeometry();
             _dock?.Bar.ApplyStyle();
         };
+        AppCommands.SwitchShellAction = SwitchShell;
 
         // watchers are started by DockWindow on load
         CreateTray();
@@ -231,6 +260,13 @@ public partial class App : Application
                 Icon = LoadTrayIcon()
             };
             var menu = new WF.ContextMenuStrip();
+            menu.Items.Add("Show island", null, (_, _) => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_island != null) { _island.Window.Show(); _island.Window.PositionWindow(); _island.Shell.Expand(); }
+            })));
+            menu.Items.Add("Command palette (Ctrl+Alt+K)", null, (_, _) => Dispatcher.BeginInvoke(new Action(() => QuickPalette.ShowSingleton())));
+            menu.Items.Add(new WF.ToolStripSeparator());
+            menu.Items.Add(SwitchShellLabel(), null, (_, _) => Dispatcher.BeginInvoke(new Action(SwitchShell)));
             menu.Items.Add("Widgets…", null, (_, _) => PickerWindow.ShowSingleton());
             menu.Items.Add("Settings…", null, (_, _) => SettingsWindow.ShowSingleton());
             menu.Items.Add("Set up accounts…", null, (_, _) => SetupWindow.ShowSingleton());
@@ -241,9 +277,47 @@ public partial class App : Application
             menu.Items.Add(new WF.ToolStripSeparator());
             menu.Items.Add("Quit Endbar", null, (_, _) => QuitApp());
             _tray.ContextMenuStrip = menu;
-            _tray.DoubleClick += (_, _) => _dock?.Activate();
+            _tray.DoubleClick += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_island != null) { _island.Window.Show(); _island.Shell.Expand(); }
+                else _dock?.Activate();
+            }));
         }
         catch { }
+    }
+
+    private static string SwitchShellLabel() =>
+        SettingsStore.Current.Shell == ShellMode.Island ? "Switch to the dock bar" : "Switch to the island";
+
+    /// <summary>Swap between the island and the classic dock without restarting.</summary>
+    private void SwitchShell()
+    {
+        try
+        {
+            var next = SettingsStore.Current.Shell == ShellMode.Island ? ShellMode.Dock : ShellMode.Island;
+            SettingsStore.Current.Shell = next;
+            SettingsStore.Save();
+
+            if (_island != null) { _island.Dispose(); _island = null; }
+            if (_dock != null) { try { _dock.Close(); } catch { } _dock = null; }
+
+            if (next == ShellMode.Island)
+            {
+                _island = IslandHost.Start();
+                MainWindow = _island.Window;
+            }
+            else
+            {
+                _dock = new DockWindow();
+                MainWindow = _dock;
+                _dock.Show();
+            }
+
+            if (_tray?.ContextMenuStrip?.Items.Count > 2)
+                _tray.ContextMenuStrip.Items[2].Text = SwitchShellLabel();
+            App.Log("shell switched to " + next);
+        }
+        catch (Exception ex) { Log("switch shell: " + ex); }
     }
 
     private static System.Drawing.Icon LoadTrayIcon()
@@ -266,6 +340,7 @@ public partial class App : Application
         try
         {
             if (SettingsStore.Current.Taskbar != TaskbarMode.Off) Win32.ShowTaskbar();
+            _island?.Dispose();
             _tray?.Dispose();
         }
         catch { }
@@ -277,6 +352,7 @@ public partial class App : Application
         try
         {
             if (SettingsStore.Current.Taskbar != TaskbarMode.Off) Win32.ShowTaskbar();
+            _island?.Dispose();
             _tray?.Dispose();
         }
         catch { }

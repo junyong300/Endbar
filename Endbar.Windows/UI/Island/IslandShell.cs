@@ -1,0 +1,801 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Endbar.Core;
+using Endbar.Core.Native;
+using Endbar.UI.Widgets;
+
+namespace Endbar.UI.Island;
+
+public enum IslandMode { Collapsed, Expanded, Notification, Hud }
+
+/// <summary>
+/// The island itself: a notch-sized pill that morphs into a panel. Every transition runs on the
+/// shared spring pump, so opening, closing, switching pages and the usage-drop card all ease with
+/// the same physical feel (and stop costing frames the moment they settle).
+/// </summary>
+public sealed class IslandShell : Grid, IIslandActions
+{
+    // ------------------------------------------------------------------ visuals
+    private readonly Border _island;
+    private readonly Border _glass;
+    private readonly Border _tint;
+    private readonly Border _rim;
+    private readonly Grid _collapsed;
+    private readonly Grid _expanded;
+    private readonly Grid _toastHost;
+    private readonly Grid _hudHost;
+    private readonly Grid _pageHost;
+    private readonly StackPanel _tabs;
+    private readonly TextBlock _collapsedText;
+    private readonly TextBlock _collapsedClock;
+    private readonly UsageMeter _collapsedMeter;
+    private readonly TextBlock _headerClock;
+    private readonly TextBlock _hudIconHost;
+    private readonly UsageMeter _hudMeter;
+    private readonly TextBlock _hudText;
+    private readonly TextBlock _hudTitle;
+    private readonly Grid _toastCardHost;
+
+    // ------------------------------------------------------------------ motion
+    private readonly Spring _width = new(IslandMetrics.CollapsedMinWidth) { Stiffness = 360, Damping = 32 };
+    private readonly Spring _height = new(IslandMetrics.CollapsedHeight) { Stiffness = 360, Damping = 32 };
+    private readonly Spring _radius = new(IslandMetrics.CollapsedRadius) { Stiffness = 360, Damping = 32 };
+    private readonly Spring _collapsedOpacity = new(1) { Stiffness = 420, Damping = 34 };
+    private readonly Spring _expandedOpacity = new(0) { Stiffness = 320, Damping = 32 };
+    private readonly Spring _toastOpacity = new(0) { Stiffness = 320, Damping = 30 };
+    private readonly Spring _hudOpacity = new(0) { Stiffness = 420, Damping = 34 };
+    private readonly Spring _collapsedShift = new(0) { Stiffness = 420, Damping = 34 };
+    private readonly Spring _expandedShift = new(0) { Stiffness = 320, Damping = 32 };
+    private readonly Spring _contentShift = new(0) { Stiffness = 320, Damping = 30 };
+    private readonly Spring _contentOpacity = new(1) { Stiffness = 280, Damping = 28 };
+    private readonly TranslateTransform _collapsedTransform = new();
+    private readonly TranslateTransform _expandedTransform = new();
+    private readonly TranslateTransform _contentTransform = new();
+    private readonly TranslateTransform _toastTransform = new();
+    private readonly TranslateTransform _hudTransform = new();
+    private readonly DispatcherTimer _hoverExpand;
+    private readonly DispatcherTimer _hoverCollapse;
+    private readonly DispatcherTimer _outsideWatch;
+    private readonly DispatcherTimer _toastTimer;
+    private readonly DispatcherTimer _hudTimer;
+
+    private readonly Dictionary<string, IIslandPage> _pages = new();
+    private readonly Stack<UsageDrop> _dropQueue = new();
+    private IIslandPage? _activePage;
+    private IslandMode _mode = IslandMode.Collapsed;
+    private IslandMode _restoreMode = IslandMode.Collapsed;
+    private bool _pinned;
+    private double _collapsedWidth = IslandMetrics.CollapsedMinWidth;
+    private bool _pointerInside;
+    private DateTime _pointerLeftAt = DateTime.MaxValue;
+    private DateTime _lastGlass = DateTime.MinValue;
+    private string _hudKind = "";
+
+    /// <summary>Raised whenever the island's on-screen geometry changed (window updates its region).</summary>
+    public event Action<Rect, double>? GeometryChanged;
+
+    /// <summary>Raised when a text field needs real keyboard focus.</summary>
+    public event Action? KeyboardWanted;
+
+    public IslandMode Mode => _mode;
+
+    /// <summary>Current animated size (diagnostics / preview).</summary>
+    public Size CurrentSize => new(_width.Value, _height.Value);
+
+    public double PreferredHeightOfActive => _activePage?.PreferredHeight ?? -1;
+    public bool IsExpanded => _mode is IslandMode.Expanded or IslandMode.Notification or IslandMode.Hud;
+
+    public IslandShell()
+    {
+        ClipToBounds = false;
+        Background = Brushes.Transparent;
+        SnapsToDevicePixels = false;
+        UseLayoutRounding = false;
+
+        _island = new Border
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Effect = new DropShadowEffect { BlurRadius = 34, ShadowDepth = 10, Opacity = 0.44, Color = Colors.Black, Direction = 270 }
+        };
+        var islandGrid = new Grid();
+        _island.Child = islandGrid;
+
+        _glass = new Border { CornerRadius = new CornerRadius(IslandMetrics.CollapsedRadius), ClipToBounds = true };
+        islandGrid.Children.Add(_glass);
+
+        _tint = new Border
+        {
+            CornerRadius = new CornerRadius(IslandMetrics.CollapsedRadius),
+            Background = new SolidColorBrush(Color.FromArgb(0xFF, 0x0B, 0x0B, 0x0D)),
+            IsHitTestVisible = false
+        };
+        islandGrid.Children.Add(_tint);
+
+        _rim = new Border
+        {
+            CornerRadius = new CornerRadius(IslandMetrics.CollapsedRadius),
+            BorderThickness = new Thickness(1),
+            BorderBrush = new LinearGradientBrush(
+                new GradientStopCollection
+                {
+                    new GradientStop(Color.FromArgb(0x3B, 0xFF, 0xFF, 0xFF), 0),
+                    new GradientStop(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF), 0.5),
+                    new GradientStop(Color.FromArgb(0x05, 0xFF, 0xFF, 0xFF), 1)
+                }, new Point(0.2, 0), new Point(0.8, 1)),
+            IsHitTestVisible = false
+        };
+        islandGrid.Children.Add(_rim);
+
+        // ---------------------------------------------------------------- collapsed pill
+        _collapsed = new Grid
+        {
+            Margin = new Thickness(16, 0, 14, 0),
+            RenderTransform = _collapsedTransform,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        _collapsed.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _collapsed.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _collapsed.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var mark = new Grid { Width = 16, Height = 16, Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
+        mark.Children.Add(IslandGlyphs.Filled(IslandGlyphs.Sparkle, 15, IslandPalette.Accent));
+        Grid.SetColumn(mark, 0);
+        _collapsed.Children.Add(mark);
+
+        _collapsedText = IslandPalette.Txt("Endbar", 12, IslandPalette.Text, FontWeights.SemiBold);
+        _collapsedText.Margin = new Thickness(0, 0, 10, 0);
+        Grid.SetColumn(_collapsedText, 1);
+        _collapsed.Children.Add(_collapsedText);
+
+        _collapsedMeter = new UsageMeter { Width = 34, Height = 5, Thickness = 5, CornerRadius = 2.5, ShowMarker = false, VerticalAlignment = VerticalAlignment.Center };
+        _collapsedClock = IslandPalette.Num("", 12, IslandPalette.Text2);
+        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        right.Children.Add(_collapsedMeter);
+        right.Children.Add(_collapsedClock);
+        Grid.SetColumn(right, 2);
+        _collapsed.Children.Add(right);
+        islandGrid.Children.Add(_collapsed);
+
+        // ---------------------------------------------------------------- expanded panel
+        _expanded = new Grid { Opacity = 0, IsHitTestVisible = false, RenderTransform = _expandedTransform };
+        _expanded.RowDefinitions.Add(new RowDefinition { Height = new GridLength(IslandMetrics.HeaderHeight) });
+        _expanded.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+        var header = new Grid { Margin = new Thickness(14, 0, 12, 0) };
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        _tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        BuildTabs();
+        Grid.SetColumn(_tabs, 0);
+        header.Children.Add(_tabs);
+
+        var headerRight = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        _headerClock = IslandPalette.Num("", 12, IslandPalette.Text2);
+        _headerClock.Margin = new Thickness(0, 0, 8, 0);
+        headerRight.Children.Add(_headerClock);
+        headerRight.Children.Add(IslandUi.IconButton(IslandGlyphs.Chevron, Collapse, 26, 12, null, "Collapse"));
+        Grid.SetColumn(headerRight, 2);
+        header.Children.Add(headerRight);
+        Grid.SetRow(header, 0);
+        _expanded.Children.Add(header);
+
+        _pageHost = new Grid
+        {
+            Margin = new Thickness(IslandMetrics.PagePaddingX, 0, IslandMetrics.PagePaddingX, IslandMetrics.PagePaddingY),
+            RenderTransform = _contentTransform
+        };
+        Grid.SetRow(_pageHost, 1);
+        _expanded.Children.Add(_pageHost);
+        islandGrid.Children.Add(_expanded);
+
+        // ---------------------------------------------------------------- toast
+        _toastHost = new Grid { Opacity = 0, IsHitTestVisible = false, RenderTransform = _toastTransform };
+        _toastCardHost = new Grid();
+        _toastHost.Children.Add(_toastCardHost);
+        islandGrid.Children.Add(_toastHost);
+
+        // ---------------------------------------------------------------- hud
+        _hudHost = new Grid { Opacity = 0, IsHitTestVisible = false, RenderTransform = _hudTransform, Margin = new Thickness(20, 0, 20, 0) };
+        _hudHost.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _hudHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _hudHost.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var hudIcon = new Grid { Width = 26, Height = 26, VerticalAlignment = VerticalAlignment.Center };
+        _hudIconHost = new TextBlock();
+        hudIcon.Children.Add(IslandGlyphs.Icon(IslandGlyphs.Volume, 20, IslandPalette.Text, 1.5));
+        _hudTitle = IslandPalette.Txt("Volume", 11, IslandPalette.Text2, FontWeights.SemiBold);
+        _hudTitle.Margin = new Thickness(11, 0, 0, 0);
+        var hudLeft = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        hudLeft.Children.Add(hudIcon);
+        hudLeft.Children.Add(_hudTitle);
+        Grid.SetColumn(hudLeft, 0);
+        _hudHost.Children.Add(hudLeft);
+
+        _hudMeter = new UsageMeter { Height = 6, Thickness = 6, CornerRadius = 3, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 14, 0) };
+        Grid.SetColumn(_hudMeter, 1);
+        _hudHost.Children.Add(_hudMeter);
+
+        _hudText = IslandPalette.Num("", 12, IslandPalette.Text);
+        Grid.SetColumn(_hudText, 2);
+        _hudHost.Children.Add(_hudText);
+        islandGrid.Children.Add(_hudHost);
+
+        Children.Add(_island);
+
+        // ---------------------------------------------------------------- input
+        _hoverExpand = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(85) };
+        _hoverExpand.Tick += (_, _) => { _hoverExpand.Stop(); if (_pointerInside && _mode == IslandMode.Collapsed) Expand(); };
+        _hoverCollapse = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(460) };
+        _hoverCollapse.Tick += (_, _) =>
+        {
+            _hoverCollapse.Stop();
+            if (_pointerInside || _pinned || _mode != IslandMode.Expanded) return;
+            if (Keyboard.FocusedElement is TextBox) return;
+            Collapse();
+        };
+        _outsideWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
+        _outsideWatch.Tick += (_, _) => WatchOutside();
+
+        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6.4) };
+        _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); if (!_pointerInside) DismissToast(); };
+        _hudTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1750) };
+        _hudTimer.Tick += (_, _) => { _hudTimer.Stop(); HideHud(); };
+
+        MouseEnter += (_, _) =>
+        {
+            _pointerInside = true;
+            _pointerLeftAt = DateTime.MaxValue;
+            if (_mode == IslandMode.Notification) { _toastTimer.Stop(); _toastTimer.Start(); }
+            else if (_mode == IslandMode.Collapsed) { _hoverExpand.Stop(); _hoverExpand.Start(); }
+        };
+        MouseLeave += (_, _) =>
+        {
+            _pointerInside = false;
+            _pointerLeftAt = DateTime.Now;
+            _hoverExpand.Stop();
+            if (_mode == IslandMode.Expanded) { _hoverCollapse.Stop(); _hoverCollapse.Start(); }
+        };
+        MouseLeftButtonDown += (_, e) =>
+        {
+            if (_mode == IslandMode.Collapsed)
+            {
+                Expand();
+                e.Handled = true;
+            }
+        };
+        AllowDrop = true;
+        DragOver += OnDragOver;
+        Drop += OnDrop;
+
+        AddHandler(Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, e) =>
+        {
+            if (e.NewFocus is TextBox) KeyboardWanted?.Invoke();
+        }), true);
+
+        IslandAnimationHub.Add(new ShellTick(this));
+        ApplyStyle();
+        Apply();
+    }
+
+    // ------------------------------------------------------------------ pages
+
+    private void BuildTabs()
+    {
+        Register(new HomePage());
+        Register(new AiPage());
+        Register(new MusicPage());
+        Register(new FocusPage());
+        Register(new ClipboardPage());
+        Register(new NotesPage());
+        Register(new CalendarPage());
+        Register(new ShelfPage());
+        Register(new SystemPage());
+        Register(new AppsPage());
+        Register(new WidgetsPage());
+
+        foreach (var page in _pages.Values)
+        {
+            var glyph = IslandGlyphs.Icon(page.Glyph, 15, IslandPalette.Text2, 1.45);
+            var button = new Border
+            {
+                Width = 30,
+                Height = 30,
+                CornerRadius = new CornerRadius(9),
+                Margin = new Thickness(1, 0, 1, 0),
+                Background = Brushes.Transparent,
+                Cursor = Cursors.Hand,
+                Child = glyph,
+                ToolTip = page.Title,
+                Tag = page.Id
+            };
+            button.MouseLeftButtonDown += (_, e) => { e.Handled = true; ShowPage(page.Id); };
+            _tabs.Children.Add(button);
+        }
+    }
+
+    private void Register(IIslandPage page) => _pages[page.Id] = page;
+
+    public void ShowPage(string id)
+    {
+        if (!_pages.TryGetValue(id, out var page)) return;
+        if (!IsExpanded) Expand();
+        if (ReferenceEquals(page, _activePage)) return;
+
+        _activePage?.Deactivate();
+        _activePage = page;
+        page.Activate();
+        _pageHost.Children.Clear();
+        _pageHost.Children.Add(page.View);
+        if (_mode == IslandMode.Expanded) _height.To(PageHeight());
+        _contentOpacity.Jump(0.15);
+        _contentShift.Jump(7);
+        _contentOpacity.To(1);
+        _contentShift.To(0);
+        IslandAnimationHub.Kick();
+        UpdateTabs();
+    }
+
+    /// <summary>Repaint the glass/tint for the current dock style.</summary>
+    public void ApplyStyle()
+    {
+        var style = SettingsStore.Current.Style;
+        bool glass = style is DockStyle.Liquid or DockStyle.Ios or DockStyle.Clear;
+        var baseColour = Theme.ColorOf("Lb.Dock");
+        double alpha = style switch
+        {
+            DockStyle.Liquid => 0xB8,
+            DockStyle.Ios => 0xC8,
+            DockStyle.Clear => 0x9C,
+            DockStyle.White => 0xFF,
+            _ => 0xFF
+        };
+        _tint.Background = new SolidColorBrush(Color.FromArgb((byte)alpha, baseColour.R, baseColour.G, baseColour.B));
+        _glass.Visibility = glass ? Visibility.Visible : Visibility.Collapsed;
+        _rim.BorderThickness = new Thickness(glass ? 1.1 : 1);
+    }
+
+    private double PageHeight() => Math.Clamp(_activePage?.PreferredHeight ?? IslandMetrics.ExpandedHeight, 250, IslandMetrics.ExpandedHeight);
+
+    private void UpdateTabs()
+    {
+        foreach (Border tab in _tabs.Children)
+        {
+            bool active = string.Equals(tab.Tag as string, _activePage?.Id, StringComparison.Ordinal);
+            tab.Background = active ? IslandPalette.Alpha(Theme.Accent, 0.24) : Brushes.Transparent;
+            if (tab.Child is System.Windows.Shapes.Path path)
+                path.Stroke = active ? IslandPalette.Text : IslandPalette.Text2;
+        }
+    }
+
+    // ------------------------------------------------------------------ state machine
+
+    public void Expand()
+    {
+        if (_mode == IslandMode.Notification) { _toastTimer.Stop(); _restoreMode = IslandMode.Expanded; ExpandCore(); return; }
+        if (_mode == IslandMode.Hud) HideHud();
+        _restoreMode = IslandMode.Expanded;
+        ExpandCore();
+    }
+
+    private void ExpandCore()
+    {
+        _mode = IslandMode.Expanded;
+        _width.Stiffness = 330; _width.Damping = 30;
+        _height.Stiffness = 330; _height.Damping = 30;
+        _width.To(IslandMetrics.ExpandedWidth);
+        _height.To(PageHeight());
+        _radius.To(IslandMetrics.ExpandedRadius);
+        _collapsedOpacity.To(0);
+        _collapsedShift.To(-6);
+        _expandedOpacity.To(1);
+        _expandedShift.To(0);
+        _toastOpacity.To(0);
+        _toastHost.IsHitTestVisible = false;
+        _hudOpacity.To(0);
+        _collapsed.IsHitTestVisible = false;
+        _expanded.IsHitTestVisible = true;
+        if (_activePage == null) ShowPage("home");
+        _activePage?.Activate();
+        IslandAnimationHub.Kick();
+        _outsideWatch.Start();
+    }
+
+    public void Collapse()
+    {
+        if (_mode == IslandMode.Collapsed) return;
+        if (_mode == IslandMode.Notification) { _dropQueue.Clear(); }
+        _toastTimer.Stop();
+        _hudTimer.Stop();
+        _toastHost.IsHitTestVisible = false;
+        _toastOpacity.To(0);
+        _hudOpacity.To(0);
+        CollapseToPill();
+    }
+
+    private void CollapseToPill()
+    {
+        _mode = IslandMode.Collapsed;
+        _pinned = false;
+        _expandedOpacity.To(0);
+        _expandedShift.To(-5);
+        _collapsedOpacity.To(1);
+        _collapsedShift.To(0);
+        _collapsed.IsHitTestVisible = true;
+        _expanded.IsHitTestVisible = false;
+        _width.Stiffness = 420; _width.Damping = 34;
+        _height.Stiffness = 420; _height.Damping = 34;
+        _width.To(MeasureCollapsedWidth());
+        _height.To(IslandMetrics.CollapsedHeight);
+        _radius.To(IslandMetrics.CollapsedRadius);
+        _activePage?.Deactivate();
+        UpdateCollapsed();
+        IslandAnimationHub.Kick();
+        _outsideWatch.Stop();
+    }
+
+    public void ToggleExpanded()
+    {
+        if (_mode == IslandMode.Expanded && _pinned) Collapse(); else { _pinned = true; Expand(); }
+    }
+
+    private void WatchOutside()
+    {
+        if (_mode != IslandMode.Expanded) { _outsideWatch.Stop(); return; }
+        if (Keyboard.FocusedElement is TextBox) return;
+        if (IsMouseOver) return;
+        if (!_pinned) return;
+        if (DateTime.Now - _pointerLeftAt > TimeSpan.FromMilliseconds(700) && !_pointerInside) Collapse();
+    }
+
+    // ------------------------------------------------------------------ usage drops
+
+    public void ShowUsagePage() => ShowPage("ai");
+
+    public void ShowUsageDrop(UsageDrop drop)
+    {
+        _dropQueue.Push(drop);
+        if (_mode == IslandMode.Notification) return;   // the running card will move on
+        ShowNextDrop();
+    }
+
+    private void ShowNextDrop()
+    {
+        if (_dropQueue.Count == 0) { RestoreAfterDrop(); return; }
+        var drop = _dropQueue.Pop();
+        _restoreMode = _mode == IslandMode.Hud ? _restoreMode : _mode;
+        _mode = IslandMode.Notification;
+
+        var view = new UsageToastView(drop);
+        _toastCardHost.Children.Clear();
+        _toastCardHost.Children.Add(view);
+        _toastHost.IsHitTestVisible = true;
+        _toastHost.Cursor = Cursors.Hand;
+        _toastHost.MouseLeftButtonDown -= ToastClicked;
+        _toastHost.MouseLeftButtonDown += ToastClicked;
+
+        _collapsedOpacity.To(0);
+        _expandedOpacity.To(0);
+        _expanded.IsHitTestVisible = false;
+        _toastOpacity.To(1);
+        _toastTransform.Y = 6;
+        _toastOpacity.Jump(0.35);
+        _width.Stiffness = 300; _width.Damping = 28;
+        _height.Stiffness = 300; _height.Damping = 28;
+        _width.To(IslandMetrics.NotificationWidth);
+        _height.To(IslandMetrics.NotificationHeight);
+        _radius.To(IslandMetrics.NotificationRadius);
+        _hudOpacity.To(0);
+        IslandAnimationHub.Kick();
+
+        _toastTimer.Stop();
+        _toastTimer.Start();
+        _outsideWatch.Stop();
+    }
+
+    private void ToastClicked(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        DismissToast();
+    }
+
+    public void DismissToast()
+    {
+        if (_mode != IslandMode.Notification) return;
+        _toastTimer.Stop();
+        _toastHost.IsHitTestVisible = false;
+        _toastOpacity.To(0);
+        _toastTransform.Y = 4;
+        IslandAnimationHub.Kick();
+        if (_dropQueue.Count > 0)
+        {
+            // Give the first card a beat to leave before the next one lands.
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(260) };
+            timer.Tick += (_, _) => { timer.Stop(); ShowNextDrop(); };
+            timer.Start();
+            return;
+        }
+        RestoreAfterDrop();
+    }
+
+    private void RestoreAfterDrop()
+    {
+        if (_restoreMode == IslandMode.Expanded)
+        {
+            _mode = IslandMode.Collapsed;
+            _pinned = true;
+            ExpandCore();
+        }
+        else CollapseToPill();
+    }
+
+    // ------------------------------------------------------------------ hud
+
+    public void ShowHud(HudKind kind, double value, string? text = null)
+    {
+        _hudKind = kind.ToString();
+        _hudTitle.Text = kind switch { HudKind.Volume => "Volume", HudKind.Brightness => "Brightness", _ => "Battery" };
+        _hudIconHost.Text = "";
+        if (_hudHost.Children[0] is StackPanel left && left.Children[0] is Grid iconHost)
+        {
+            iconHost.Children.Clear();
+            var glyph = kind switch
+            {
+                HudKind.Volume => IslandGlyphs.Volume,
+                HudKind.Brightness => IslandGlyphs.Brightness,
+                _ => IslandGlyphs.Battery
+            };
+            iconHost.Children.Add(IslandGlyphs.Icon(glyph, 20, IslandPalette.Text, 1.5));
+        }
+        _hudMeter.Present(Math.Clamp(value, 0, 100));
+        _hudText.Text = text ?? Math.Round(value) + "%";
+
+        if (_mode == IslandMode.Notification) return;   // never push a drop card away
+        _restoreMode = _mode == IslandMode.Hud ? _restoreMode : _mode;
+        _mode = IslandMode.Hud;
+        _collapsedOpacity.To(0);
+        _expandedOpacity.To(0);
+        _expanded.IsHitTestVisible = false;
+        _toastOpacity.To(0);
+        _hudOpacity.To(1);
+        _hudTransform.Y = 4;
+        _width.Stiffness = 430; _width.Damping = 33;
+        _height.Stiffness = 430; _height.Damping = 33;
+        _width.To(IslandMetrics.HudWidth);
+        _height.To(IslandMetrics.HudHeight);
+        _radius.To(IslandMetrics.HudRadius);
+        IslandAnimationHub.Kick();
+        _hudTimer.Stop();
+        _hudTimer.Start();
+    }
+
+    private void HideHud()
+    {
+        if (_mode != IslandMode.Hud) return;
+        _hudOpacity.To(0);
+        _hudTransform.Y = -3;
+        _mode = IslandMode.Collapsed;
+        if (_restoreMode == IslandMode.Expanded) { _mode = IslandMode.Collapsed; ExpandCore(); }
+        else
+        {
+            _collapsedOpacity.To(1);
+            _width.To(MeasureCollapsedWidth());
+            _height.To(IslandMetrics.CollapsedHeight);
+            _radius.To(IslandMetrics.CollapsedRadius);
+            _collapsed.IsHitTestVisible = true;
+            UpdateCollapsed();
+        }
+        IslandAnimationHub.Kick();
+    }
+
+    // ------------------------------------------------------------------ actions
+
+    public void OpenPalette() => QuickPalette.ShowSingleton();
+
+    public void Toast(string title, string subtitle)
+    {
+        _hudTitle.Text = title;
+        _hudText.Text = subtitle;
+        _hudMeter.Visibility = Visibility.Collapsed;
+        if (_mode == IslandMode.Hud)
+        {
+            _hudIconHost.Text = "";
+            _hudTimer.Stop();
+            _hudTimer.Interval = TimeSpan.FromMilliseconds(2200);
+            _hudTimer.Start();
+            return;
+        }
+        ShowHud(HudKind.Volume, 0);
+        _hudTitle.Text = title;
+        _hudText.Text = subtitle;
+        _hudMeter.Visibility = Visibility.Collapsed;
+        _hudTimer.Stop();
+        _hudTimer.Interval = TimeSpan.FromMilliseconds(2200);
+        _hudTimer.Start();
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            _hudMeter.Visibility = Visibility.Visible;
+            _hudTimer.Interval = TimeSpan.FromMilliseconds(1750);
+        }), DispatcherPriority.Background);
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    public void Tick()
+    {
+        var rt = AppRuntime.I;
+        if (_mode == IslandMode.Expanded) _activePage?.Refresh(rt);
+        else _activePage?.Refresh(rt);
+        UpdateCollapsed();
+        _headerClock.Text = IslandUi.Clock(rt.Now, rt.Settings.Hour12);
+        _collapsedClock.Text = IslandUi.Clock(rt.Now, rt.Settings.Hour12);
+        CaptureGlass();
+    }
+
+    private void UpdateCollapsed()
+    {
+        var rt = AppRuntime.I;
+        string text;
+        double meter = -1;
+        if (TimeHub.PomoRunning)
+        {
+            text = (TimeHub.OnBreak ? "Break " : "Focus ") + TimeSpan.FromSeconds(TimeHub.PomoLeft(rt.Now)).ToString(@"mm\:ss");
+        }
+        else if (rt.Media.Current.HasTrack)
+        {
+            var track = rt.Media.Current;
+            text = string.IsNullOrWhiteSpace(track.Artist) ? track.Title : track.Title + " · " + track.Artist;
+        }
+        else
+        {
+            var readings = AiUsageWatcher.I.Readings;
+            var top = readings.FirstOrDefault(r => r.Connected && r.Consumed > 0.5) ?? readings.FirstOrDefault(r => r.Connected);
+            if (top != null)
+            {
+                text = top.Provider + " · " + top.Window;
+                meter = AiMeasure.FromUsed(top.Consumed);
+                _collapsedMeter.Visibility = Visibility.Visible;
+                _collapsedMeter.Present(Math.Clamp(meter, 0, 100));
+            }
+            else
+            {
+                text = KeepAwake.Active ? KeepAwake.Label : "Endbar";
+            }
+        }
+        if (text != _collapsedText.Text)
+        {
+            _collapsedText.Text = text;
+            if (_mode == IslandMode.Collapsed)
+            {
+                _width.To(MeasureCollapsedWidth());
+                IslandAnimationHub.Kick();
+            }
+        }
+        if (meter < 0) _collapsedMeter.Visibility = Visibility.Collapsed;
+    }
+
+    private double MeasureCollapsedWidth()
+    {
+        _collapsedText.Measure(new Size(double.PositiveInfinity, IslandMetrics.CollapsedHeight));
+        double content = 16 + 9 + 15 + 10 + _collapsedText.DesiredSize.Width + 10 +
+                         (_collapsedMeter.Visibility == Visibility.Visible ? _collapsedMeter.Width + 8 : 0) +
+                         42 + 14;
+        _collapsedWidth = Math.Clamp(Math.Ceiling(content), IslandMetrics.CollapsedMinWidth, IslandMetrics.CollapsedMaxWidth);
+        return _collapsedWidth;
+    }
+
+    // ------------------------------------------------------------------ glass
+
+    private void CaptureGlass()
+    {
+        if ((DateTime.UtcNow - _lastGlass).TotalMilliseconds < 420) return;
+        _lastGlass = DateTime.UtcNow;
+        var settings = SettingsStore.Current;
+        if (settings.Style is not (DockStyle.Liquid or DockStyle.Ios or DockStyle.Clear)) return;
+        try
+        {
+            var window = Window.GetWindow(this);
+            if (window == null) return;
+            var origin = _island.PointToScreen(new Point(0, 0));
+            double dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            int w = (int)Math.Max(1, _island.ActualWidth * dpi);
+            int h = (int)Math.Max(1, _island.ActualHeight * dpi);
+            var bitmap = DesktopBackdrop.CaptureScreenRegion((int)origin.X, (int)origin.Y, w, h);
+            if (bitmap == null) return;
+            var blurred = DesktopBackdrop.Blur(bitmap, 9, 0.5);
+            var source = DesktopBackdrop.ToBitmapSource(blurred);
+            _glass.Background = new ImageBrush(source) { Stretch = Stretch.Fill, Opacity = 1 };
+            bitmap.Dispose();
+            blurred.Dispose();
+        }
+        catch { }
+    }
+
+    // ------------------------------------------------------------------ drag & drop
+
+    private void OnDragOver(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            e.Effects = DragDropEffects.Copy;
+            e.Handled = true;
+        }
+    }
+
+    private void OnDrop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
+        int added = FileShelf.I.Add(paths);
+        if (added > 0)
+        {
+            ShowPage("shelf");
+            Toast("Shelf", added + (added == 1 ? " file kept" : " files kept"));
+        }
+        e.Handled = true;
+    }
+
+    // ------------------------------------------------------------------ frame apply
+
+    internal bool Step(double dt)
+    {
+        bool moving = false;
+        moving |= _width.Step(dt);
+        moving |= _height.Step(dt);
+        moving |= _radius.Step(dt);
+        moving |= _collapsedOpacity.Step(dt);
+        moving |= _expandedOpacity.Step(dt);
+        moving |= _toastOpacity.Step(dt);
+        moving |= _hudOpacity.Step(dt);
+        moving |= _collapsedShift.Step(dt);
+        moving |= _expandedShift.Step(dt);
+        moving |= _contentShift.Step(dt);
+        moving |= _contentOpacity.Step(dt);
+        if (moving) Apply();
+        return moving;
+    }
+
+    private void Apply()
+    {
+        double w = Math.Max(60, _width.Value);
+        double h = Math.Max(24, _height.Value);
+        double r = Math.Clamp(_radius.Value, 8, h / 2);
+
+        _island.Width = w;
+        _island.Height = h;
+        _island.CornerRadius = new CornerRadius(r);
+        _glass.CornerRadius = new CornerRadius(r);
+        _tint.CornerRadius = new CornerRadius(r);
+        _rim.CornerRadius = new CornerRadius(r);
+        _glass.Clip = new RectangleGeometry(new Rect(0, 0, w, h), r, r);
+
+        _collapsed.Opacity = Ease.Clamp01(_collapsedOpacity.Value);
+        _expanded.Opacity = Ease.Clamp01(_expandedOpacity.Value);
+        _toastHost.Opacity = Ease.Clamp01(_toastOpacity.Value);
+        _hudHost.Opacity = Ease.Clamp01(_hudOpacity.Value);
+        _collapsedTransform.Y = _collapsedShift.Value;
+        _expandedTransform.Y = _expandedShift.Value;
+        _contentTransform.Y = _contentShift.Value;
+        _pageHost.Opacity = Ease.Clamp01(_contentOpacity.Value);
+
+        GeometryChanged?.Invoke(new Rect((ActualWidth - w) / 2, 0, w, h), r);
+    }
+
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        base.OnRenderSizeChanged(sizeInfo);
+        Apply();
+    }
+
+    private sealed class ShellTick : IIslandTick
+    {
+        private readonly IslandShell _shell;
+        public ShellTick(IslandShell shell) => _shell = shell;
+        public bool Tick(double dt) => _shell.Step(dt);
+    }
+}

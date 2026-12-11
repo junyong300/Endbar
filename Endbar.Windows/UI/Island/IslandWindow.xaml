@@ -1,0 +1,10 @@
+<Window x:Class="Endbar.UI.Island.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
+        ShowActivated="False" Focusable="False" WindowStartupLocation="Manual"
+        SnapsToDevicePixels="False" UseLayoutRounding="False"
+        Title="Endbar Island">
+    <Grid x:Name="Host" Background="Transparent"/>
+</Window>
