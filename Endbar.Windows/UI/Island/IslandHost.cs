@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using Endbar.Core;
+using Endbar.Core.Island;
 using Endbar.UI.Widgets;
 
 namespace Endbar.UI.Island;

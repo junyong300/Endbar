@@ -7,7 +7,8 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>endbar</AssemblyName>
     <RootNamespace>Endbar</RootNamespace>
-    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">osx-arm64</RuntimeIdentifier>
+    <RuntimeIdentifiers>osx-arm64;osx-x64;linux-x64;linux-arm64</RuntimeIdentifiers>
     <SelfContained>true</SelfContained>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
@@ -25,6 +26,7 @@
 
   <!-- Portable Endbar core, shared with the Windows build. -->
   <ItemGroup>
+    <Compile Include="..\Shared\UsageWatch.cs" Link="Shared\UsageWatch.cs" />
     <Compile Include="..\Endbar.Windows\Core\AppPaths.cs" Link="Shared\AppPaths.cs" />
     <Compile Include="..\Endbar.Windows\Core\Settings.cs" Link="Shared\Settings.cs" />
     <Compile Include="..\Endbar.Windows\Core\AiMeasure.cs" Link="Shared\AiMeasure.cs" />

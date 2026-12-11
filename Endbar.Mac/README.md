@@ -1,8 +1,26 @@
-# Endbar for macOS (Apple Silicon)
+# Endbar for macOS and Linux
 
-The macOS build is an Avalonia port of the Windows dock. It shares the portable
-`Endbar.Core` account readers and settings with the Windows app, so quota values,
-dock styles and `settings.json` behave the same way on both platforms.
+The Avalonia build is Endbar's cross-platform shell. It shares the portable `Endbar.Core` account
+readers, settings and the island's usage-drop detector with the Windows app, so quota values, dock
+styles and `settings.json` behave the same way on every platform.
+
+It runs either the **island** (the default: a Dynamic-Island pill at the top of the screen that
+expands into a tabbed panel) or the classic **dock bar**; the choice is in `settings.json` as
+`"Shell"`, in the menu-bar menu, and under Settings → Island.
+
+## What the island brings here
+
+- Hover to expand, click to pin, per-page animated heights.
+- Home, AI usage, Now playing, Focus, Clipboard, Notes, Calendar, Shelf and System tabs.
+- AI usage drop cards (same shared detector as Windows): old → new value, delta, bar travelling
+  down, reset countdown.
+- Volume/battery HUDs, in-island command palette (`⌘K`) with window snapping through System
+  Events (macOS, needs Accessibility permission) or `wmctrl` (Linux), keep-awake through
+  `caffeinate` / `systemd-inhibit`, lock screen, clipboard history and the drag-and-drop file
+  shelf.
+
+Known gaps on this shell: no Apps tab yet, no weather tile, no brightness HUD, and no global
+hotkey (the palette is `⌘K` while the island has focus).
 
 ## Run it
 

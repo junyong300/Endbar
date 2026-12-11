@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Endbar.Core;
+using Endbar.Core.Island;
 using Endbar.Core.Media;
 using Endbar.UI.Widgets;
 

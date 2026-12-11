@@ -44,6 +44,7 @@ public sealed class MacSettingsWindow : Window
         Background = MacTheme.Brush("Lb.Panel");
 
         _pages.Add(("dock", DockPage));
+        _pages.Add(("island", IslandPage));
         _pages.Add(("behaviour", BehaviourPage));
         _pages.Add(("ai", AiPage));
         _pages.Add(("widgets", WidgetsPage));
@@ -177,6 +178,52 @@ public sealed class MacSettingsWindow : Window
         return panel;
     }
 
+    private Control IslandPage()
+    {
+        var s = SettingsStore.Current;
+        var panel = new StackPanel { Spacing = 12 };
+
+        panel.Children.Add(Field("Show as", Combo(new[] { "Island", "Dock bar" }, s.Shell == ShellMode.Island ? "Island" : "Dock bar", name =>
+        {
+            var next = name == "Island" ? ShellMode.Island : ShellMode.Dock;
+            if (s.Shell == next) return;
+            s.Shell = next;
+            SettingsStore.Save();
+            MacApp.ApplyShell();
+        })));
+
+        panel.Children.Add(MacUi.Text("The island is the Dynamic-Island panel at the top of the screen; the dock bar is the classic edge dock.",
+            10.5, MacTheme.Brush("Lb.Text3")));
+
+        panel.Children.Add(SliderRow("Distance from the top", 0, 24, s.IslandGap, value =>
+        {
+            s.IslandGap = Math.Round(value);
+            SettingsStore.Save();
+            MacApp.RepositionIsland();
+        }));
+
+        panel.Children.Add(Toggle("Volume and battery HUDs", s.IslandHuds, value =>
+        {
+            s.IslandHuds = value;
+            SettingsStore.Save();
+        }));
+
+        panel.Children.Add(Toggle("Announce when an AI quota goes down", s.UsageDropAlerts, value =>
+        {
+            s.UsageDropAlerts = value;
+            Island.MacUsageFeed.I.Enabled = value;
+            SettingsStore.Save();
+        }));
+
+        panel.Children.Add(SliderRow("Smallest change to announce", 0.2, 10, s.UsageDropThreshold, value =>
+        {
+            s.UsageDropThreshold = Math.Round(value, 1);
+            Island.MacUsageFeed.I.Threshold = Math.Max(0.2, s.UsageDropThreshold);
+            SettingsStore.Save();
+        }));
+
+        return panel;
+    }
     private Control BehaviourPage()
     {
         var s = SettingsStore.Current;

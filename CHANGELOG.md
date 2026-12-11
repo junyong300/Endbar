@@ -22,8 +22,15 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
   tray entry to swap between the island and the dock, and `--island` / `--dock` /
   `--island-expanded` launch switches.
 - `--island-preview out\dir` renders every island state offscreen to PNG for visual review.
-- macOS and Linux keep the dock shell in this release; the Avalonia port of the island is in
-  progress on the same core behaviour (usage watcher, clipboard, shelf, palette).
+- **macOS and Linux: the island shell.** The Avalonia app now runs the same Dynamic-Island
+  surface — hover to expand, click to pin, per-page heights — with Home, AI usage, Now playing,
+  Focus, Clipboard, Notes, Calendar, Shelf and System tabs, the shared AI usage drop cards,
+  volume/battery HUDs, an in-island command palette (`⌘K`) with window snapping
+  (System Events on macOS, `wmctrl` on Linux), clipboard history, the file shelf and keep-awake
+  (`caffeinate` / `systemd-inhibit`). Shell and island settings live in the same `settings.json`
+  and are exposed under Settings → Island.
+- The Avalonia project now targets `osx-arm64`, `osx-x64`, `linux-x64` and `linux-arm64`; the
+  drop-detection baseline moved to `Shared/UsageWatch.cs` so both shells behave identically.
 
 ## 1.4.1 — 2026-12-04
 

@@ -6,6 +6,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Endbar.Core;
+using Endbar.Core.Island;
 using Endbar.Core.Native;
 using Endbar.UI.Widgets;
 

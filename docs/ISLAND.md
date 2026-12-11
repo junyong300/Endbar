@@ -4,18 +4,35 @@ The island is Endbar's Notchy-style shell: a Dynamic-Island pill that sits at th
 active display, stays out of the way until you need it, and morphs into a full panel on hover.
 It replaces the "show every widget at once" dock with one compact surface that grows on demand.
 
+## Platforms
+
+| | Windows (WPF) | macOS (Avalonia) | Linux (Avalonia) |
+| --- | --- | --- | --- |
+| Animated pill → panel | yes | yes | yes |
+| AI usage drop cards | yes | yes | yes |
+| Tabs | 11 (incl. Apps + dock widget cards) | 9 | 9 |
+| Clipboard history | yes | yes | yes |
+| File shelf (drop / open / reveal) | drag out supported | drop + reveal | drop + reveal |
+| Command palette | `Ctrl+Alt+K` global | `⌘K` / palette glyph, in-island | same as macOS |
+| Volume / battery HUD | yes | volume + battery notes | volume when readable |
+| Window snap | Win32 | System Events (Accessibility permission) | `wmctrl` when installed |
+| Keep awake | `SetThreadExecutionState` | `caffeinate` | `systemd-inhibit` |
+
+Both shells read and write the same `settings.json` (`"Shell": "Island" | "Dock"`), so switching
+platforms keeps the choice and the island settings.
+
 ## Run it
 
 The island is the default shell (`Settings → Island → Show as`). To force it from a shortcut:
 
 ```powershell
-endbar.exe --island            # island shell
+endbar.exe --island            # island shell (Windows)
 endbar.exe --dock              # classic edge dock
 endbar.exe --island-expanded   # island, opened, for demos or screenshots
 ```
 
-The choice lives in `settings.json` as `"Shell": "Island" | "Dock"`, and you can swap shells
-live from the tray menu or the settings page without restarting.
+On macOS and Linux the same shell is chosen from the menu-bar/tray menu or `Settings → Island`,
+and the retired command-line switches are not needed.
 
 ## Motion
 
@@ -112,9 +129,13 @@ layout is checked without taking over the desktop.
 
 ## Known limits
 
-- The island targets the display under the pointer at launch; it does not follow windows between
-  monitors while running.
-- `Ctrl+Alt+K` and `Ctrl+Alt+Space` are global; another app holding them wins and the island
-  falls back to the tray menu.
-- macOS and Linux use the Avalonia shell, which is being brought to the same feature set; see
-  `Endbar.Mac/README.md`.
+- The island targets the display under the pointer at launch on Windows (the primary display on
+  macOS/Linux); it does not follow windows between monitors while running.
+- `Ctrl+Alt+K` and `Ctrl+Alt+Space` are global hotkeys on Windows only; macOS/Linux use `⌘K`
+  (or the palette glyph) while the island has focus.
+- macOS window snapping needs Accessibility permission for System Events; Linux snapping needs
+  `wmctrl`. Both degrade silently when unavailable.
+- Brightness HUDs are Windows-only: macOS and Linux have no portable brightness API wired up yet.
+- The Avalonia shell ships the same drop-detection code as Windows (`Shared/UsageWatch.cs`) but
+  its visual QA is compile-only so far — the Windows shell is the one exercised by
+  `--island-preview`.

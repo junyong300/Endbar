@@ -27,6 +27,9 @@
     <PackageReference Include="System.Management" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\UsageWatch.cs" Link="Shared\UsageWatch.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Resource Include="resources\logo-128.png" />
     <Content Include="resources\logo-32.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
