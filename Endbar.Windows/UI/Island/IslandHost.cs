@@ -147,7 +147,6 @@ public sealed class IslandHost
     /// <summary>--island-fake-drop: show a synthetic card so the animation can be checked live.</summary>
     public void ShowDemoDrop()
     {
-        App.Log("demo drop: begin, shell mode=" + Shell.Mode);
         var reading = new UsageReading
         {
             Key = "claude/5h",
@@ -159,7 +158,6 @@ public sealed class IslandHost
             ValueText = "55% left",
             Shape = UsageShapes.Session
         };
-        App.Log("demo drop: showing card");
         Shell.ShowUsageDrop(new UsageDrop
         {
             Reading = reading,

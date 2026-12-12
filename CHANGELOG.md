@@ -3,6 +3,13 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.7 — 2026-12-12
+
+- The collapsed pill shows **quota**, not the current track: the most recently changed AI window
+  with its percentage (e.g. "Claude · 81% left"). Media stays on the Now playing tab.
+- The island is **sticky once you touch it**: clicking the pill or any tab pins the panel, so it no
+  longer collapses back while you read (the old behaviour collapsed it about a second after the
+  pointer left). Close it with the chevron, Esc, or Ctrl+Alt+Space.
 ## 1.5.6 — 2026-12-12
 
 - **The usage-drop card now follows the number you see.** Detection compares the displayed

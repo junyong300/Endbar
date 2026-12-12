@@ -293,7 +293,15 @@ public sealed class IslandShell : Grid, IIslandActions
             if (_mode == IslandMode.Collapsed)
             {
                 Expand();
+                _pinned = true;
+                _pointerLeftAt = DateTime.MaxValue;
                 e.Handled = true;
+            }
+            else if (_mode == IslandMode.Expanded)
+            {
+                // Touching the panel means the user is working in it; keep it open.
+                _pinned = true;
+                _pointerLeftAt = DateTime.MaxValue;
             }
         };
         AllowDrop = true;
@@ -361,6 +369,10 @@ public sealed class IslandShell : Grid, IIslandActions
         if (!IsExpanded) Expand();
         if (ReferenceEquals(page, _activePage)) return;
 
+        _pinned = true;
+        _pointerLeftAt = DateTime.MaxValue;
+        SettingsStore.Current.IslandPage = page.Id;
+        SettingsStore.Save();
         _activePage?.Deactivate();
         _activePage = page;
         page.Activate();
@@ -486,8 +498,10 @@ public sealed class IslandShell : Grid, IIslandActions
         if (_mode != IslandMode.Expanded) { _outsideWatch.Stop(); return; }
         if (Keyboard.FocusedElement is TextBox) return;
         if (IsMouseOver) return;
-        if (!_pinned) return;
-        if (DateTime.Now - _pointerLeftAt > TimeSpan.FromMilliseconds(700) && !_pointerInside) Collapse();
+        // A pinned island is sticky: it closes on the chevron, Esc or the hotkey, not because the
+        // pointer moved away to read the panel.
+        if (_pinned) return;
+        if (DateTime.Now - _pointerLeftAt > TimeSpan.FromMilliseconds(900) && !_pointerInside) Collapse();
     }
 
     // ------------------------------------------------------------------ usage drops
@@ -685,25 +699,26 @@ public sealed class IslandShell : Grid, IIslandActions
         var rt = AppRuntime.I;
         string text;
         double meter = -1;
+        // The pill reports quota, not media: the track title is deliberately not shown here.
         if (TimeHub.PomoRunning)
         {
             text = (TimeHub.OnBreak ? "Break " : "Focus ") + TimeSpan.FromSeconds(TimeHub.PomoLeft(rt.Now)).ToString(@"mm\:ss");
         }
-        else if (rt.Media.Current.HasTrack)
-        {
-            var track = rt.Media.Current;
-            text = string.IsNullOrWhiteSpace(track.Artist) ? track.Title : track.Title + " · " + track.Artist;
-        }
         else
         {
-            var readings = AiUsageWatcher.I.Readings;
-            var top = readings.FirstOrDefault(r => r.Connected && r.Consumed > 0.5) ?? readings.FirstOrDefault(r => r.Connected);
+            var readings = AiUsageWatcher.I.Readings.Count > 0 ? AiUsageWatcher.I.Readings : AiUsageWatcher.I.Build();
+            var top = readings
+                .Where(r => r.Connected)
+                .OrderByDescending(r => AiUsageWatcher.I.LastChanged(r.Key))
+                .ThenByDescending(r => r.Consumed)
+                .FirstOrDefault();
             if (top != null)
             {
-                text = top.Provider + " · " + top.Window;
-                meter = AiMeasure.FromUsed(top.Consumed);
+                double display = AiMeasure.FromUsed(top.Consumed);
+                text = top.Provider + " · " + AiMeasure.Text(display);
+                meter = display;
                 _collapsedMeter.Visibility = Visibility.Visible;
-                _collapsedMeter.Present(Math.Clamp(meter, 0, 100));
+                _collapsedMeter.Present(Math.Clamp(display, 0, 100));
             }
             else
             {
