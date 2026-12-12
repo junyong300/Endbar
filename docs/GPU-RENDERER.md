@@ -1,79 +1,65 @@
-# GPU island renderer (DirectComposition + Win2D)
+# GPU island renderer (DirectComposition)
 
-The island currently renders with WPF controls. That path is smooth at 60 fps but its animation is
-produced on the UI thread, so it cannot match a compositor-driven app (the Mac model). This
-document records the replacement plan and the one prerequisite it needs on the machine.
+The island renders with WPF controls today. That path is smooth at 60 fps but its animation is
+produced on the UI thread, so it cannot match a compositor-driven app (the Mac model). This file
+records what was tried, what the platform allows, and the plan.
 
-## Prerequisite (once per machine)
+## Finding: Win2D cannot draw a Win32 DComp target
 
-Win2D 1.3 targets the **Windows App SDK** compositor (`Microsoft.UI.Composition`), and the Windows
-App SDK's MSBuild targets need Visual Studio's AppxPackaging tasks:
+Two facts, both verified on this machine:
 
-```
-Microsoft\VisualStudio\v17.0\AppxPackage\Microsoft.Build.AppxPackage.dll
-Microsoft\VisualStudio\v17.0\AppxPackage\Microsoft.Build.Packaging.Pri.Tasks.dll
-```
+1. `Microsoft.Graphics.Win2D` 1.3 targets the **Windows App SDK** compositor
+   (`Microsoft.UI.Composition`), not the system one.
+2. The Windows App SDK compositor has **no public desktop-window target**. `DesktopWindowTarget`
+   exists only in the system `Windows.UI.Composition`, and the WinAppSDK headers ship no
+   `CreateDesktopWindowTarget` (`include/winrt/Microsoft.UI.Composition.Interop.h` declares only
+   the drawing-surface, graphics-device, compositor and visual-interaction interops).
 
-Install **Visual Studio 2022 Build Tools** with:
+So Win2D can only paint inside WinUI 3 XAML hosting, not on an HWND-owned composition target. That
+rules out "Win2D + DComp on a plain island window".
 
-- `Microsoft.VisualStudio.Workload.ManagedDesktop`
-- `Microsoft.VisualStudio.Workload.Universal` (ships the AppxPackage tasks)
-- a Windows 11 SDK component
+## What does work on Windows
 
-Verify:
+- **System `Windows.UI.Composition` + `DesktopWindowTarget`** — already scaffolded in
+  `Endbar.Windows/CompositionIsland/DCompInterop.cs` (`Compositor` →
+  `ICompositorDesktopInterop` (raw COM, CsWinRT doesn't project it) → `DesktopWindowTarget`).
+- **Content** for that surface: `ICompositionDrawingSurfaceInterop.BeginDraw` (IID
+  `2D6355C2-AD57-4EAE-92E4-4C3EFF65D578`) hands back an `ID2D1DeviceContext`. Drawing on it needs
+  Direct2D/DirectWrite interop. Two workable options:
+  - **GDI content, D2D upload** — render the island into a 32-bit DIB with GDI (ClearType text,
+    rounded rects, bars), upload it as a `ID2D1Bitmap` once per content change, and let the
+    compositor own the morph. No DWrite needed.
+  - **Raw D2D/DWrite** — declare `ID2D1Factory1`/`ID2D1DeviceContext`/`IDWriteFactory` by hand
+    (SharpDX's D2D/DComp/DXGI packages are available; `SharpDX.DirectWrite` is no longer
+    published, so text is hand-interop either way).
 
-```powershell
-$vs = "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools"
-Test-Path "$vs\MSBuild\Microsoft\VisualStudio\v17.0\AppxPackage\Microsoft.Build.AppxPackage.dll"
-Test-Path "$vs\MSBuild\Microsoft\VisualStudio\v17.0\AppxPackage\Microsoft.Build.Packaging.Pri.Tasks.dll"
-& "$vs\MSBuild\Current\Bin\MSBuild.exe" -version
-```
+## Build tooling (solved, no install needed)
 
-Both paths must print `True`.
-
-## Packages to add to Endbar.Windows.csproj
-
-`Endbar.Windows.csproj` carries these commented out until the prerequisite is satisfied. Once it
-is, uncomment them and build with the VS MSBuild (the AppxPackage tasks live under the VS install,
-not the standalone `dotnet` SDK, which is why `dotnet build` reports MSB4062):
-
-```xml
-<PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.241114003" />
-<PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.2" />
-```
-
-Unpackaged desktop apps also need:
-
-```xml
-<WindowsPackageType>None</WindowsPackageType>
-```
-
-and the Windows App SDK bootstrapper (or `WindowsAppSDKSelfContained=true`) so the runtime is
-present at launch.
-
-Build:
+Win2D *builds* on this machine once MSBuild comes from **Visual Studio Community**, which already
+has the AppxPackaging tasks:
 
 ```powershell
-& "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe" `
-  Endbar.Windows\Endbar.Windows.csproj /restore /p:Configuration=Release
+& "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" `
+  Endbar.Windows\Endbar.Windows.csproj /restore /p:Configuration=Debug
 ```
 
-## Implementation order
+The standalone `dotnet` SDK cannot do it (`MSB4062`, missing
+`Microsoft\VisualStudio\v17.0\AppxPackage\Microsoft.Build.AppxPackage.dll`). The packages stay
+commented out in the csproj for reference.
 
-1. **Host** — `Compositor` (Microsoft.UI.Composition) + `DesktopWindowTarget` on the island HWND
-   (`CompositionIsland/DCompInterop.cs` already shows the interop shape for the system compositor;
-   the WinAppSDK one has the same `ICompositorDesktopInterop` contract under its own namespace).
-2. **Surface** — one `CompositionDrawingSurface` per layer; draw the pill, panel plate, rim and
-   content with Win2D (`CanvasComposition.CreateDrawingSession`), once per content change.
-3. **Morph on the compositor** — animate the visual's `Offset`, size and a
-   `CompositionRoundedRectangleGeometry` clip with `CompositionAnimation`s so DWM interpolates at
-   the display refresh rate, independent of our thread.
-4. **Pages** — port one at a time (AI usage first), each behind `IslandRenderer = Composition`
-   so the WPF shell remains the fallback until parity.
+## Plan
+
+1. Win32 island window (`WS_EX_NOREDIRECTIONBITMAP`, tool window, no activate, topmost).
+2. `Compositor` + `DesktopWindowTarget` from `DCompInterop`.
+3. `CompositionGraphicsDevice` → `CompositionDrawingSurface`; content rasterised to a DIB (GDI)
+   and uploaded as a D2D bitmap once per content change.
+4. **Morph on the compositor**: `CompositionAnimation`s on the visual's offset/size and a
+   `CompositionRoundedRectangleGeometry` clip, so DWM interpolates at the display refresh,
+   independent of the app thread.
+5. Pages ported one at a time (AI usage first) behind `IslandRenderer = Composition`; the WPF
+   shell stays the fallback until parity.
 
 ## Current state
 
-- `CompositionIsland/DCompInterop.cs` — scaffold: system-compositor `DesktopWindowTarget` interop.
-- `IslandRenderer` setting not yet added; the WPF shell is still the only renderer.
-- The Win2D packages are added and reverted once already because of the missing tooling above;
-  re-add them when the prerequisite passes.
+- `CompositionIsland/DCompInterop.cs` — system-compositor `DesktopWindowTarget` interop (compiles).
+- No `IslandRenderer` switch yet; the WPF shell is the only renderer.
