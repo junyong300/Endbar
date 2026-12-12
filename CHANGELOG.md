@@ -3,6 +3,16 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.6 — 2026-12-12
+
+- **The usage-drop card now follows the number you see.** Detection compares the displayed
+  percentage, so in "remaining" mode draining a quota announces a fall (62% left → 55% left)
+  instead of waiting for a reset. Before, it only fired when *consumed* fell, which is the
+  opposite of what the bar shows in remaining mode.
+- After a card is dismissed the island stays open on the **AI usage** tab, and the window that
+  changed is listed first, instead of snapping back to the pill.
+- The island reopens on the tab you last used instead of resetting to Home.
+- Island pages hide their scrollbars (wheel still scrolls the list).
 ## 1.5.5 — 2026-12-12
 
 - **Smoother island morph.** Measured frame times during expand/collapse went from 27-33 ms

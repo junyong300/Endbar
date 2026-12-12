@@ -60,7 +60,11 @@ public static class IslandAnimationHub
         foreach (var tick in snapshot)
         {
             try { busy |= tick.Tick(dt); }
-            catch { Ticks.Remove(tick); }
+            catch (Exception ex)
+            {
+                App.Log("anim tick failed (" + tick.GetType().Name + "): " + ex);
+                Ticks.Remove(tick);
+            }
         }
         if (!busy) Loop.Stop();
     }

@@ -136,6 +136,27 @@ public partial class App : Application
         {
             _island = IslandHost.Start();
             MainWindow = _island.Window;
+            if (e.Args.Contains("--island-fake-drop"))
+            {
+                var drop = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+                drop.Tick += (_, _) =>
+                {
+                    drop.Stop();
+                    try { _island!.ShowDemoDrop(); } catch (Exception ex) { Log("demo drop threw: " + ex); }
+                    var probe = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.2) };
+                    probe.Tick += (_, _) =>
+                    {
+                        probe.Stop();
+                        try
+                        {
+                            Log($"probe: mode={_island!.Shell.Mode} size={_island.Shell.CurrentSize.Width:0}x{_island.Shell.CurrentSize.Height:0} region={_island.Shell.RegionSize} ticks={UI.Island.IslandAnimationHub.Count} loop={UI.Island.IslandAnimationHub.Running}");
+                        }
+                        catch (Exception ex) { Log("probe failed: " + ex); }
+                    };
+                    probe.Start();
+                };
+                drop.Start();
+            }
             if (e.Args.Contains("--island-expanded"))
                 Dispatcher.BeginInvoke(new Action(() => _island.Shell.Expand()), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             Log("island shown at " + _island.Window.Left + "," + _island.Window.Top);

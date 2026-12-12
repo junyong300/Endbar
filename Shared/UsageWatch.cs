@@ -64,13 +64,15 @@ public static class UsageShapes
 public sealed class UsageDropDetector
 {
     private readonly Dictionary<string, double> _shown = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, double> _displays = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DateTime> _changedAt = new(StringComparer.OrdinalIgnoreCase);
     private DateTime _savedAt = DateTime.MinValue;
     private bool _dirty;
     private readonly string _filePath;
 
     public UsageDropDetector(string? filePath = null)
     {
-        _filePath = filePath ?? Path.Combine(AppPaths.DataDir, "island-usage.json");
+        _filePath = filePath ?? Path.Combine(AppPaths.DataDir, "island-usage2.json");
         Load();
     }
 
@@ -94,27 +96,38 @@ public sealed class UsageDropDetector
                 continue;
             }
 
-            if (reading.Consumed < previous - Threshold)
+            // Compare what the island actually shows: in "remaining" mode a drain is a fall,
+            // in "used" mode a reset is. The card therefore always follows the visible number.
+            double display = AiMeasure.FromUsed(reading.Consumed);
+            _displays.TryGetValue(reading.Key, out double previousDisplay);
+            bool hadDisplay = _displays.ContainsKey(reading.Key);
+
+            if (hadDisplay && display < previousDisplay - Threshold)
             {
-                bool reset = reading.Consumed <= Math.Max(2.0, previous * 0.25) && previous >= 8;
+                double previousConsumed = AiMeasure.FromUsed(previousDisplay);
+                bool reset = reading.Consumed <= Math.Max(2.0, previousConsumed * 0.25) && previousConsumed >= 8;
                 drops.Add(new UsageDrop
                 {
                     Reading = reading,
-                    FromConsumed = previous,
+                    FromConsumed = previousConsumed,
                     ToConsumed = reading.Consumed,
-                    FromDisplay = AiMeasure.FromUsed(previous),
-                    ToDisplay = AiMeasure.FromUsed(reading.Consumed),
+                    FromDisplay = previousDisplay,
+                    ToDisplay = display,
                     Reset = reset
                 });
                 _shown[reading.Key] = reading.Consumed;
+                _displays[reading.Key] = display;
+                _changedAt[reading.Key] = DateTime.Now;
                 _dirty = true;
                 continue;
             }
 
-            if (Math.Abs(reading.Consumed - previous) > 0.4)
+            if (!hadDisplay || Math.Abs(display - previousDisplay) > 0.4)
             {
-                // Usage climbed (or corrected): keep the baseline current without announcing.
+                // First sighting, or the value climbed/corrected: keep the baseline current.
                 _shown[reading.Key] = reading.Consumed;
+                if (hadDisplay && Math.Abs(display - previousDisplay) > 0.4) _changedAt[reading.Key] = DateTime.Now;
+                _displays[reading.Key] = display;
                 _dirty = true;
             }
         }
@@ -126,11 +139,14 @@ public sealed class UsageDropDetector
     /// <summary>Forget the baseline for one window (or everything when the key is empty).</summary>
     public void Reset(string? key = null)
     {
-        if (string.IsNullOrEmpty(key)) _shown.Clear();
-        else _shown.Remove(key);
+        if (string.IsNullOrEmpty(key)) { _shown.Clear(); _displays.Clear(); }
+        else { _shown.Remove(key); _displays.Remove(key); }
         _dirty = true;
         Save();
     }
+
+    /// <summary>When this window last moved (up or down). Used to float the changed row up.</summary>
+    public DateTime? LastChanged(string key) => _changedAt.TryGetValue(key, out var at) ? at : null;
 
     /// <summary>True when this window has a baseline from a previous poll.</summary>
     public bool HasBaseline(string key) => _shown.ContainsKey(key);
@@ -142,7 +158,8 @@ public sealed class UsageDropDetector
             if (!File.Exists(_filePath)) return;
             var data = JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(_filePath));
             if (data == null) return;
-            foreach (var (key, value) in data) _shown[key] = value;
+            foreach (var (key, value) in data) _displays[key] = value;
+            foreach (var (key, value) in data) _shown[key] = AiMeasure.FromUsed(value);
         }
         catch { }
     }
@@ -152,7 +169,7 @@ public sealed class UsageDropDetector
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
-            File.WriteAllText(_filePath, JsonSerializer.Serialize(_shown, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(_filePath, JsonSerializer.Serialize(_displays, new JsonSerializerOptions { WriteIndented = true }));
             _savedAt = DateTime.UtcNow;
             _dirty = false;
         }

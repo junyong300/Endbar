@@ -348,6 +348,13 @@ public sealed class IslandShell : Grid, IIslandActions
 
     private void Register(IIslandPage page) => _pages[page.Id] = page;
 
+    /// <summary>The tab the island opens on: the last one used, or Home on a fresh install.</summary>
+    private string StartPage()
+    {
+        var saved = SettingsStore.Current.IslandPage;
+        return !string.IsNullOrWhiteSpace(saved) && _pages.ContainsKey(saved) ? saved : "home";
+    }
+
     public void ShowPage(string id)
     {
         if (!_pages.TryGetValue(id, out var page)) return;
@@ -430,7 +437,7 @@ public sealed class IslandShell : Grid, IIslandActions
         _hudOpacity.To(0);
         _collapsed.IsHitTestVisible = false;
         _expanded.IsHitTestVisible = true;
-        if (_activePage == null) ShowPage("home");
+        if (_activePage == null) ShowPage(StartPage());
         else _activePage.Activate();
         IslandAnimationHub.Kick();
         _outsideWatch.Start();
@@ -562,13 +569,12 @@ public sealed class IslandShell : Grid, IIslandActions
 
     private void RestoreAfterDrop()
     {
-        if (_restoreMode == IslandMode.Expanded)
-        {
-            _mode = IslandMode.Collapsed;
-            _pinned = true;
-            ExpandCore();
-        }
-        else CollapseToPill();
+        // A quota change is about the AI numbers, so land on that tab instead of snapping back
+        // to the pill or to whatever page happened to be open.
+        _mode = IslandMode.Collapsed;
+        _pinned = true;
+        ExpandCore();
+        ShowPage("ai");
     }
 
     // ------------------------------------------------------------------ hud
@@ -844,6 +850,9 @@ public sealed class IslandShell : Grid, IIslandActions
     }
 
     private double _regionW, _regionH, _regionRadius;
+
+    /// <summary>Last published window region size (diagnostics).</summary>
+    public string RegionSize => $"{_regionW:0}x{_regionH:0}";
     private double _lastPaintW, _lastPaintH;
 
     /// <summary>Drop cards still in the tree (diagnostics).</summary>

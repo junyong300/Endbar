@@ -106,4 +106,7 @@ public sealed class AiUsageWatcher
     }
 
     public void Reset(string key) => _detector.Reset(key);
+
+    /// <summary>Last time this window moved; the AI page floats the most recent change up.</summary>
+    public DateTime LastChanged(string key) => _detector.LastChanged(key) ?? DateTime.MinValue;
 }

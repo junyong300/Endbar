@@ -110,6 +110,8 @@ public sealed class AppSettings
     public bool IslandHuds { get; set; } = true;
     /// <summary>True once the island has introduced itself, so the intro shows only once.</summary>
     public bool IslandIntroShown { get; set; }
+    /// <summary>Last island tab that was open, restored when the panel reopens.</summary>
+    public string IslandPage { get; set; } = "home";
 
     public bool Locked { get; set; }
     public bool Magnification { get; set; } = true;

@@ -144,6 +144,45 @@ public sealed class IslandHost
         _window.Shell.Toast("Timer done", "That's the timer");
     }
 
+    /// <summary>--island-fake-drop: show a synthetic card so the animation can be checked live.</summary>
+    public void ShowDemoDrop()
+    {
+        App.Log("demo drop: begin, shell mode=" + Shell.Mode);
+        var reading = new UsageReading
+        {
+            Key = "claude/5h",
+            Provider = "Claude",
+            Brand = "claude",
+            Window = "5h",
+            Consumed = 45,
+            Reset = "3h 10m",
+            ValueText = "55% left",
+            Shape = UsageShapes.Session
+        };
+        App.Log("demo drop: showing card");
+        Shell.ShowUsageDrop(new UsageDrop
+        {
+            Reading = reading,
+            FromConsumed = 38,
+            ToConsumed = 45,
+            FromDisplay = 62,
+            ToDisplay = 55,
+            Reset = false
+        });
+    }
+
+    /// <summary>Diagnostics for the fake drop.</summary>
+    private void LogDropState()
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            try { App.Log($"demo drop: state mode={Shell.Mode} size={Shell.CurrentSize.Width:0}x{Shell.CurrentSize.Height:0} region={Shell.RegionSize}"); } catch { }
+        };
+        timer.Start();
+    }
+
     /// <summary>Apply a settings change without restarting the app.</summary>
     public void Refresh()
     {
