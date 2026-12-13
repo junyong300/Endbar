@@ -34,7 +34,10 @@ public sealed class IslandShell : Grid, IIslandActions
     private readonly StackPanel _tabs;
     private readonly TextBlock _collapsedText;
     private readonly TextBlock _collapsedClock;
-    private readonly UsageMeter _collapsedMeter;
+    private readonly Grid _collapsedMark;
+    private readonly StackPanel _collapsedUsage;
+    private readonly List<(TextBlock Percent, UsageMeter Meter)> _collapsedItems = new();
+    private readonly Border _plate;
     private readonly TextBlock _headerClock;
     private readonly TextBlock _hudIconHost;
     private readonly UsageMeter _hudMeter;
@@ -158,29 +161,36 @@ public sealed class IslandShell : Grid, IIslandActions
         mark.Children.Add(IslandGlyphs.Filled(IslandGlyphs.Sparkle, 15, IslandPalette.Accent));
         Grid.SetColumn(mark, 0);
         _collapsed.Children.Add(mark);
+        _collapsedMark = mark;
 
         _collapsedText = IslandPalette.Txt("Endbar", 12, IslandPalette.Text, FontWeights.SemiBold);
         _collapsedText.Margin = new Thickness(0, 0, 10, 0);
         Grid.SetColumn(_collapsedText, 1);
         _collapsed.Children.Add(_collapsedText);
 
-        _collapsedMeter = new UsageMeter { Width = 34, Height = 5, Thickness = 5, CornerRadius = 2.5, ShowMarker = false, VerticalAlignment = VerticalAlignment.Center };
+        _collapsedUsage = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
+        Grid.SetColumn(_collapsedUsage, 1);
+        _collapsed.Children.Add(_collapsedUsage);
+
         _collapsedClock = IslandPalette.Num("", 12, IslandPalette.Text2);
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        right.Children.Add(_collapsedMeter);
         right.Children.Add(_collapsedClock);
         Grid.SetColumn(right, 2);
         _collapsed.Children.Add(right);
         islandGrid.Children.Add(_collapsed);
 
         // ---------------------------------------------------------------- expanded panel
+        // Opaque plate: the pill sits behind the panel in the same layer stack, and without this it
+        // shows through the panel's header gaps while the two cross-fade. It follows the island's
+        // animated size and radius; as the panel's own background it left square corners.
+        _plate = new Border { Background = new SolidColorBrush(Theme.ColorOf("Eb.Dock")), Opacity = 0, IsHitTestVisible = false };
+        islandGrid.Children.Add(_plate);
+
         // Fixed final size: the page lays out once and the island clip reveals it, so the width
         // animation never reflows text or re-measures the panel every frame.
         _expanded = new Grid
         {
-            // Opaque plate: the pill sits behind the panel in the same layer stack, and without
-            // this it shows through the panel's header gaps while the two cross-fade.
-            Background = new SolidColorBrush(Theme.ColorOf("Eb.Dock")),
+            Background = Brushes.Transparent,
             Width = IslandMetrics.ExpandedWidth,
             Height = IslandMetrics.ExpandedHeight,
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -697,12 +707,34 @@ public sealed class IslandShell : Grid, IIslandActions
         CaptureGlass();
     }
 
+    /// <summary>Quota windows the pill has room for.</summary>
+    private const int PillUsages = 6;
+
+    /// <summary>The windows worth a place in the pill: the tightest one of every provider first, then
+    /// the next tightest of any. Shown in page order, so the numbers never trade places.</summary>
+    private static List<UsageReading> PillReadings(IReadOnlyList<UsageReading> readings)
+    {
+        var connected = readings.Where(r => r.Connected).ToList();
+        var first = connected.GroupBy(r => r.Provider).Select(g => g.MaxBy(r => r.Consumed)!).ToList();
+        var chosen = first.Concat(connected.Except(first).OrderByDescending(r => r.Consumed))
+            .Take(PillUsages).Select(r => r.Key).ToHashSet();
+        return connected.Where(r => chosen.Contains(r.Key)).ToList();
+    }
+
+    private static string ShortWindow(string window) => window switch
+    {
+        "Weekly" => "wk",
+        "Monthly" => "mo",
+        "Rolling" => "5h",   // OpenCode's rolling window is five hours
+        _ => window
+    };
+
     private void UpdateCollapsed()
     {
         var rt = AppRuntime.I;
-        string text;
-        double meter = -1;
         // The pill reports quota, not media: the track title is deliberately not shown here.
+        var usage = new List<UsageReading>();
+        string text;
         if (TimeHub.PomoRunning)
         {
             text = (TimeHub.OnBreak ? "Break " : "Focus ") + TimeSpan.FromSeconds(TimeHub.PomoLeft(rt.Now)).ToString(@"mm\:ss");
@@ -710,42 +742,89 @@ public sealed class IslandShell : Grid, IIslandActions
         else
         {
             var readings = AiUsageWatcher.I.Readings.Count > 0 ? AiUsageWatcher.I.Readings : AiUsageWatcher.I.Build();
-            var top = readings
-                .Where(r => r.Connected)
-                .OrderByDescending(r => AiUsageWatcher.I.LastChanged(r.Key))
-                .ThenByDescending(r => r.Consumed)
-                .FirstOrDefault();
-            if (top != null)
-            {
-                double display = AiMeasure.FromUsed(top.Consumed);
-                text = top.Provider + " · " + AiMeasure.Text(display);
-                meter = display;
-                _collapsedMeter.Visibility = Visibility.Visible;
-                _collapsedMeter.Present(Math.Clamp(display, 0, 100));
-            }
-            else
-            {
-                text = KeepAwake.Active ? KeepAwake.Label : "Endbar";
-            }
+            usage = PillReadings(readings);
+            text = KeepAwake.Active ? KeepAwake.Label : "Endbar";
         }
-        if (text != _collapsedText.Text)
+
+        if (!ShowCollapsed(text, usage) || _mode != IslandMode.Collapsed) return;
+        _width.To(MeasureCollapsedWidth());
+        IslandAnimationHub.Kick();
+    }
+
+    private string _collapsedShown = "";
+
+    /// <summary>Fill the pill with quota numbers, or with <paramref name="text"/> when there are
+    /// none. Returns true when anything visible changed.</summary>
+    private bool ShowCollapsed(string text, List<UsageReading> usage)
+    {
+        var displays = usage.Select(r => AiMeasure.FromUsed(r.Consumed)).ToList();
+        var slots = string.Join("|", usage.Select(r => r.Key)) + "|" + AiMeasure.Word;
+        var shown = usage.Count == 0 ? text : slots + "|" + string.Join("|", displays.Select(AiMeasure.Number));
+        if (shown == _collapsedShown) return false;
+        _collapsedShown = shown;
+
+        bool quota = usage.Count > 0;
+        _collapsedText.Text = text;
+        _collapsedText.Visibility = _collapsedMark.Visibility = quota ? Visibility.Collapsed : Visibility.Visible;
+        _collapsedUsage.Visibility = quota ? Visibility.Visible : Visibility.Collapsed;
+
+        bool rebuild = !Equals(_collapsedUsage.Tag, slots);
+        if (rebuild)
         {
-            _collapsedText.Text = text;
-            if (_mode == IslandMode.Collapsed)
+            _collapsedUsage.Tag = slots;
+            BuildCollapsedUsage(usage);
+        }
+        for (int i = 0; i < _collapsedItems.Count; i++)
+        {
+            var (percent, meter) = _collapsedItems[i];
+            percent.Text = AiMeasure.Number(displays[i]);
+            if (rebuild) meter.Jump(displays[i]); else meter.Present(displays[i]);
+        }
+        return true;
+    }
+
+    /// <summary>One badge per provider, then a small "5h 90%" over a bar for each of its windows. The
+    /// bar colour says which way to read it: green is left, red is used.</summary>
+    private void BuildCollapsedUsage(List<UsageReading> usage)
+    {
+        foreach (var (_, meter) in _collapsedItems) IslandAnimationHub.Remove(meter);
+        _collapsedItems.Clear();
+        _collapsedUsage.Children.Clear();
+        foreach (var provider in usage.GroupBy(r => r.Provider))
+        {
+            var badge = AiBrands.Badge(provider.First().Brand, 16);
+            badge.Margin = new Thickness(0, 0, 7, 0);
+            badge.VerticalAlignment = VerticalAlignment.Center;
+            _collapsedUsage.Children.Add(badge);
+            foreach (var reading in provider)
             {
-                _width.To(MeasureCollapsedWidth());
-                IslandAnimationHub.Kick();
+                var label = IslandPalette.Txt(ShortWindow(reading.Window), 9.5, IslandPalette.Text2, FontWeights.Medium);
+                label.Margin = new Thickness(0, 0, 4, 0);
+                var percent = IslandPalette.Num("", 11.5, IslandPalette.Text);
+                var line = new StackPanel { Orientation = Orientation.Horizontal };
+                line.Children.Add(label);
+                line.Children.Add(percent);
+                var meter = new UsageMeter
+                {
+                    Height = 4, Thickness = 4, CornerRadius = 2, ShowMarker = false,
+                    FillBrush = IslandPalette.MeasureFill, GhostBrush = IslandPalette.MeasureGhost,
+                    Margin = new Thickness(0, 2, 0, 0)
+                };
+                var item = new StackPanel { MinWidth = 40, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0) };
+                item.Children.Add(line);
+                item.Children.Add(meter);
+                _collapsedUsage.Children.Add(item);
+                _collapsedItems.Add((percent, meter));
             }
         }
-        if (meter < 0) _collapsedMeter.Visibility = Visibility.Collapsed;
     }
 
     private double MeasureCollapsedWidth()
     {
-        _collapsedText.Measure(new Size(double.PositiveInfinity, IslandMetrics.CollapsedHeight));
-        double content = 16 + 9 + 15 + 10 + _collapsedText.DesiredSize.Width + 10 +
-                         (_collapsedMeter.Visibility == Visibility.Visible ? _collapsedMeter.Width + 8 : 0) +
-                         42 + 14;
+        FrameworkElement shown = _collapsedUsage.Visibility == Visibility.Visible ? _collapsedUsage : _collapsedText;
+        shown.Measure(new Size(double.PositiveInfinity, IslandMetrics.CollapsedHeight));
+        double mark = _collapsedMark.Visibility == Visibility.Visible ? 16 + 9 : 0;
+        double content = _collapsed.Margin.Left + mark + shown.DesiredSize.Width + 42 + _collapsed.Margin.Right;
         _collapsedWidth = Math.Clamp(Math.Ceiling(content), IslandMetrics.CollapsedMinWidth, IslandMetrics.CollapsedMaxWidth);
         return _collapsedWidth;
     }
@@ -804,9 +883,18 @@ public sealed class IslandShell : Grid, IIslandActions
 
     // ------------------------------------------------------------------ frame apply
 
+    /// <summary>How much longer the open/close zoom takes than its raw springs. At 1 it covered 90% of
+    /// the distance in about 12 frames, which reads as a jump however steady the frames are.</summary>
+    internal const double ZoomSlowdown = 1.7;
+
     internal bool Step(double dt)
     {
         bool moving = false;
+        // Tab changes keep their own pace, and a volume/brightness HUD has to answer the key press.
+        moving |= _contentShift.Step(dt);
+        moving |= _contentOpacity.Step(dt);
+        // Slowing the clock rather than each spring keeps size, fades and shifts in step.
+        if (_mode != IslandMode.Hud) dt /= ZoomSlowdown;
         moving |= _width.Step(dt);
         moving |= _height.Step(dt);
         moving |= _radius.Step(dt);
@@ -817,8 +905,6 @@ public sealed class IslandShell : Grid, IIslandActions
         moving |= _hudOpacity.Step(dt);
         moving |= _collapsedShift.Step(dt);
         moving |= _expandedShift.Step(dt);
-        moving |= _contentShift.Step(dt);
-        moving |= _contentOpacity.Step(dt);
         if (moving) Apply();
         else SettleRegion();
         if (_mode != IslandMode.Notification && _toastOpacity.AtRest && _toastOpacity.Target <= 0)
@@ -838,6 +924,7 @@ public sealed class IslandShell : Grid, IIslandActions
         _glass.CornerRadius = new CornerRadius(r);
         _tint.CornerRadius = new CornerRadius(r);
         _rim.CornerRadius = new CornerRadius(r);
+        _plate.CornerRadius = new CornerRadius(r);
 
         // The pill and panel give way to the drop card: while the card is visible they are held
         // back, so the two never draw on top of each other going in or coming out.
@@ -846,7 +933,7 @@ public sealed class IslandShell : Grid, IIslandActions
         // Reveal the panel by height, not by width: a long track title can make the collapsed pill
         // almost as wide as the panel, and a width test then lets the tab strip show through it.
         double reveal = Ease.Clamp01((_height.Value - IslandMetrics.CollapsedHeight) / 120.0);
-        _expanded.Opacity = reveal * cardGate;
+        _expanded.Opacity = _plate.Opacity = reveal * cardGate;
         _toastHost.Opacity = Ease.Clamp01(_toastOpacity.Value);
         _toastTransform.Y = _toastShift.Value;
         _hudHost.Opacity = Ease.Clamp01(_hudOpacity.Value);

@@ -47,9 +47,19 @@ public partial class IslandWindow : Window
 
     public IslandShell Shell => _shell;
 
+    /// <summary>Glass styles photograph the desktop behind the island; that grab only skips the island
+    /// itself when the window is a layered one.</summary>
+    public static bool NeedsLayered(DockStyle style) => style is DockStyle.Liquid or DockStyle.Ios or DockStyle.Clear;
+
+    /// <summary>Fixed for the life of the window, so a style change can require a new one.</summary>
+    public bool IsLayered { get; }
+
     public IslandWindow()
     {
         InitializeComponent();
+        IsLayered = NeedsLayered(SettingsStore.Current.Style);
+        if (IsLayered) AllowsTransparency = true;
+        else UseDwmTransparency();
         WindowStartupLocation = WindowStartupLocation.Manual;
         Width = IslandMetrics.ExpandedWidth + IslandMetrics.Pad * 2;
         Height = IslandMetrics.ExpandedHeight + IslandMetrics.Pad * 2;
@@ -83,6 +93,25 @@ public partial class IslandWindow : Window
             UnregisterHotkeys();
         };
 
+    }
+
+    /// <summary>Per-pixel transparency from DWM instead of a layered window. WPF copies every frame of
+    /// a layered window back from the GPU, which dropped frames once the panel was nearly open.</summary>
+    private void UseDwmTransparency()
+    {
+        System.Windows.Shell.WindowChrome.SetWindowChrome(this, new System.Windows.Shell.WindowChrome
+        {
+            GlassFrameThickness = new Thickness(-1),
+            CaptionHeight = 0,
+            ResizeBorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(0),
+            UseAeroCaptionButtons = false
+        });
+        SourceInitialized += (_, _) =>
+        {
+            if (PresentationSource.FromVisual(this) is HwndSource { CompositionTarget: { } target })
+                target.BackgroundColor = Colors.Transparent;
+        };
     }
 
     // ------------------------------------------------------------------ hotkeys

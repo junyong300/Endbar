@@ -204,7 +204,16 @@ public partial class App : Application
         AppCommands.RefreshAction = () =>
         {
             SettingsStore.Save();
-            if (_island != null) { _island.Refresh(); return; }
+            if (_island != null)
+            {
+                if (_island.NeedsNewWindow)
+                {
+                    _island = IslandHost.Start();
+                    MainWindow = _island.Window;
+                }
+                _island.Refresh();
+                return;
+            }
             _dock?.ApplyGeometry();
             _dock?.Bar.ApplyStyle();
             _dock?.RefreshAutoHide();

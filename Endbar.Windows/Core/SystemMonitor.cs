@@ -56,6 +56,7 @@ public sealed class SystemMonitor : IDisposable
     private readonly List<ProcInfo> _topCpu = new();
     private readonly List<ProcInfo> _topMem = new();
     private readonly Queue<(double rx, double tx)> _netHistory = new();
+    private double _prevLoad;
     private int _tick;
 
     public double CpuLoad { get; private set; }
@@ -70,7 +71,7 @@ public sealed class SystemMonitor : IDisposable
     public List<DriveInfo2> Drives { get; private set; } = new();
     public IReadOnlyList<ProcInfo> TopCpu => _topCpu;
     public IReadOnlyList<ProcInfo> TopMem => _topMem;
-    public List<(string Label, double Value)> Sensors { get; } = new();
+    public List<(string Label, double Value)> Sensors { get; private set; } = new();
     public List<double> CpuHistory { get; } = new();
     public List<double> NetHistory => _netHistory.Select(x => x.rx).ToList();
     public string Hostname { get; private set; } = "";
@@ -81,25 +82,48 @@ public sealed class SystemMonitor : IDisposable
     public SystemMonitor()
     {
         Hostname = Environment.MachineName;
-        RefreshSlow();
+        CpuCores = Environment.ProcessorCount;
+        Apply(Read(slow: true));
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
-        Tick();
     }
 
-    public void RefreshSlow()
+    /// <summary>One round of readings. Null means "not read this time" or "could not be read".</summary>
+    private sealed class Sample
+    {
+        public double CpuLoad;
+        public MEMORYSTATUSEX? Memory;
+        public BatteryInfo Battery = new();
+        public NetInfo Net = new();
+        public string? CpuName;
+        public List<DriveInfo2>? Drives;
+        public List<(string Label, double Value)>? Sensors;
+        public double SensorMax;
+    }
+
+    /// <summary>Everything slow. Runs off the UI thread, where the network, WMI and drive queries
+    /// cost 13-60 ms and dropped animation frames; touches no state the UI reads.</summary>
+    private Sample Read(bool slow)
+    {
+        var sample = new Sample { CpuLoad = CpuLoadNow(), Battery = BatteryNow(), Net = NetNow() };
+        var mem = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
+        if (GlobalMemoryStatusEx(ref mem)) sample.Memory = mem;
+        if (slow) ReadSlow(sample);
+        return sample;
+    }
+
+    private static void ReadSlow(Sample sample)
     {
         try
         {
-            CpuName = GetWmi("Win32_Processor", "Name") ?? "";
-            CpuCores = Environment.ProcessorCount;
-            Drives.Clear();
+            sample.CpuName = GetWmi("Win32_Processor", "Name") ?? "";
+            var drives = new List<DriveInfo2>();
             foreach (var d in DriveInfo.GetDrives())
             {
                 if (d.DriveType is DriveType.Fixed or DriveType.Removable && d.IsReady)
                 {
-                    Drives.Add(new DriveInfo2
+                    drives.Add(new DriveInfo2
                     {
                         Name = d.Name.TrimEnd('\\'),
                         Label = d.VolumeLabel ?? "",
@@ -108,14 +132,15 @@ public sealed class SystemMonitor : IDisposable
                     });
                 }
             }
-            RefreshSensors();
+            sample.Drives = drives;
         }
         catch { }
+        ReadSensors(sample);
     }
 
-    private void RefreshSensors()
+    private static void ReadSensors(Sample sample)
     {
-        Sensors.Clear();
+        var sensors = sample.Sensors = new List<(string Label, double Value)>();
         double best = 0;
         try
         {
@@ -127,13 +152,13 @@ public sealed class SystemMonitor : IDisposable
                 if (c is > 0 and < 130)
                 {
                     var name = mo["InstanceName"]?.ToString() ?? "Sensor";
-                    Sensors.Add((ShortSensor(name), Math.Round((double)c)));
+                    sensors.Add((ShortSensor(name), Math.Round((double)c)));
                     if (c > best) best = c;
                 }
             }
         }
         catch { }
-        if (Sensors.Count <= 1)
+        if (sensors.Count <= 1)
         {
             try
             {
@@ -144,14 +169,14 @@ public sealed class SystemMonitor : IDisposable
                     var c = raw / 10.0 - 273.15;
                     if (c is > 0 and < 130)
                     {
-                        Sensors.Add(("CPU", Math.Round((double)c)));
+                        sensors.Add(("CPU", Math.Round((double)c)));
                         best = Math.Max(best, c);
                     }
                 }
             }
             catch { }
         }
-        if (best > 0) CpuTemp = Math.Round(best);
+        sample.SensorMax = best;
     }
 
     private static string ShortSensor(string s)
@@ -171,25 +196,44 @@ public sealed class SystemMonitor : IDisposable
         return null;
     }
 
-    private void Tick()
+    private bool _reading;
+
+    private async void Tick()
     {
-        _tick++;
-        CpuLoad = CpuLoadNow();
+        if (_reading) return;   // a slow round is still out; never run two at once
+        _reading = true;
+        try
+        {
+            _tick++;
+            bool slow = _tick % 5 == 0;
+            Apply(await Task.Run(() => Read(slow)));
+        }
+        catch { }
+        finally { _reading = false; }
+    }
+
+    private void Apply(Sample sample)
+    {
+        CpuLoad = sample.CpuLoad;
         CpuHistory.Add(CpuLoad);
         if (CpuHistory.Count > 60) CpuHistory.RemoveAt(0);
 
-        var mem = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
-        if (GlobalMemoryStatusEx(ref mem))
+        if (sample.Memory is { } mem)
         {
             MemTotal = (long)mem.ullTotalPhys;
             MemUsed = (long)(mem.ullTotalPhys - mem.ullAvailPhys);
             MemPercent = mem.dwMemoryLoad;
         }
 
-        Battery = BatteryNow();
-        Net = NetNow();
-        if (_tick % 15 == 0) RefreshSensors();
-        if (_tick % 5 == 0) RefreshSlow();
+        Battery = sample.Battery;
+        Net = sample.Net;
+        _netHistory.Enqueue((Net.Down, Net.Up));
+        while (_netHistory.Count > 60) _netHistory.Dequeue();
+
+        if (sample.CpuName != null) CpuName = sample.CpuName;
+        if (sample.Drives != null) Drives = sample.Drives;
+        if (sample.Sensors != null) Sensors = sample.Sensors;
+        if (sample.SensorMax > 0) CpuTemp = Math.Round(sample.SensorMax);
 
         Uptime = TimeSpan.FromMilliseconds(Environment.TickCount64);
         Updated?.Invoke();
@@ -197,13 +241,13 @@ public sealed class SystemMonitor : IDisposable
 
     private double CpuLoadNow()
     {
-        if (!GetSystemTimes(out var idle, out var kernel, out var user)) return CpuLoad;
+        if (!GetSystemTimes(out var idle, out var kernel, out var user)) return _prevLoad;
         ulong i = ToUlong(idle), k = ToUlong(kernel), u = ToUlong(user);
         double idleDelta = i - _prevIdle;
         double totalDelta = (k - _prevKernel) + (u - _prevUser);
         _prevIdle = i; _prevKernel = k; _prevUser = u;
-        if (totalDelta <= 0) return CpuLoad;
-        return Math.Round(Math.Clamp((1 - idleDelta / totalDelta) * 100, 0, 100));
+        if (totalDelta <= 0) return _prevLoad;
+        return _prevLoad = Math.Round(Math.Clamp((1 - idleDelta / totalDelta) * 100, 0, 100));
     }
 
     private static ulong ToUlong(FILETIME f) => ((ulong)f.dwHighDateTime << 32) | f.dwLowDateTime;
@@ -245,8 +289,6 @@ public sealed class SystemMonitor : IDisposable
         double dRx = Math.Max(0, rx - _prevRx);
         double dTx = Math.Max(0, tx - _prevTx);
         _prevRx = (long)rx; _prevTx = (long)tx;
-        _netHistory.Enqueue((dRx, dTx));
-        while (_netHistory.Count > 60) _netHistory.Dequeue();
         return new NetInfo
         {
             Down = dRx,

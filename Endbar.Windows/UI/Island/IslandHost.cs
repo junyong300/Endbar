@@ -181,6 +181,9 @@ public sealed class IslandHost
         timer.Start();
     }
 
+    /// <summary>True when the chosen style needs a different kind of window than the one showing.</summary>
+    public bool NeedsNewWindow => IslandWindow.NeedsLayered(SettingsStore.Current.Style) != _window.IsLayered;
+
     /// <summary>Apply a settings change without restarting the app.</summary>
     public void Refresh()
     {
