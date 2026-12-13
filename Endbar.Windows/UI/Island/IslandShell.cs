@@ -708,7 +708,10 @@ public sealed class IslandShell : Grid, IIslandActions
     }
 
     /// <summary>Quota windows the pill has room for.</summary>
-    private const int PillUsages = 6;
+    private const int PillUsages = 10;
+
+    /// <summary>Above this many the pill tightens up, so ten still fit within the open panel's width.</summary>
+    private const int RoomyUsages = 6;
 
     /// <summary>The windows worth a place in the pill: the tightest one of every provider first, then
     /// the next tightest of any. Shown in page order, so the numbers never trade places.</summary>
@@ -777,7 +780,8 @@ public sealed class IslandShell : Grid, IIslandActions
         for (int i = 0; i < _collapsedItems.Count; i++)
         {
             var (percent, meter) = _collapsedItems[i];
-            percent.Text = AiMeasure.Number(displays[i]);
+            var number = AiMeasure.Number(displays[i]);
+            percent.Text = usage.Count > RoomyUsages ? number.TrimEnd('%') : number;
             if (rebuild) meter.Jump(displays[i]); else meter.Present(displays[i]);
         }
         return true;
@@ -790,16 +794,17 @@ public sealed class IslandShell : Grid, IIslandActions
         foreach (var (_, meter) in _collapsedItems) IslandAnimationHub.Remove(meter);
         _collapsedItems.Clear();
         _collapsedUsage.Children.Clear();
+        bool tight = usage.Count > RoomyUsages;
         foreach (var provider in usage.GroupBy(r => r.Provider))
         {
             var badge = AiBrands.Badge(provider.First().Brand, 16);
-            badge.Margin = new Thickness(0, 0, 7, 0);
+            badge.Margin = new Thickness(0, 0, tight ? 5 : 7, 0);
             badge.VerticalAlignment = VerticalAlignment.Center;
             _collapsedUsage.Children.Add(badge);
             foreach (var reading in provider)
             {
-                var label = IslandPalette.Txt(ShortWindow(reading.Window), 9.5, IslandPalette.Text2, FontWeights.Medium);
-                label.Margin = new Thickness(0, 0, 4, 0);
+                var label = IslandPalette.Txt(ShortWindow(reading.Window), tight ? 9 : 9.5, IslandPalette.Text2, FontWeights.Medium);
+                label.Margin = new Thickness(0, 0, tight ? 3 : 4, 0);
                 var percent = IslandPalette.Num("", 11.5, IslandPalette.Text);
                 var line = new StackPanel { Orientation = Orientation.Horizontal };
                 line.Children.Add(label);
@@ -810,7 +815,7 @@ public sealed class IslandShell : Grid, IIslandActions
                     FillBrush = IslandPalette.MeasureFill, GhostBrush = IslandPalette.MeasureGhost,
                     Margin = new Thickness(0, 2, 0, 0)
                 };
-                var item = new StackPanel { MinWidth = 40, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0) };
+                var item = new StackPanel { MinWidth = tight ? 30 : 40, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, tight ? 8 : 11, 0) };
                 item.Children.Add(line);
                 item.Children.Add(meter);
                 _collapsedUsage.Children.Add(item);

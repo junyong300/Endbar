@@ -251,7 +251,7 @@ public static class IslandMetrics
 {
     public const double CollapsedHeight = 36;
     public const double CollapsedMinWidth = 186;
-    public const double CollapsedMaxWidth = 540;
+    public const double CollapsedMaxWidth = 560;
     public const double ExpandedWidth = 566;
     public const double ExpandedHeight = 402;
     public const double NotificationWidth = 430;
