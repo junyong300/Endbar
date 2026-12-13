@@ -83,7 +83,11 @@ public sealed class ClaudeUsage
     private ScanCache _cache = new();
 
     private readonly record struct ApiUsage(bool IsFromApi, double Session, double Weekly,
-        DateTimeOffset? SessionReset, DateTimeOffset? WeeklyReset);
+        DateTimeOffset? SessionReset, DateTimeOffset? WeeklyReset, DateTime FetchedAt);
+
+    /// <summary>Last official reading. Kept through throttled or failed requests.</summary>
+    private ApiUsage _lastApi;
+    private bool _hasToken;
 
     public ClaudeUsage()
     {
@@ -103,7 +107,8 @@ public sealed class ClaudeUsage
                 ReadAccount();
                 var api = FetchApiUsage();
                 ScanHistory();
-                Publish(api);
+                if (api.IsFromApi) _lastApi = api;
+                Publish(CurrentWindows(_lastApi, DateTimeOffset.UtcNow));
             }
             catch (Exception ex)
             {
@@ -169,7 +174,12 @@ public sealed class ClaudeUsage
         try
         {
             var (token, refresh, source) = FindToken();
-            if (string.IsNullOrWhiteSpace(token)) return default;
+            _hasToken = !string.IsNullOrWhiteSpace(token);
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                _lastApi = default; // signed out: the old account's numbers no longer apply
+                return default;
+            }
             var usage = RequestUsage(token).GetAwaiter().GetResult();
             // renew only when the stored token has really expired (not on network hiccups),
             // so the refresh token isn't rotated more often than Claude Code itself would
@@ -183,6 +193,14 @@ public sealed class ClaudeUsage
             return usage.Value;
         }
         catch { return default; }
+    }
+
+    /// <summary>A kept reading whose window has since reset starts again from zero.</summary>
+    private static ApiUsage CurrentWindows(ApiUsage api, DateTimeOffset now)
+    {
+        if (api.SessionReset <= now) api = api with { Session = 0, SessionReset = null };
+        if (api.WeeklyReset <= now) api = api with { Weekly = 0, WeeklyReset = null };
+        return api;
     }
 
     private static bool StoredTokenExpired()
@@ -303,7 +321,7 @@ public sealed class ClaudeUsage
             }
             var five = root["five_hour"] as JsonObject;
             var seven = root["seven_day"] as JsonObject;
-            return new ApiUsage(true, Percent(five), Percent(seven), Reset(five), Reset(seven));
+            return new ApiUsage(true, Percent(five), Percent(seven), Reset(five), Reset(seven), DateTime.UtcNow);
         }
         catch { return null; }
     }
@@ -470,8 +488,11 @@ public sealed class ClaudeUsage
 
     // ----------------------------------------------------------------- output
 
-    private void Publish(ApiUsage api = default)
+    private void Publish(ApiUsage api)
     {
+        // The budgets below are guesses, so the estimate only stands in when there is no token to ask
+        // with. Signed in but not answered yet is "unknown" (-1), never a guess shown as a reading.
+        bool estimate = !api.IsFromApi && !_hasToken;
         var now = DateTime.Now;
         var weekAgo = now.AddDays(-7);
         var sessionStart = now.AddHours(-5);
@@ -516,14 +537,14 @@ public sealed class ClaudeUsage
             SessionCacheRead = sRead,
             SessionCacheWrite = sWrite,
             SessionPercent = api.IsFromApi ? api.Session
-                : (sessionBudget > 0 ? Math.Clamp(session * 100.0 / sessionBudget, 0, 100) : 0),
+                : !estimate ? -1 : (sessionBudget > 0 ? Math.Clamp(session * 100.0 / sessionBudget, 0, 100) : 0),
             WeeklyPercent = api.IsFromApi ? api.Weekly
-                : (weekBudget > 0 ? Math.Clamp(week * 100.0 / weekBudget, 0, 100) : 0),
-            SessionReset = api.IsFromApi ? api.SessionReset : new DateTimeOffset(sessionEnd),
-            WeeklyReset = api.IsFromApi ? api.WeeklyReset : WeekReset(now),
+                : !estimate ? -1 : (weekBudget > 0 ? Math.Clamp(week * 100.0 / weekBudget, 0, 100) : 0),
+            SessionReset = api.IsFromApi ? api.SessionReset : estimate ? new DateTimeOffset(sessionEnd) : null,
+            WeeklyReset = api.IsFromApi ? api.WeeklyReset : estimate ? WeekReset(now) : null,
             TopModel = PrettyModel(top.Key ?? ""),
             LastBilled = _lastBilled,
-            FetchedAt = DateTime.UtcNow
+            FetchedAt = api.IsFromApi ? api.FetchedAt : DateTime.UtcNow
         };
         Changed?.Invoke();
     }

@@ -399,7 +399,7 @@ public sealed class AiLimitsWidget : WidgetBase
     public override void OnTick(AppRuntime rt)
     {
         var claude = rt.ClaudeUsage.Snapshot;
-        _claude.Set(claude.Ok ? claude.SessionPercent : null,
+        _claude.Set(claude.Ok && claude.SessionPercent >= 0 ? claude.SessionPercent : null,
             claude.Ok ? AiLive.Reset(claude.SessionReset, "") : "Sign in");
         var chat = rt.ChatGptUsage.Snapshot;
         _chatgpt.Set(chat.Ok ? chat.PrimaryPercent : null,
