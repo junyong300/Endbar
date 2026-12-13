@@ -3,6 +3,15 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.8 — 2026-12-13
+
+- **Fresh numbers when you look.** Opening the AI tab now forces a read from every provider, the
+  tab shows how old the reading is ("live", "updated 3m ago"), and there is a refresh button. The
+  readers throttle to ~2 minutes, so the panel used to show a snapshot that could disagree with the
+  provider's own page right after a reset (e.g. Claude reporting 0% left while its site said 72%
+  used).
+- Fixed the collapsed pill bleeding through the expanded panel (the panel now has an opaque plate,
+  so the two layers never show through each other while they cross-fade).
 ## 1.5.7 — 2026-12-12
 
 - The collapsed pill shows **quota**, not the current track: the most recently changed AI window

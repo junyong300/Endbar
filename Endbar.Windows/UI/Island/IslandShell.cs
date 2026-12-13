@@ -178,6 +178,9 @@ public sealed class IslandShell : Grid, IIslandActions
         // animation never reflows text or re-measures the panel every frame.
         _expanded = new Grid
         {
+            // Opaque plate: the pill sits behind the panel in the same layer stack, and without
+            // this it shows through the panel's header gaps while the two cross-fade.
+            Background = new SolidColorBrush(Theme.ColorOf("Eb.Dock")),
             Width = IslandMetrics.ExpandedWidth,
             Height = IslandMetrics.ExpandedHeight,
             HorizontalAlignment = HorizontalAlignment.Left,

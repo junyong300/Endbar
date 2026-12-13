@@ -487,6 +487,7 @@ public sealed class AiPage : IIslandPage
     private readonly Grid _root;
     private readonly ScrollViewer _view;
     private readonly StackPanel _list;
+    private TextBlock _age = null!;
 
     public string Id => "ai";
     public string Title => "AI usage";
@@ -506,6 +507,12 @@ public sealed class AiPage : IIslandPage
         toolbar.Children.Add(IslandPalette.Section("QUOTA WINDOWS"));
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        _age = IslandPalette.Txt("", 9, IslandPalette.Text3, FontWeights.Medium);
+        _age.Margin = new Thickness(0, 0, 8, 0);
+        _age.VerticalAlignment = VerticalAlignment.Center;
+        buttons.Children.Add(_age);
+        buttons.Children.Add(IslandUi.IconButton("M10 3.6 A6.4 6.4 0 1 1 5.2 5.6 M10 6.6 V10.2 M10 3.2 V5.4",
+            () => { AiUsageWatcher.I.RefreshNow(); Refresh(AppRuntime.I); }, 26, 13, null, "Refresh now"));
         var accounts = IslandUi.RoundButton("Accounts…", IslandPalette.Alpha(Colors.White, 0.08), IslandPalette.Text2,
             () => SetupWindow.ShowSingleton(), 24, 10);
         accounts.Margin = new Thickness(0, 0, 6, 0);
@@ -521,11 +528,19 @@ public sealed class AiPage : IIslandPage
         _root.Children.Add(_view);
     }
 
-    public void Activate() => Refresh(AppRuntime.I);
+    public void Activate()
+    {
+        // Opening the tab is the moment the numbers must be true: read every provider now instead
+        // of showing a snapshot that can be a couple of minutes old.
+        AiUsageWatcher.I.RefreshNow();
+        Refresh(AppRuntime.I);
+    }
     public void Deactivate() { }
 
     public void Refresh(AppRuntime rt)
     {
+        var fetched = ClaudeUsage.I.Snapshot.FetchedAt;
+        _age.Text = fetched == DateTime.MinValue ? "" : Age(DateTime.UtcNow - fetched);
         var readings = AiUsageWatcher.I.Readings.Count > 0 ? AiUsageWatcher.I.Readings : AiUsageWatcher.I.Build();
         if (readings.Count == 0)
         {
@@ -616,6 +631,9 @@ public sealed class AiPage : IIslandPage
 
     /// <summary>Plan shown next to the provider name. Reads the live account snapshot so a
     /// connected account never reports itself as "Not connected".</summary>
+    private static string Age(TimeSpan span) =>
+        span.TotalSeconds < 90 ? "live" : "updated " + (span.TotalMinutes < 60 ? (int)span.TotalMinutes + "m" : (int)span.TotalHours + "h") + " ago";
+
     private static string PlanLabel(string brand)
     {
         try

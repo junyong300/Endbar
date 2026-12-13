@@ -107,6 +107,16 @@ public sealed class AiUsageWatcher
 
     public void Reset(string key) => _detector.Reset(key);
 
+    /// <summary>Force a fresh read from every provider (the readers normally throttle to ~2 min).</summary>
+    public void RefreshNow()
+    {
+        try { ClaudeUsage.I.Poll(true); } catch { }
+        try { ChatGptUsage.I.Poll(true); } catch { }
+        try { OpenCodeGoUsage.I.Poll(true); } catch { }
+        try { AntigravityUsage.I.Poll(true); } catch { }
+        Readings = Build();
+    }
+
     /// <summary>Last time this window moved; the AI page floats the most recent change up.</summary>
     public DateTime LastChanged(string key) => _detector.LastChanged(key) ?? DateTime.MinValue;
 }
