@@ -3,6 +3,13 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.9 — 2026-12-13
+
+- **Fixed the AI rows pairing a percentage with another window's reset time.** Building the list
+  read each provider's snapshot property by property, so a poll landing mid-build could take the
+  percentage from one snapshot and the reset time from the next. That is how a row could read
+  "0% left, resets in 4h" while the provider itself reported a fresh window. Each provider is now
+  read once per build.
 ## 1.5.8 — 2026-12-13
 
 - **Fresh numbers when you look.** Opening the AI tab now forces a read from every provider, the

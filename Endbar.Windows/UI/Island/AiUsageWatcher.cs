@@ -40,17 +40,20 @@ public sealed class AiUsageWatcher
     public IReadOnlyList<UsageReading> Build()
     {
         var list = new List<UsageReading>();
-        bool claude = AiLive.ClaudeOk;
-        Add("claude", "Claude", "claude", "5h", claude ? AiLive.Claude.SessionPercent : -1, AiLive.ClaudeSessionReset, UsageShapes.Session);
-        Add("claude", "Claude", "claude", "Weekly", claude ? AiLive.Claude.WeeklyPercent : -1, AiLive.ClaudeWeeklyReset, UsageShapes.Weekly);
 
-        bool gpt = AiLive.ChatGptOk;
-        var gptSnapshot = AiLive.ChatGpt;
-        Add("chatgpt", "ChatGPT", "chatgpt", WindowLabel(gptSnapshot.PrimaryWindowSeconds, "5h"),
-            gpt ? gptSnapshot.PrimaryPercent : -1, AiLive.ChatGptSessionReset, UsageShapes.Session);
-        if (gptSnapshot.HasSecondary)
-            Add("chatgpt", "ChatGPT", "chatgpt", WindowLabel(gptSnapshot.SecondaryWindowSeconds, "Weekly"),
-                gptSnapshot.SecondaryPercent, AiLive.Reset(gptSnapshot.SecondaryReset, ""), UsageShapes.Weekly);
+        // Take one snapshot per provider. Reading property-by-property re-fetches Snapshot each
+        // time, so a poll landing mid-build could pair a percentage from one snapshot with a reset
+        // time from the next - which is how "0% left, resets in 4h" nonsense appeared.
+        var claude = ClaudeUsage.I.Snapshot;
+        Add("claude", "Claude", "claude", "5h", claude.Ok ? claude.SessionPercent : -1, AiLive.Reset(claude.SessionReset, ""), UsageShapes.Session);
+        Add("claude", "Claude", "claude", "Weekly", claude.Ok ? claude.WeeklyPercent : -1, AiLive.Reset(claude.WeeklyReset, ""), UsageShapes.Weekly);
+
+        var gpt = ChatGptUsage.I.Snapshot;
+        Add("chatgpt", "ChatGPT", "chatgpt", WindowLabel(gpt.PrimaryWindowSeconds, "5h"),
+            gpt.Ok ? gpt.PrimaryPercent : -1, AiLive.Reset(gpt.PrimaryReset, ""), UsageShapes.Session);
+        if (gpt.HasSecondary)
+            Add("chatgpt", "ChatGPT", "chatgpt", WindowLabel(gpt.SecondaryWindowSeconds, "Weekly"),
+                gpt.SecondaryPercent, AiLive.Reset(gpt.SecondaryReset, ""), UsageShapes.Weekly);
 
         var antigravity = AntigravityUsage.I.Snapshot.Rows;
         foreach (var (id, label) in new[] { ("gemini-5h", "5h"), ("gemini-weekly", "Weekly") })
@@ -61,10 +64,10 @@ public sealed class AiUsageWatcher
             Add("gemini", "Gemini", "gemini", label, 100 - quota.RemainingPercent, AiLive.Reset(quota.ResetAt, ""), UsageShapes.Weekly);
         }
 
-        bool open = AiLive.OpenCodeOk;
-        Add("opencode", "OpenCode Go", "opencode", "Rolling", open ? AiLive.OpenCode.RollingPercent : -1, AiLive.OpenCodeRollingReset, UsageShapes.Session);
-        Add("opencode", "OpenCode Go", "opencode", "Weekly", open ? AiLive.OpenCode.WeeklyPercent : -1, AiLive.OpenCodeWeeklyReset, UsageShapes.Weekly);
-        Add("opencode", "OpenCode Go", "opencode", "Monthly", open ? AiLive.OpenCode.MonthlyPercent : -1, AiLive.OpenCodeMonthlyReset, UsageShapes.Burst);
+        var open = OpenCodeGoUsage.I.Snapshot;
+        Add("opencode", "OpenCode Go", "opencode", "Rolling", open.Ok ? open.RollingPercent : -1, AiLive.Reset(open.RollingReset, ""), UsageShapes.Session);
+        Add("opencode", "OpenCode Go", "opencode", "Weekly", open.Ok ? open.WeeklyPercent : -1, AiLive.Reset(open.WeeklyReset, ""), UsageShapes.Weekly);
+        Add("opencode", "OpenCode Go", "opencode", "Monthly", open.Ok ? open.MonthlyPercent : -1, AiLive.Reset(open.MonthlyReset, ""), UsageShapes.Burst);
 
         return list.Where(reading => reading.Consumed >= 0).ToList();
 
