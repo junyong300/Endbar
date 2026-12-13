@@ -18,6 +18,8 @@ internal interface ICompositorDesktopInterop
 [ComImport, Guid("25297D5C-3AD4-4C9C-B5CF-E36A38512330"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 internal interface ICompositorInterop
 {
+    void CreateCompositionSurfaceForHandle(IntPtr swapChainHandle, out IntPtr surface);
+
     void CreateCompositionSurfaceForSwapChain(IntPtr swapChain, out IntPtr surface);
 
     void CreateGraphicsDevice(IntPtr renderingDevice, out IntPtr graphicsDevice);
