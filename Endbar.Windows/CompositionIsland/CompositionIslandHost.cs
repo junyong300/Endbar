@@ -9,6 +9,7 @@ using SharpDX.Direct3D11;
 using SharpDX.DXGI;
 using Windows.UI.Composition;
 using ContainerVisual = Windows.UI.Composition.ContainerVisual;
+using Visual = Windows.UI.Composition.Visual;
 using Device = SharpDX.Direct3D11.Device;
 using Endbar.Core;
 using Endbar.UI.Island;
@@ -64,7 +65,8 @@ public sealed class CompositionIslandHost : IDisposable
     [DllImport("user32.dll")]
     private static extern bool DestroyWindow(IntPtr hwnd);
 
-    [DllImport("user32.dll")]
+    // Unicode like the class registration: the ANSI version truncated the window title to "E".
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr DefWindowProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
@@ -76,20 +78,26 @@ public sealed class CompositionIslandHost : IDisposable
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 
-    [DllImport("user32.dll")]
-    private static extern bool GetCursorPos(out POINT point);
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct POINT { public int X, Y; }
+    [DllImport("user32.dll")]
+    private static extern int SetWindowRgn(IntPtr hwnd, IntPtr region, bool redraw);
+
+    private static readonly TimeSpan MorphTime = TimeSpan.FromMilliseconds(600);
 
     private readonly Compositor _compositor;
+    /// <summary>Must stay referenced: once collected, DWM drops everything the window shows.</summary>
+    private readonly global::Windows.UI.Composition.Desktop.DesktopWindowTarget _target;
     private readonly ContainerVisual _root;
-    private readonly SpriteVisual _content;
+    private readonly Layer _pill;
+    private readonly Layer _panel;
+    private readonly AiPage _page = new();
+    private readonly FrameworkElement _panelView;
+    private readonly System.Windows.Threading.DispatcherTimer _settle;
     private readonly CompositionRoundedRectangleGeometry _clip;
     private readonly CompositionGeometricClip _geometricClip;
-    private readonly SwapChain1 _swapChain;
     private readonly Device _device;
-    private readonly Texture2D _upload;
 
     private readonly int _pixelWidth;
     private readonly int _pixelHeight;
@@ -128,40 +136,6 @@ public sealed class CompositionIslandHost : IDisposable
         App.Log("gpu: creating device");
         _device = new Device(SharpDX.Direct3D.DriverType.Hardware, DeviceCreationFlags.BgraSupport);
         App.Log("gpu: device ok");
-        using var dxgiDevice = _device.QueryInterface<SharpDX.DXGI.Device>();
-        using var adapter = dxgiDevice.Adapter;
-        using var factory = adapter.GetParent<Factory2>();
-        var description = new SwapChainDescription1
-        {
-            Width = _pixelWidth,
-            Height = _pixelHeight,
-            Format = Format.B8G8R8A8_UNorm,
-            Stereo = false,
-            SampleDescription = new SampleDescription(1, 0),
-            Usage = Usage.RenderTargetOutput,
-            BufferCount = 2,
-            Scaling = Scaling.Stretch,
-            SwapEffect = SwapEffect.FlipSequential,
-            AlphaMode = AlphaMode.Premultiplied,
-            Flags = SwapChainFlags.None
-        };
-        App.Log("gpu: creating swapchain");
-        _swapChain = new SwapChain1(factory, dxgiDevice, ref description);
-        App.Log("gpu: swapchain ok");
-        _upload = new Texture2D(_device, new Texture2DDescription
-        {
-            Width = _pixelWidth,
-            Height = _pixelHeight,
-            MipLevels = 1,
-            ArraySize = 1,
-            Format = Format.B8G8R8A8_UNorm,
-            SampleDescription = new SampleDescription(1, 0),
-            Usage = ResourceUsage.Default,
-            BindFlags = BindFlags.None,
-            CpuAccessFlags = CpuAccessFlags.None,
-            OptionFlags = ResourceOptionFlags.None
-        });
-
         // --- DirectComposition ---------------------------------------------------
         App.Log("gpu: creating compositor");
         _compositor = new Compositor();
@@ -169,33 +143,36 @@ public sealed class CompositionIslandHost : IDisposable
         App.Log("gpu: creating window");
         var hwnd = CreateWindow();
         App.Log("gpu: creating target");
-        var target = DCompInterop.CreateTarget(_compositor, hwnd, true);
+        _target = DCompInterop.CreateTarget(_compositor, hwnd, true);
         App.Log("gpu: target ok");
         _root = _compositor.CreateContainerVisual();
+        // Composition works in physical pixels; everything below the root is laid out in DIPs.
+        _root.Scale = new System.Numerics.Vector3((float)_scale, (float)_scale, 1f);
         _clip = _compositor.CreateRoundedRectangleGeometry();
         _clip.Size = new System.Numerics.Vector2(PillWidth, PillHeight);
         _clip.CornerRadius = new System.Numerics.Vector2(PillRadius, PillRadius);
         _clip.Offset = new System.Numerics.Vector2((PanelWidth - PillWidth) / 2f, 0);
         _geometricClip = _compositor.CreateGeometricClip(_clip);
         _root.Clip = _geometricClip;
-        target.Root = _root;
+        _target.Root = _root;
 
-        App.Log("gpu: creating surface");
-        var interop = WinRT.CastExtensions.As<ICompositorInterop>(_compositor);
-        interop.CreateCompositionSurfaceForSwapChain(_swapChain.NativePointer, out var surfaceAbi);
-        var surface = WinRT.MarshalInspectable<ICompositionSurface>.FromAbi(surfaceAbi);
-        Marshal.Release(surfaceAbi);
+        // Pill and panel are separate layers drawn ahead of time, so a morph never waits for a render
+        // and the outgoing content stays visible while the clip moves.
+        _panel = new Layer(_device, _compositor, _pixelWidth, _pixelHeight, _dipWidth, _dipHeight);
+        _pill = new Layer(_device, _compositor, _pixelWidth, _pixelHeight, _dipWidth, _dipHeight);
+        // The panel stays opaque underneath; only the pill fades, so the desktop never shows through.
+        _root.Children.InsertAtTop(_panel.Visual);
+        _root.Children.InsertAtTop(_pill.Visual);
+        _panelView = BuildPanel();
 
-        App.Log("gpu: surface ok");
-        var brush = _compositor.CreateSurfaceBrush(surface);
-        brush.Stretch = CompositionStretch.Fill;
-        _content = _compositor.CreateSpriteVisual();
-        _content.Brush = brush;
-        _content.Size = new System.Numerics.Vector2((float)_dipWidth, (float)_dipHeight);
-        _root.Children.InsertAtTop(_content);
+        _settle = new System.Windows.Threading.DispatcherTimer { Interval = MorphTime };
+        _settle.Tick += (_, _) => { _settle.Stop(); if (!_expanded) SetHitArea(false); };
 
-        App.Log("gpu: first draw");
-        Redraw();
+        AiUsageWatcher.I.Poll();
+        DrawPill();
+        DrawPanel();
+        SetHitArea(false);
+        AppRuntime.I.Tick += OnTick;
         App.Log("gpu: first draw ok");
         Show();
         App.Log("gpu: shown");
@@ -278,56 +255,151 @@ public sealed class CompositionIslandHost : IDisposable
     private void Expand()
     {
         _expanded = true;
+        _settle.Stop();
+        SetHitArea(true);
         AnimateClip(PanelWidth, PanelHeight, PanelRadius, System.Numerics.Vector2.Zero);
-        Redraw();
+        Fade(_pill.Visual, 0, 0);
+        // Fresh numbers, requested only after the morph is on its way; OnTick draws them.
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
+            new Action(AiUsageWatcher.I.RefreshNow), System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private void Collapse()
     {
+        if (!_expanded) return;
         _expanded = false;
         AnimateClip(PillWidth, PillHeight, PillRadius, new System.Numerics.Vector2((PanelWidth - PillWidth) / 2f, 0));
-        Redraw();
+        Fade(_pill.Visual, 1, 220);
+        _settle.Stop();
+        _settle.Start();
+    }
+
+    private void Fade(Visual visual, float to, int delayMs)
+    {
+        var fade = _compositor.CreateScalarKeyFrameAnimation();
+        fade.Duration = TimeSpan.FromMilliseconds(220);
+        fade.DelayTime = TimeSpan.FromMilliseconds(delayMs);
+        fade.InsertKeyFrame(1f, to);
+        visual.StartAnimation(nameof(Visual.Opacity), fade);
+    }
+
+    /// <summary>The window is always panel sized; while collapsed only the pill may take the mouse.</summary>
+    private void SetHitArea(bool panel)
+    {
+        double left = panel ? 0 : (PanelWidth - PillWidth) / 2.0;
+        double right = panel ? PanelWidth : left + PillWidth;
+        double bottom = panel ? PanelHeight : PillHeight;
+        // the system owns the region after this call
+        SetWindowRgn(_hwnd, CreateRectRgn((int)(left * _scale), 0,
+            (int)Math.Ceiling(right * _scale), (int)Math.Ceiling(bottom * _scale)), true);
     }
 
     private void AnimateClip(float width, float height, float radius, System.Numerics.Vector2 offset)
     {
         var ease = _compositor.CreateCubicBezierEasingFunction(
-            new System.Numerics.Vector2(0.2f, 0.9f), new System.Numerics.Vector2(0.1f, 1f));
+            new System.Numerics.Vector2(0.3f, 0.5f), new System.Numerics.Vector2(0.2f, 1f));
 
         var size = _compositor.CreateVector2KeyFrameAnimation();
-        size.Duration = TimeSpan.FromMilliseconds(320);
+        size.Duration = MorphTime;
         size.InsertKeyFrame(1f, new System.Numerics.Vector2(width, height), ease);
         _clip.StartAnimation(nameof(CompositionRoundedRectangleGeometry.Size), size);
 
         var corner = _compositor.CreateVector2KeyFrameAnimation();
-        corner.Duration = TimeSpan.FromMilliseconds(320);
+        corner.Duration = MorphTime;
         corner.InsertKeyFrame(1f, new System.Numerics.Vector2(radius, radius), ease);
         _clip.StartAnimation(nameof(CompositionRoundedRectangleGeometry.CornerRadius), corner);
 
         var offsetAnimation = _compositor.CreateVector2KeyFrameAnimation();
-        offsetAnimation.Duration = TimeSpan.FromMilliseconds(320);
+        offsetAnimation.Duration = MorphTime;
         offsetAnimation.InsertKeyFrame(1f, offset, ease);
         _clip.StartAnimation(nameof(CompositionRoundedRectangleGeometry.Offset), offsetAnimation);
     }
 
     // ------------------------------------------------------------------ content
 
-    private void Redraw()
-    {
-        var visual = _expanded ? BuildPanel() : BuildPill();
-        var bitmap = new RenderTargetBitmap(_pixelWidth, _pixelHeight, 96 * _scale, 96 * _scale, PixelFormats.Pbgra32);
-        visual.Measure(new Size(_dipWidth, _dipHeight));
-        visual.Arrange(new Rect(0, 0, _dipWidth, _dipHeight));
-        visual.UpdateLayout();
-        bitmap.Render(visual);
+    private string _drawn = "";
 
-        int stride = _pixelWidth * 4;
-        var pixels = new byte[stride * _pixelHeight];
-        bitmap.CopyPixels(pixels, stride, 0);
-        _device.ImmediateContext.UpdateSubresource(pixels, _upload, 0, stride, 0);
-        using var backBuffer = _swapChain.GetBackBuffer<Texture2D>(0);
-        _device.ImmediateContext.CopyResource(_upload, backBuffer);
-        _swapChain.Present(1, PresentFlags.None);
+    private void OnTick()
+    {
+        try
+        {
+            AiUsageWatcher.I.Poll();
+            var now = string.Join("|", AiUsageWatcher.I.Readings.Select(r => r.Key + r.ValueText + r.Reset));
+            if (now == _drawn) return;
+            _drawn = now;
+            DrawPill();
+            DrawPanel();
+        }
+        catch (Exception ex) { App.Log("gpu: draw failed: " + ex.Message); }
+    }
+
+    private void DrawPill() => _pill.Draw(BuildPill(), _scale);
+
+    private void DrawPanel()
+    {
+        _page.Refresh(AppRuntime.I);
+        _panel.Draw(_panelView, _scale);
+    }
+
+    /// <summary>One composition swapchain and the visual that shows it.</summary>
+    private sealed class Layer : IDisposable
+    {
+        private readonly Device _device;
+        private readonly SwapChain1 _swapChain;
+        private readonly int _width, _height;
+        private readonly double _dipWidth, _dipHeight;
+        private readonly byte[] _pixels;
+
+        public SpriteVisual Visual { get; }
+
+        public Layer(Device device, Compositor compositor, int width, int height, double dipWidth, double dipHeight)
+        {
+            _device = device;
+            (_width, _height, _dipWidth, _dipHeight) = (width, height, dipWidth, dipHeight);
+            _pixels = new byte[width * 4 * height];
+
+            using var dxgiDevice = device.QueryInterface<SharpDX.DXGI.Device>();
+            using var adapter = dxgiDevice.Adapter;
+            using var factory = adapter.GetParent<Factory2>();
+            var description = new SwapChainDescription1
+            {
+                Width = width,
+                Height = height,
+                Format = Format.B8G8R8A8_UNorm,
+                SampleDescription = new SampleDescription(1, 0),
+                Usage = Usage.RenderTargetOutput,
+                BufferCount = 2,
+                Scaling = Scaling.Stretch,
+                SwapEffect = SwapEffect.FlipSequential,
+                AlphaMode = AlphaMode.Premultiplied
+            };
+            _swapChain = new SwapChain1(factory, dxgiDevice, ref description);
+
+            var interop = WinRT.CastExtensions.As<ICompositorInterop>(compositor);
+            interop.CreateCompositionSurfaceForSwapChain(_swapChain.NativePointer, out var abi);
+            var surface = WinRT.MarshalInspectable<ICompositionSurface>.FromAbi(abi);
+            Marshal.Release(abi);
+            var brush = compositor.CreateSurfaceBrush(surface);
+            brush.Stretch = CompositionStretch.Fill;
+            Visual = compositor.CreateSpriteVisual();
+            Visual.Brush = brush;
+            Visual.Size = new System.Numerics.Vector2((float)dipWidth, (float)dipHeight);
+        }
+
+        public void Draw(FrameworkElement element, double scale)
+        {
+            element.Measure(new Size(_dipWidth, _dipHeight));
+            element.Arrange(new Rect(0, 0, _dipWidth, _dipHeight));
+            element.UpdateLayout();
+            var bitmap = new RenderTargetBitmap(_width, _height, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            bitmap.Render(element);
+            bitmap.CopyPixels(_pixels, _width * 4, 0);
+            using var backBuffer = _swapChain.GetBackBuffer<Texture2D>(0);
+            _device.ImmediateContext.UpdateSubresource(_pixels, backBuffer, 0, _width * 4, 0);
+            _swapChain.Present(0, PresentFlags.None);
+        }
+
+        public void Dispose() => _swapChain.Dispose();
     }
 
     private FrameworkElement BuildPill()
@@ -370,9 +442,7 @@ public sealed class CompositionIslandHost : IDisposable
     private FrameworkElement BuildPanel()
     {
         var grid = new Grid { Width = PanelWidth, Height = PanelHeight, Background = new SolidColorBrush(Theme.ColorOf("Eb.Dock")) };
-        var page = new AiPage();
-        page.Activate();
-        var view = page.View;
+        var view = _page.View;
         view.Margin = new Thickness(18, 46, 18, 12);
         grid.Children.Add(view);
         return grid;
@@ -420,8 +490,11 @@ public sealed class CompositionIslandHost : IDisposable
         if (_disposed) return;
         _disposed = true;
         try { DestroyWindow(_hwnd); } catch { }
-        try { _upload.Dispose(); } catch { }
-        try { _swapChain.Dispose(); } catch { }
+        AppRuntime.I.Tick -= OnTick;
+        _settle.Stop();
+        try { _target.Dispose(); } catch { }
+        try { _pill.Dispose(); } catch { }
+        try { _panel.Dispose(); } catch { }
         try { _device.Dispose(); } catch { }
     }
 }

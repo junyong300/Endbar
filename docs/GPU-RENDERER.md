@@ -61,5 +61,19 @@ commented out in the csproj for reference.
 
 ## Current state
 
-- `CompositionIsland/DCompInterop.cs` — system-compositor `DesktopWindowTarget` interop (compiles).
-- No `IslandRenderer` switch yet; the WPF shell is the only renderer.
+Prototype only, started with `--island-gpu`. The shipped island is still the WPF shell; there is no
+`IslandRenderer` setting.
+
+Works (checked at 200% scaling with a frame capture): window, `DesktopWindowTarget`, separate pill
+and panel swapchains drawn ahead of time, clip morph and pill fade on the compositor, AI page
+redrawn when a reading changes, mouse area limited to the pill while collapsed.
+
+Content is a WPF `RenderTargetBitmap` uploaded to the swapchain, not Direct2D. It is a picture of
+the page, so these are missing before it can replace the WPF shell:
+
+- Input: buttons, scrolling and hover inside the panel do nothing; a click collapses it.
+- Tabs and every page except AI usage; page heights.
+- Usage-drop cards, HUDs, toasts, pinning, keyboard focus, tray icon.
+- Multi-monitor and DPI changes after start.
+
+Keep `_target` in a field. As a local it was garbage collected and the window went blank.
