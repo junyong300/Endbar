@@ -33,6 +33,7 @@ public partial class App : Application
         catch { }
     }
     private DockWindow? _dock;
+    private UI.CompositionIsland.CompositionIslandHost? _gpuIsland;
     private IslandHost? _island;
     private WF.NotifyIcon? _tray;
 
@@ -132,6 +133,20 @@ public partial class App : Application
         Log("theme applied");
         AppsService.I.Scan(force: true);
 
+        if (e.Args.Contains("--island-gpu"))
+        {
+            try
+            {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                _gpuIsland = new UI.CompositionIsland.CompositionIslandHost();
+                Log("gpu island started");
+            }
+            catch (Exception ex)
+            {
+                Log("gpu island failed: " + ex);
+            }
+            return;
+        }
         if (SettingsStore.Current.Shell == ShellMode.Island)
         {
             _island = IslandHost.Start();
