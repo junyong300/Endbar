@@ -67,7 +67,7 @@ foreach ($archive in $expected) {
 if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Release manifest generation failed ($LASTEXITCODE)." }
 
 $manifest = Get-Content -LiteralPath (Join-Path $releaseDir 'latest.json') -Raw | ConvertFrom-Json
-$latest = $manifest.releases | Sort-Object version -Descending | Select-Object -First 1
+$latest = $manifest.releases | Sort-Object { [version]($_.version -split '-')[0] } -Descending | Select-Object -First 1
 if ($latest.version -ne $version) { throw "Manifest version $($latest.version) does not match project version $version." }
 if (@($latest.assets).Count -ne 2) { throw 'The latest manifest must list exactly the Windows and macOS assets.' }
 foreach ($platform in 'windows', 'macos') {

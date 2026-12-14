@@ -534,6 +534,7 @@ public sealed class IslandShell : Grid, IIslandActions
         var drop = _dropQueue.Pop();
         _restoreMode = _mode == IslandMode.Hud ? _restoreMode : _mode;
         _mode = IslandMode.Notification;
+        _panelHeld = true;
 
         var view = new UsageToastView(drop);
         ReleaseToastCards();
@@ -628,6 +629,7 @@ public sealed class IslandShell : Grid, IIslandActions
         if (_mode == IslandMode.Notification) return;   // never push a drop card away
         _restoreMode = _mode == IslandMode.Hud ? _restoreMode : _mode;
         _mode = IslandMode.Hud;
+        _panelHeld = true;
         _collapsedOpacity.To(0);
         _expandedOpacity.To(0);
         _expanded.IsHitTestVisible = false;
@@ -931,15 +933,26 @@ public sealed class IslandShell : Grid, IIslandActions
         _rim.CornerRadius = new CornerRadius(r);
         _plate.CornerRadius = new CornerRadius(r);
 
-        // The pill and panel give way to the drop card: while the card is visible they are held
-        // back, so the two never draw on top of each other going in or coming out.
-        double cardGate = 1 - Ease.Clamp01(_toastOpacity.Value);
+        // The drop card and whatever is under it take turns on the one spring: the pill or panel is
+        // only drawn below CardSwap and the card only above it. A plain cross-fade left both
+        // readable on top of each other for a quarter of a second.
+        const double CardSwap = 0.35;
+        double card = _toastOpacity.Value;
+        double cardGate = 1 - Ease.Clamp01((card - 0.05) / (CardSwap - 0.05));
         _collapsed.Opacity = Ease.Clamp01(_collapsedOpacity.Value) * cardGate;
         // Reveal the panel by height, not by width: a long track title can make the collapsed pill
         // almost as wide as the panel, and a width test then lets the tab strip show through it.
         double reveal = Ease.Clamp01((_height.Value - IslandMetrics.CollapsedHeight) / 120.0);
+        // The card and the HUD also make the island taller, which is no reason to show the panel:
+        // there it follows its own fade until that has caught up with the height again.
+        if (_panelHeld)
+        {
+            double fade = Ease.Clamp01(_expandedOpacity.Value);
+            if (_mode == IslandMode.Expanded && fade >= reveal) _panelHeld = false;
+            else reveal = Math.Min(reveal, fade);
+        }
         _expanded.Opacity = _plate.Opacity = reveal * cardGate;
-        _toastHost.Opacity = Ease.Clamp01(_toastOpacity.Value);
+        _toastHost.Opacity = Ease.Clamp01((card - CardSwap) / (1 - CardSwap));
         _toastTransform.Y = _toastShift.Value;
         _hudHost.Opacity = Ease.Clamp01(_hudOpacity.Value);
         _collapsedTransform.Y = _collapsedShift.Value;
@@ -958,6 +971,9 @@ public sealed class IslandShell : Grid, IIslandActions
         if (_regionW >= regionW - 0.5 && _regionH >= regionH - 0.5) return;
         PublishRegion(regionW, regionH, 0);
     }
+
+    /// <summary>Set while a card or HUD has the island, so height alone does not reveal the panel.</summary>
+    private bool _panelHeld;
 
     private double _regionW, _regionH, _regionRadius;
 

@@ -3,6 +3,17 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.10 — 2026-12-14
+
+- **The usage-drop card no longer overlaps what is under it.** The pill or panel fades out before
+  the card appears, and the AI usage page fades in only after the card has gone. The tab icons no
+  longer show faintly behind the card or the volume and brightness HUD.
+- The collapsed pill shows short bars for up to ten AI quota windows.
+- The open and close zoom is slower and steadier, system readings no longer run on the UI thread,
+  and the panel has no square corners showing.
+- Claude usage keeps the last official reading when a request fails or is throttled, instead of
+  showing an estimate that could read "0% left" right after a reset.
+
 ## 1.5.9 — 2026-12-13
 
 - **Fixed the AI rows pairing a percentage with another window's reset time.** Building the list
