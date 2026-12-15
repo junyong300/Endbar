@@ -3,6 +3,15 @@
 All notable changes to Endbar. The updater reads this file to build `latest.json`, so keep the
 `## <version>` headings machine-readable.
 
+## 1.5.11 — 2026-12-15
+
+- **Resolution, work-area and DPI changes are picked up.** The island listens for
+  DisplaySettingsChanged and the WPF display parameters, then re-places itself under the new top
+  edge and republishes its shape instead of staying where the old display put it.
+- **Hover only triggers on the island itself.** The window has to be as tall as the open panel, so
+  its rectangle is not the hot zone any more: a point over the pill is hit-tested against the
+  island's actual body, and resting there for 300 ms opens it. Moving the cursor across the empty
+  space under the pill - or past it on the way to a browser tab - no longer pops the panel open.
 ## 1.5.10 — 2026-12-14
 
 - **The usage-drop card no longer overlaps what is under it.** The pill or panel fades out before
@@ -14,15 +23,6 @@ All notable changes to Endbar. The updater reads this file to build `latest.json
 - Claude usage keeps the last official reading when a request fails or is throttled, instead of
   showing an estimate that could read "0% left" right after a reset.
 
-## 1.5.10 — 2026-12-15
-
-- **Resolution, work-area and DPI changes are picked up.** The island listens for
-  DisplaySettingsChanged and the WPF display parameters, then re-places itself under the new top
-  edge and republishes its shape instead of staying where the old display put it.
-- **Hover only triggers on the island itself.** The window has to be as tall as the open panel, so
-  its rectangle is not the hot zone any more: a point over the pill is hit-tested against the
-  island's actual body, and resting there for 300 ms opens it. Moving the cursor across the empty
-  space under the pill - or past it on the way to a browser tab - no longer pops the panel open.
 ## 1.5.9 — 2026-12-13
 
 - **Fixed the AI rows pairing a percentage with another window's reset time.** Building the list
