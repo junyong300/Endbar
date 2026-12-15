@@ -92,6 +92,35 @@ public sealed class IslandShell : Grid, IIslandActions
     /// <summary>Re-publish the current geometry (used after layout to refresh the window region).</summary>
     public void Reapply() => Apply();
 
+    /// <summary>True when a point in shell coordinates is over the island's rounded body.</summary>
+    private bool IsOverIsland(Point p)
+    {
+        double w = _island.ActualWidth, h = _island.ActualHeight;
+        if (w <= 0 || h <= 0) return false;
+        var origin = _island.TranslatePoint(new Point(0, 0), this);
+        return p.X >= origin.X && p.X <= origin.X + w && p.Y >= origin.Y && p.Y <= origin.Y + h;
+    }
+
+    private void UpdateHover(Point p) => SetPointerInside(IsOverIsland(p));
+
+    private void SetPointerInside(bool inside)
+    {
+        if (inside == _pointerInside) return;
+        _pointerInside = inside;
+        if (inside)
+        {
+            _pointerLeftAt = DateTime.MaxValue;
+            if (_mode == IslandMode.Notification) { _toastTimer.Stop(); _toastTimer.Start(); }
+            else if (_mode == IslandMode.Collapsed) { _hoverExpand.Stop(); _hoverExpand.Start(); }
+        }
+        else
+        {
+            _pointerLeftAt = DateTime.Now;
+            _hoverExpand.Stop();
+            if (_mode == IslandMode.Expanded) { _hoverCollapse.Stop(); _hoverCollapse.Start(); }
+        }
+    }
+
     /// <summary>True while the user has clicked the island open and it stays until dismissed.</summary>
     public bool IsPinned => _pinned;
 
@@ -269,9 +298,9 @@ public sealed class IslandShell : Grid, IIslandActions
         Children.Add(_island);
 
         // ---------------------------------------------------------------- input
-        _hoverExpand = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(85) };
-        _hoverExpand.Tick += (_, _) => { _hoverExpand.Stop(); if (_pointerInside && _mode == IslandMode.Collapsed) Expand(); };
-        _hoverCollapse = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(460) };
+        // Resting the pointer on the pill for a moment opens it; passing across must not.
+        _hoverExpand = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+        _hoverExpand.Tick += (_, _) => { _hoverExpand.Stop(); if (_pointerInside && _mode == IslandMode.Collapsed) Expand(); };        _hoverCollapse = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(460) };
         _hoverCollapse.Tick += (_, _) =>
         {
             _hoverCollapse.Stop();
@@ -287,20 +316,11 @@ public sealed class IslandShell : Grid, IIslandActions
         _hudTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1750) };
         _hudTimer.Tick += (_, _) => { _hudTimer.Stop(); HideHud(); };
 
-        MouseEnter += (_, _) =>
-        {
-            _pointerInside = true;
-            _pointerLeftAt = DateTime.MaxValue;
-            if (_mode == IslandMode.Notification) { _toastTimer.Stop(); _toastTimer.Start(); }
-            else if (_mode == IslandMode.Collapsed) { _hoverExpand.Stop(); _hoverExpand.Start(); }
-        };
-        MouseLeave += (_, _) =>
-        {
-            _pointerInside = false;
-            _pointerLeftAt = DateTime.Now;
-            _hoverExpand.Stop();
-            if (_mode == IslandMode.Expanded) { _hoverCollapse.Stop(); _hoverCollapse.Start(); }
-        };
+        // Hover means the pointer is over the island itself, not merely somewhere in the window:
+        // the window is as tall as the open panel, and treating that as the hot zone made the
+        // island pop open when the cursor only passed near it.
+        MouseMove += (_, e) => UpdateHover(e.GetPosition(this));
+        MouseLeave += (_, _) => SetPointerInside(false);
         MouseLeftButtonDown += (_, e) =>
         {
             if (_mode == IslandMode.Collapsed)

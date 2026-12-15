@@ -91,7 +91,15 @@ public partial class IslandWindow : Window
         {
             if (_source != null) _source.RemoveHook(WndProc);
             UnregisterHotkeys();
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+            SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
         };
+
+        // A resolution, work-area or DPI change moves the top edge the island is pinned to, so it
+        // has to be placed and sized again instead of staying where the old display put it.
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
+        DpiChanged += (_, _) => Relayout();
 
     }
 
@@ -252,5 +260,36 @@ public partial class IslandWindow : Window
         Win32.SetRoundedRegion(_hwnd, x, y, w, h, (int)Math.Round((radius + pad) * dpi));
     }
 
-    public void FitToScreen() => PositionWindow();
+    public void FitToScreen() => Relayout();
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+    {
+        // Raised on a system thread.
+        Dispatcher.BeginInvoke(new Action(Relayout));
+    }
+
+    private void OnSystemParametersChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(SystemParameters.WorkArea):
+            case nameof(SystemParameters.PrimaryScreenWidth):
+            case nameof(SystemParameters.PrimaryScreenHeight):
+            case nameof(SystemParameters.VirtualScreenWidth):
+            case nameof(SystemParameters.VirtualScreenHeight):
+            case nameof(SystemParameters.VirtualScreenLeft):
+            case nameof(SystemParameters.VirtualScreenTop):
+                Dispatcher.BeginInvoke(new Action(Relayout));
+                break;
+        }
+    }
+
+    /// <summary>Re-place the island for the current display geometry and republish its shape.</summary>
+    private void Relayout()
+    {
+        if (!IsLoaded) return;
+        PositionWindow();
+        _shell.Reapply();
+        App.Log($"display changed: repositioned to {Left:0.#},{Top:0.#}");
+    }
 }
